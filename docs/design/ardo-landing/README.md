@@ -61,3 +61,8 @@ Theo [docs/brand/ardo](../../brand/ardo/README.md): nền Giấy, chữ và nút
 ## Chưa làm
 
 Màn quên mật khẩu, thư xác nhận, bộ chuyển tổ chức trong app, onboarding sau khi tạo tổ chức. Form trong bản xem trước không gửi dữ liệu đi đâu.
+
+## Quyết định của Chủ tịch (28/11/2026)
+1. Nút chính giữ chữ **"Dùng thử miễn phí"** (không đổi thành "Dùng miễn phí") — sửa prototype khi code (lô S5/S6).
+2. Bỏ trang đón người thuê cũ (`TrangChu.tsx`); người tìm phòng vào thẳng `/tim-phong`.
+3. Trang tìm phòng + chi tiết phòng đổi sang hệ Ardo (tên, màu, chữ; bỏ chữ nghiêng), giữ bố cục.
