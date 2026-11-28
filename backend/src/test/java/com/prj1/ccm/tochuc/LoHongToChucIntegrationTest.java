@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -157,6 +158,54 @@ class LoHongToChucIntegrationTest {
                                 """.formatted(soGiayTo)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.canhBao").isEmpty());
+    }
+
+    // ---- H9, H11, H12, H18 ----
+
+    @Test
+    void h9_haiTaiKhoanMoiCungSdtLienHeDuocVaThanhVienKhongConUniqueTheoSdt() throws Exception {
+        String sdt = "0966" + (1000 + (int) (Math.random() * 8999)) + "0";
+        long t1 = jdbc.queryForObject("INSERT INTO TAI_KHOAN(ho_ten, so_dien_thoai, email, mat_khau_hash, trang_thai) VALUES ('H9a', ?, ?, 'x', 'HOAT_DONG') RETURNING id",
+                Long.class, sdt, "h9a-" + UUID.randomUUID() + "@x.vn");
+        long t2 = jdbc.queryForObject("INSERT INTO TAI_KHOAN(ho_ten, so_dien_thoai, email, mat_khau_hash, trang_thai) VALUES ('H9b', ?, ?, 'x', 'HOAT_DONG') RETURNING id",
+                Long.class, sdt, "h9b-" + UUID.randomUUID() + "@x.vn");
+        B b = toChucB();
+        long m1 = TaiKhoanThu.them(jdbc, t1, "THO", 1L, null);
+        long m2 = TaiKhoanThu.them(jdbc, t2, "THO", b.toChucId(), null);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM NGUOI_DUNG WHERE id IN (?, ?) AND so_dien_thoai = ?", Integer.class, m1, m2, sdt)).isEqualTo(2);
+    }
+
+    @Test
+    void h11_qthtChiThayNhatKyNenTang() throws Exception {
+        jdbc.update("INSERT INTO NHAT_KY_THAO_TAC(nguoi_dung_id, hanh_dong, doi_tuong, gia_tri_sau) VALUES (3, 'H11', 'PHONG:1', 'GIA_TRI_NGHIEP_VU')");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM NHAT_KY_THAO_TAC WHERE to_chuc_id IS NOT NULL", Integer.class)).isPositive();
+        long nenTang = jdbc.queryForObject("SELECT COUNT(*) FROM NHAT_KY_THAO_TAC WHERE to_chuc_id IS NULL", Long.class);
+        mockMvc.perform(get("/api/nhat-ky-thao-tac?size=200").header("Authorization", "Bearer " + dangNhapMau(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(nenTang))
+                .andExpect(jsonPath("$.items[?(@.giaTriSau=='GIA_TRI_NGHIEP_VU')]").isEmpty());
+    }
+
+    @Test
+    void h12_qthtKhongThayToaNhaCuaToChucNao() throws Exception {
+        mockMvc.perform(get("/api/toa-nha").header("Authorization", "Bearer " + dangNhapMau(1L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void h18_khongSuaDuocCuTruCuaHoSoNguoiThueToChucKhac() throws Exception {
+        B b = toChucB();
+        long hoSoA = themNguoiThue(1L, "H18" + UUID.randomUUID().toString().substring(0, 8));
+        themHopDong(themPhong(1L), hoSoA);
+        String body = "{\"trangThaiLuuTru\":\"DA_THONG_BAO_LUU_TRU\",\"ngayKhaiBao\":\"2020-01-01\"}";
+        mockMvc.perform(put("/api/toa-nha/" + b.toaId() + "/cu-tru/" + hoSoA).header("Authorization", "Bearer " + b.quanLyToken())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/toa-nha/1/cu-tru/" + hoSoA).header("Authorization", "Bearer " + b.quanLyToken())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT trang_thai_luu_tru FROM NGUOI_THUE WHERE id = ?", String.class, hoSoA)).isEqualTo("CHUA_KHAI_BAO");
     }
 
     // ---- nền DB + token (spec §1.4, §2) ----
