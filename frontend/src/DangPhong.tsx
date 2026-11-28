@@ -118,7 +118,7 @@ export function KhoiDangPhong({ token, phongId }: { token: string; phongId: numb
       {!mo ? <p className="t-sm t-2">Mô tả, tiện ích và ảnh khách thấy ở trang tìm phòng của Ardo (khi toà bật đăng).</p> : !tt ? <p className="t-sm t-2" role={loi ? 'alert' : 'status'}>{loi ?? 'Đang tải…'}</p> : (
         <form className="dp-form" onSubmit={luu}>
           <label className="field"><span className="label">Mô tả phòng ({moTa.length}/2000)</span>
-            <textarea className="input" rows={4} maxLength={2000} value={moTa} onChange={(e) => setMoTa(e.target.value)} /></label>
+            <textarea className="input" rows={4} style={{ minHeight: 96 }} maxLength={2000} value={moTa} onChange={(e) => setMoTa(e.target.value)} /></label>
           <div className="field">
             <span className="label" id={`${id}-ti`}>Tiện ích</span>
             <ul className="dp-the" aria-labelledby={`${id}-ti`}>
