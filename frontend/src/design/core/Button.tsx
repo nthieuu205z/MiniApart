@@ -3,7 +3,7 @@ import { Glyph } from './Glyph'
 import type { GlyphName } from './GlyphName'
 
 /**
- * Nút của MiniApart: bo 6px, không bóng đổ, nhãn là động từ + đối tượng.
+ * Nút của Ardo: bo 6px, không bóng đổ, nhãn là động từ + đối tượng.
  * Nút bị chặn KHÔNG bị ẩn — vẫn hiện, kèm câu nói rõ điều kiện còn thiếu.
  * @startingPoint section="Core" subtitle="Bốn cấp nút, có trạng thái bị chặn kèm lý do" viewport="700x260"
  */
@@ -32,7 +32,7 @@ const INVERSE: Record<'onInverse' | 'onInverseGhost', React.CSSProperties> = {
   onInverseGhost: { background: "rgba(255, 255, 255, 0.1)", color: "var(--ma-text-on-inverse)", borderColor: "rgba(255, 255, 255, 0.2)" },
 }
 
-/** Nút của MiniApart. Nhãn luôn là động từ + đối tượng ("Khoá chỉ số 08/2026"), không bao giờ "OK". */
+/** Nút của Ardo. Nhãn luôn là động từ + đối tượng ("Khoá chỉ số 08/2026"), không bao giờ "OK". */
 export function Button({
   variant = "primary",
   size = "md",

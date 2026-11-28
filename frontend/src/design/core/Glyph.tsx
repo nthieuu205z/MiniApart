@@ -15,7 +15,7 @@ export interface GlyphProps extends Omit<React.SVGProps<SVGSVGElement>, 'name' |
   title?: string
 }
 
-/** Một ký hiệu trong bộ vẽ riêng của MiniApart. Không bao giờ đứng một mình — luôn có nhãn chữ bên cạnh. */
+/** Một ký hiệu trong bộ vẽ riêng của Ardo. Không bao giờ đứng một mình — luôn có nhãn chữ bên cạnh. */
 export function Glyph({ name, size = 16, color = 'currentColor', strokeWidth = 1.6, title, style, ...rest }: GlyphProps): React.ReactElement | null {
   const body = glyphs[name]
   if (!body) return null
