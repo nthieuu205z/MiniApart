@@ -1,4 +1,7 @@
 package com.prj1.ccm.auth;
 
-public record DangNhapRequest(String soDienThoai, String matKhau) {
+import com.fasterxml.jackson.annotation.JsonAlias;
+
+/** dinhDanh: email, hoặc SĐT của tài khoản cũ. "soDienThoai" là bí danh tới khi S4 xong. */
+public record DangNhapRequest(@JsonAlias("soDienThoai") String dinhDanh, String matKhau) {
 }

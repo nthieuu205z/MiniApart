@@ -2,57 +2,113 @@ package com.prj1.ccm.auth;
 
 import com.prj1.ccm.nguoidung.NguoiDung;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/api/auth")
 public class AuthController {
-    private final XacThucService xacThucService;
-    private final KichHoatTaiKhoanService kichHoatTaiKhoanService;
+    static final String DA_GUI = "Nếu thông tin hợp lệ, một email hướng dẫn đã được gửi. Hãy kiểm tra hộp thư.";
 
-    public AuthController(XacThucService xacThucService, KichHoatTaiKhoanService kichHoatTaiKhoanService) {
+    private final XacThucService xacThucService;
+    private final TaiKhoanService taiKhoanService;
+    private final NguoiDungRepository nguoiDungRepository;
+    private final TaiKhoanRepository taiKhoanRepository;
+
+    public AuthController(XacThucService xacThucService, TaiKhoanService taiKhoanService,
+                          NguoiDungRepository nguoiDungRepository, TaiKhoanRepository taiKhoanRepository) {
         this.xacThucService = xacThucService;
-        this.kichHoatTaiKhoanService = kichHoatTaiKhoanService;
+        this.taiKhoanService = taiKhoanService;
+        this.nguoiDungRepository = nguoiDungRepository;
+        this.taiKhoanRepository = taiKhoanRepository;
     }
 
-    /**
-     * FR-AUT-01 lets users sign in with a phone number and password.
-     * FR-AUT-02 temporarily locks sign-in for fifteen minutes after five wrong passwords in the sliding window.
-     *
-     * @param request the submitted phone number and password
-     * @return a JWT access token plus the signed-in user's profile
-     */
-    @PostMapping("/login")
+    /** FR-AUT-01/02: định danh email hoặc SĐT (tài khoản cũ); khoá 15 phút sau 5 lần sai. */
+    @PostMapping("/api/auth/login")
     public DangNhapResponse dangNhap(@RequestBody DangNhapRequest request) {
         return xacThucService.dangNhap(request);
     }
 
-    /**
-     * FR-AUT-06 lets the account holder use a delivered one-time activation secret to choose a password.
-     *
-     * @param yeuCau the phone number, one-time secret, and chosen password
-     * @return an empty response after the secret has been consumed
-     */
-    @PostMapping("/kich-hoat")
-    public ResponseEntity<Void> kichHoat(@RequestBody YeuCauKichHoatTaiKhoan yeuCau) {
-        kichHoatTaiKhoanService.kichHoat(yeuCau);
+    /** Không nhận mật khẩu: trường lạ trong body bị bỏ qua. Luôn 202 cùng một thân. */
+    @PostMapping("/api/auth/dang-ky")
+    public ResponseEntity<ThongBaoLoi> dangKy(@RequestBody YeuCauDangKy yeuCau) {
+        taiKhoanService.dangKy(yeuCau.hoTen(), yeuCau.email(), yeuCau.soDienThoai());
+        return ResponseEntity.accepted().body(new ThongBaoLoi(DA_GUI));
+    }
+
+    @PostMapping("/api/auth/xac-thuc-email/xem")
+    public EmailChe xemMa(@RequestBody YeuCauMa yeuCau) {
+        return new EmailChe(taiKhoanService.xemMaXacThuc(yeuCau.ma()));
+    }
+
+    @PostMapping("/api/auth/xac-thuc-email")
+    public DangNhapResponse xacThucEmail(@RequestBody YeuCauMaMatKhau yeuCau) {
+        return taiKhoanService.xacThucEmail(yeuCau.ma(), yeuCau.matKhau());
+    }
+
+    @PostMapping("/api/auth/quen-mat-khau")
+    public ResponseEntity<ThongBaoLoi> quenMatKhau(@RequestBody YeuCauQuenMatKhau yeuCau) {
+        taiKhoanService.quenMatKhau(yeuCau.email());
+        return ResponseEntity.accepted().body(new ThongBaoLoi(DA_GUI));
+    }
+
+    @PostMapping("/api/auth/dat-lai-mat-khau")
+    public ResponseEntity<Void> datLaiMatKhau(@RequestBody YeuCauMaMatKhau yeuCau) {
+        taiKhoanService.datLaiMatKhau(yeuCau.ma(), yeuCau.matKhau());
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * FR-AUT-01 returns the signed-in user's profile so the UI can restore the session after reload.
-     *
-     * @param request the current HTTP request carrying the authenticated user attribute
-     * @return the signed-in user's profile
-     */
-    @GetMapping("/me")
-    public ThongTinNguoiDung thongTinNguoiDung(HttpServletRequest request) {
-        NguoiDung nguoiDung = (NguoiDung) request.getAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE);
-        return ThongTinNguoiDung.tuNguoiDung(nguoiDung);
+    /** Phục hồi phiên sau khi tải lại trang; dangChon = null khi chưa chọn tổ chức. */
+    @GetMapping("/api/auth/me")
+    public ThongTinMe me(HttpServletRequest request) {
+        TaiKhoan tk = taiKhoanHienTai(request);
+        TaiKhoan day = nguoiDungRepository.findTaiKhoanChoXacThuc(tk.id()).orElseThrow();
+        NguoiDung nd = (NguoiDung) request.getAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE);
+        DangChon dangChon = nd == null ? null : new DangChon(nd.id(), nd.vaiTro().name(), nd.toChucId() == null ? null
+                : new DangChon.ToChuc(nd.toChucId(), nguoiDungRepository.tenToChuc(nd.toChucId())));
+        return new ThongTinMe(new ThongTinMe.TaiKhoanMe(day.id(), day.hoTen(), day.email(), day.soDienThoai()), dangChon);
+    }
+
+    @PostMapping("/api/auth/chuyen-to-chuc")
+    public DangNhapResponse chuyenToChuc(@RequestBody YeuCauChuyenToChuc yeuCau, HttpServletRequest request) {
+        return taiKhoanService.chuyenToChuc(taiKhoanHienTai(request).id(), yeuCau.nguoiDungId());
+    }
+
+    @GetMapping("/api/tai-khoan/to-chuc")
+    public List<TaiKhoanRepository.ThanhVien> toChucCuaToi(HttpServletRequest request) {
+        return taiKhoanRepository.thanhVienCua(taiKhoanHienTai(request).id());
+    }
+
+    private TaiKhoan taiKhoanHienTai(HttpServletRequest request) {
+        return (TaiKhoan) request.getAttribute(AuthInterceptor.CURRENT_ACCOUNT_ATTRIBUTE);
+    }
+
+    public record YeuCauDangKy(String hoTen, String email, String soDienThoai, String captcha) {
+    }
+
+    public record YeuCauMa(String ma) {
+    }
+
+    public record YeuCauMaMatKhau(String ma, String matKhau) {
+    }
+
+    public record YeuCauQuenMatKhau(String email) {
+    }
+
+    public record YeuCauChuyenToChuc(Long nguoiDungId) {
+    }
+
+    public record EmailChe(String emailChe) {
+    }
+
+    public record ThongTinMe(TaiKhoanMe taiKhoan, DangChon dangChon) {
+        public record TaiKhoanMe(Long id, String hoTen, String email, String soDienThoai) {
+        }
     }
 }

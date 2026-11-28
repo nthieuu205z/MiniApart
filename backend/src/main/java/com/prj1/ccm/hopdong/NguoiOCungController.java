@@ -83,15 +83,6 @@ public class NguoiOCungController {
         return nguoiOCungService.roiPhong(hopDongId, id, ngay, lyDo, nguoiDungHienTai(request));
     }
 
-    @PostMapping("/{id}/kich-hoat-tai-khoan")
-    public ThongTinNguoiOCung kichHoatTaiKhoan(
-            @PathVariable Long hopDongId,
-            @PathVariable Long id,
-            HttpServletRequest request
-    ) {
-        return nguoiOCungService.kichHoatTaiKhoan(hopDongId, id, nguoiDungHienTai(request));
-    }
-
     /** FR-TNT-03 and CR-002 count occupants on an inclusive date, so denNgay remains occupied on that date; NFR-SEC-03 enforces server-side access control. */
     @GetMapping("/so-luong")
     public ThongTinSoNguoiO soLuong(

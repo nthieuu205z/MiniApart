@@ -19,5 +19,17 @@ app:
   auth:
     jwt-secret: ${JWT_SECRET:dev-only-slice-00-signing-secret-not-for-production}
     token-ttl-seconds: ${JWT_TTL_SECONDS:1800}
+  email:
+    provider: ${ARDO_EMAIL_PROVIDER:log}
+    api-key: ${ARDO_EMAIL_API_KEY:}
+    from: ${ARDO_EMAIL_FROM:Ardo <no-reply@localhost>}
+  lien-ket:
+    public-url: ${ARDO_PUBLIC_URL:http://127.0.0.1:5173}
+    xac-thuc-gio: 24
+    dat-lai-phut: 30
+  rate-limit:
+    enabled: true
+  turnstile:
+    secret: ${ARDO_TURNSTILE_SECRET:}
   toa-nha:
     canh-bao-tieu-thu-nguong: ${METER_ANOMALY_WARNING_THRESHOLD:1.50}

@@ -1,6 +1,5 @@
 package com.prj1.ccm.nguoidung;
 
-import com.prj1.ccm.auth.KichHoatTaiKhoanDelivery;
 import com.prj1.ccm.auth.PasswordHasher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,9 +34,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.main.allow-bean-definition-overriding=true")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import(NguoiDungQuanLyIntegrationTest.KichHoatTaiKhoanTestConfiguration.class)
 class NguoiDungQuanLyIntegrationTest {
 
     @Container
@@ -52,9 +50,6 @@ class NguoiDungQuanLyIntegrationTest {
     @Autowired
     private PasswordHasher passwordHasher;
 
-    @Autowired
-    private CapturingKichHoatTaiKhoanDelivery kichHoatTaiKhoanDelivery;
-
     @DynamicPropertySource
     static void configureDataSource(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
@@ -67,12 +62,10 @@ class NguoiDungQuanLyIntegrationTest {
         jdbcTemplate.update("DELETE FROM NHAT_KY_THAO_TAC");
         jdbcTemplate.update("DELETE FROM LAN_DANG_NHAP_SAI");
         jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP");
-        jdbcTemplate.update("DELETE FROM KICH_HOAT_TAI_KHOAN");
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA");
         jdbcTemplate.update("DELETE FROM NGUOI_DUNG");
         jdbcTemplate.update("DELETE FROM TAI_KHOAN");
         jdbcTemplate.update("DELETE FROM NGUOI_THUE");
-        kichHoatTaiKhoanDelivery.xoaTatCa();
         seedNguoiDung();
         jdbcTemplate.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id, toa_nha_id) VALUES (3, 1)");
     }
@@ -294,12 +287,10 @@ class NguoiDungQuanLyIntegrationTest {
     }
 
     @Test
-    void FR_AUT_06_taoTaiKhoanChuanHoaSoDienThoaiDeDangNhapVaKichHoat() throws Exception {
+    void FR_AUT_06_taoTaiKhoanChuanHoaSoDienThoai() throws Exception {
         String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoaiNhapVao = "090 100 0001";
         String soDienThoaiChuan = "0901000001";
-        String matKhauNguoiDungTuChon = "MatKhauDoNguoiDungTuChon-" + UUID.randomUUID();
-
         mockMvc.perform(post("/api/nguoi-dung")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -319,26 +310,6 @@ class NguoiDungQuanLyIntegrationTest {
                 String.class,
                 soDienThoaiChuan
         )).isEqualTo(soDienThoaiChuan);
-
-        String maKichHoat = kichHoatTaiKhoanDelivery.layMaKichHoat(soDienThoaiChuan);
-        assertThat(maKichHoat).isNotBlank();
-
-        mockMvc.perform(post("/api/auth/kich-hoat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "soDienThoai": "%s",
-                                  "maKichHoat": "%s",
-                                  "matKhau": "%s"
-                                }
-                                """.formatted(soDienThoaiNhapVao, maKichHoat, matKhauNguoiDungTuChon)))
-                .andExpect(status().isNoContent());
-
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(loginPayload(soDienThoaiNhapVao, matKhauNguoiDungTuChon)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nguoiDung.soDienThoai").value(soDienThoaiChuan));
     }
 
     @Test
@@ -398,8 +369,7 @@ class NguoiDungQuanLyIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginPayload(soDienThoaiMoi, matKhauChoCapNhat)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nguoiDung.soDienThoai").value(soDienThoaiMoi))
-                .andExpect(jsonPath("$.nguoiDung.vaiTro").value("CHU"));
+                .andExpect(jsonPath("$.dangChon.vaiTro").value("CHU"));
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -514,125 +484,12 @@ class NguoiDungQuanLyIntegrationTest {
                         .header("Authorization", "Bearer " + tokenNguoiDung))
                 .andExpect(status().isUnauthorized());
 
+        // Spec §2 bước 4: thành viên bị khoá không được chọn; tài khoản vẫn đăng nhập được nhưng chưa chọn tổ chức.
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginPayload("0900000003", matKhau)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void FR_AUT_06_kichHoatTaiKhoanChoNguoiDungTuChonMatKhau() throws Exception {
-        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
-        String soDienThoai = uniquePhone();
-        String matKhauNguoiDungTuChon = "MatKhauDoNguoiDungTuChon-" + UUID.randomUUID();
-
-        mockMvc.perform(post("/api/nguoi-dung")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "hoTen": "Người dùng cần kích hoạt",
-                                  "soDienThoai": "%s",
-                                  "vaiTro": "THO",
-                                  "toaNhaIds": []
-                                }
-                                """.formatted(soDienThoai)))
-                .andExpect(status().isCreated());
-
-        String maKichHoat = kichHoatTaiKhoanDelivery.layMaKichHoat(soDienThoai);
-        assertThat(maKichHoat).isNotBlank();
-        assertThat(jdbcTemplate.queryForObject(
-                "SELECT ma_bi_mat_hash FROM KICH_HOAT_TAI_KHOAN k JOIN NGUOI_DUNG n ON n.id = k.nguoi_dung_id WHERE n.so_dien_thoai = ?",
-                String.class,
-                soDienThoai
-        )).startsWith("pbkdf2$").isNotEqualTo(maKichHoat);
-
-        mockMvc.perform(post("/api/auth/kich-hoat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "soDienThoai": "%s",
-                                  "maKichHoat": "%s",
-                                  "matKhau": "%s"
-                                }
-                                """.formatted(soDienThoai, maKichHoat, matKhauNguoiDungTuChon)))
-                .andExpect(status().isNoContent());
-
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(loginPayload(soDienThoai, matKhauNguoiDungTuChon)))
-                .andExpect(status().isOk());
-
-        mockMvc.perform(post("/api/auth/kich-hoat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "soDienThoai": "%s",
-                                  "maKichHoat": "%s",
-                                  "matKhau": "MatKhauKhongDuocDungLai"
-                                }
-                                """.formatted(soDienThoai, maKichHoat)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    void FR_AUT_06_maKichHoatHetHanKhongChoDatMatKhau() throws Exception {
-        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
-        String soDienThoai = uniquePhone();
-        mockMvc.perform(post("/api/nguoi-dung")
-                        .header("Authorization", "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "hoTen": "Người dùng có mã hết hạn",
-                                  "soDienThoai": "%s",
-                                  "vaiTro": "THO",
-                                  "toaNhaIds": []
-                                }
-                                """.formatted(soDienThoai)))
-                .andExpect(status().isCreated());
-        String maKichHoat = kichHoatTaiKhoanDelivery.layMaKichHoat(soDienThoai);
-        jdbcTemplate.update(
-                "UPDATE KICH_HOAT_TAI_KHOAN SET het_han = CURRENT_TIMESTAMP - INTERVAL '1 second' WHERE nguoi_dung_id = (SELECT id FROM NGUOI_DUNG WHERE so_dien_thoai = ?)",
-                soDienThoai
-        );
-
-        mockMvc.perform(post("/api/auth/kich-hoat")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "soDienThoai": "%s",
-                                  "maKichHoat": "%s",
-                                  "matKhau": "MatKhauKhongDuocDat"
-                                }
-                                """.formatted(soDienThoai, maKichHoat)))
-                .andExpect(status().isUnauthorized());
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class KichHoatTaiKhoanTestConfiguration {
-        @Bean
-        @Primary
-        CapturingKichHoatTaiKhoanDelivery kichHoatTaiKhoanDelivery() {
-            return new CapturingKichHoatTaiKhoanDelivery();
-        }
-    }
-
-    static final class CapturingKichHoatTaiKhoanDelivery implements KichHoatTaiKhoanDelivery {
-        private final Map<String, String> maKichHoatTheoSoDienThoai = new ConcurrentHashMap<>();
-
-        @Override
-        public void guiMaKichHoat(String soDienThoai, String maKichHoat) {
-            maKichHoatTheoSoDienThoai.put(soDienThoai, maKichHoat);
-        }
-
-        String layMaKichHoat(String soDienThoai) {
-            return maKichHoatTheoSoDienThoai.get(soDienThoai);
-        }
-
-        void xoaTatCa() {
-            maKichHoatTheoSoDienThoai.clear();
-        }
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dangChon").doesNotExist());
     }
 
     @Test

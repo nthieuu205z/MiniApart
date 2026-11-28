@@ -1,6 +1,5 @@
 package com.prj1.ccm.nguoidung;
 
-import com.prj1.ccm.auth.KichHoatTaiKhoanService;
 import com.prj1.ccm.auth.PasswordHasher;
 import com.prj1.ccm.auth.NguoiDungRepository;
 import com.prj1.ccm.auth.SoDienThoaiKey;
@@ -25,20 +24,17 @@ public class QuanLyNguoiDungService {
     private final NguoiDungRepository nguoiDungRepository;
     private final ToaNhaRepository toaNhaRepository;
     private final PasswordHasher passwordHasher;
-    private final KichHoatTaiKhoanService kichHoatTaiKhoanService;
     private final NhatKyThaoTacRepository nhatKy;
 
     public QuanLyNguoiDungService(
             NguoiDungRepository nguoiDungRepository,
             ToaNhaRepository toaNhaRepository,
             PasswordHasher passwordHasher,
-            KichHoatTaiKhoanService kichHoatTaiKhoanService,
             NhatKyThaoTacRepository nhatKy
     ) {
         this.nguoiDungRepository = nguoiDungRepository;
         this.toaNhaRepository = toaNhaRepository;
         this.passwordHasher = passwordHasher;
-        this.kichHoatTaiKhoanService = kichHoatTaiKhoanService;
         this.nhatKy = nhatKy;
     }
 
@@ -96,9 +92,7 @@ public class QuanLyNguoiDungService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_NGUOI_THUE_DA_GAN, exception);
         }
         nguoiDungRepository.capNhatQuyenToa(nguoiDungId, toaNhaIds);
-        NguoiDung nguoiDungMoi = layNguoiDung(nguoiDungId, nguoiDung);
-        kichHoatTaiKhoanService.taoMaKichHoat(nguoiDungMoi);
-        return toThongTinQuanLyNguoiDung(nguoiDungMoi);
+        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId, nguoiDung));
     }
 
     @Transactional

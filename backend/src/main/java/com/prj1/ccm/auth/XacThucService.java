@@ -32,37 +32,61 @@ public class XacThucService {
         this.dummyPasswordHash = passwordHasher.hash("timing-only-dummy-password");
     }
 
+    /** Khoá theo dõi đăng nhập: "e:<email thường>" hoặc SĐT (chỉ khớp tài khoản cũ). */
+    static String khoaDangNhap(String dinhDanh) {
+        String d = dinhDanh == null ? "" : dinhDanh.trim();
+        return d.contains("@") ? "e:" + d.toLowerCase(java.util.Locale.ROOT) : SoDienThoaiKey.tu(d);
+    }
+
     @Transactional(noRollbackFor = {DangNhapThatBaiException.class, DangNhapTamKhoaException.class})
     public DangNhapResponse dangNhap(DangNhapRequest request) {
         Instant now = clock.instant();
-        String soDienThoaiKey = SoDienThoaiKey.tu(request.soDienThoai());
-        nguoiDungRepository.taoTheoDoiDangNhapNeuChuaCo(soDienThoaiKey);
-        TheoDoiDangNhap theoDoiDangNhap = nguoiDungRepository.findTheoDoiDangNhapChoDangNhap(soDienThoaiKey)
+        String khoa = khoaDangNhap(request.dinhDanh());
+        if (khoa.length() > 300) {
+            throw new DangNhapThatBaiException();
+        }
+        nguoiDungRepository.taoTheoDoiDangNhapNeuChuaCo(khoa);
+        TheoDoiDangNhap theoDoiDangNhap = nguoiDungRepository.findTheoDoiDangNhapChoDangNhap(khoa)
                 .orElseThrow(() -> new IllegalStateException("Theo doi dang nhap khong ton tai"));
-        NguoiDungDangNhap nguoiDung = nguoiDungRepository.findBySoDienThoaiChoDangNhap(soDienThoaiKey).orElse(null);
-        String hashToCheck = nguoiDung == null ? dummyPasswordHash : nguoiDung.matKhauHash();
-        boolean passwordMatches = passwordHasher.matches(request.matKhau(), hashToCheck);
+        NguoiDungDangNhap nguoiDung = nguoiDungRepository.findChoDangNhap(khoa).orElse(null);
+        boolean coHash = nguoiDung != null && nguoiDung.matKhauHash() != null;
+        // Luôn băm một lần để thời gian như nhau dù tài khoản có tồn tại / đã đặt mật khẩu hay chưa.
+        boolean passwordMatches = passwordHasher.matches(request.matKhau(), coHash ? nguoiDung.matKhauHash() : dummyPasswordHash) && coHash;
 
-        if (dangBiKhoa(theoDoiDangNhap, nguoiDung, soDienThoaiKey, now)) {
+        if (dangBiKhoa(theoDoiDangNhap, nguoiDung, khoa, now)) {
             throw new DangNhapTamKhoaException(theoDoiDangNhap.khoaDen(), clock.getZone());
         }
 
         if (!passwordMatches) {
-            xuLyDangNhapSai(soDienThoaiKey, nguoiDung, now);
+            xuLyDangNhapSai(khoa, nguoiDung, now);
             throw new DangNhapThatBaiException();
         }
 
-        if (nguoiDung == null || !nguoiDung.hoatDong()) {
+        if (!nguoiDung.hoatDong()) {
             throw new DangNhapThatBaiException();
         }
 
-        nguoiDungRepository.datLaiTrangThaiDangNhap(soDienThoaiKey, nguoiDung.taiKhoanId());
+        nguoiDungRepository.datLaiTrangThaiDangNhap(khoa, nguoiDung.taiKhoanId());
+        return phanHoi(nguoiDung);
+    }
+
+    /** Token cho tài khoản vừa xác thực email: chọn thành viên như lúc đăng nhập. */
+    @Transactional
+    public DangNhapResponse phatToken(long taiKhoanId) {
+        return phanHoi(nguoiDungRepository.findChoDangNhapTheoTaiKhoan(taiKhoanId).orElseThrow());
+    }
+
+    /** nguoiDung.id() = null: tài khoản chưa có thành viên hoạt động nào -> token không chọn tổ chức. */
+    public DangNhapResponse phanHoi(NguoiDungDangNhap nguoiDung) {
+        if (nguoiDung.id() == null) {
+            return new DangNhapResponse(jwtTokenService.createTokenTaiKhoan(nguoiDung.taiKhoanId(), nguoiDung.phienBanTaiKhoan()),
+                    jwtTokenService.tokenTtlSeconds(), null);
+        }
         nguoiDungRepository.datChonLuc(nguoiDung.id());
-
-        ThongTinNguoiDung thongTinNguoiDung = ThongTinNguoiDung.tuNguoiDung(nguoiDung.toNguoiDung());
-        String token = jwtTokenService.createToken(nguoiDung);
-
-        return new DangNhapResponse(token, jwtTokenService.tokenTtlSeconds(), thongTinNguoiDung);
+        DangChon.ToChuc toChuc = nguoiDung.toChucId() == null ? null
+                : new DangChon.ToChuc(nguoiDung.toChucId(), nguoiDungRepository.tenToChuc(nguoiDung.toChucId()));
+        return new DangNhapResponse(jwtTokenService.createToken(nguoiDung), jwtTokenService.tokenTtlSeconds(),
+                new DangChon(nguoiDung.id(), nguoiDung.vaiTro().name(), toChuc));
     }
 
     private boolean dangBiKhoa(

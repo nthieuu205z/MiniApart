@@ -36,6 +36,7 @@ class DanhMucEndpointTest {
         TreeSet<String> that = EndpointDanhMuc.handlerThat(mapping);
         TreeSet<String> khaiBao = new TreeSet<>(EndpointDanhMuc.nghiepVu());
         khaiBao.addAll(EndpointDanhMuc.mien());
+        khaiBao.addAll(EndpointDanhMuc.taiKhoan());
         TreeSet<String> chuaKhaiBao = new TreeSet<>(that);
         chuaKhaiBao.removeAll(khaiBao);
         TreeSet<String> thua = new TreeSet<>(khaiBao);

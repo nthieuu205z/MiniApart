@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Testcontainers
-@SpringBootTest(properties = {"app.activation.delivery.local-enabled=true", "app.nhac-tien.enabled=false"})
+@SpringBootTest(properties = {"app.nhac-tien.enabled=false"})
 @ActiveProfiles("local")
 @AutoConfigureMockMvc
 class AuthAndAppointmentWorkflowIntegrationTest {
@@ -37,8 +37,6 @@ class AuthAndAppointmentWorkflowIntegrationTest {
     @Autowired PasswordHasher hasher;
     @Autowired NguoiDungRepository users;
     @Autowired JwtTokenService tokens;
-    @Autowired KichHoatTaiKhoanDelivery delivery;
-    @Autowired DatLaiMatKhauService resetService;
     @Autowired ObjectMapper json;
     @Autowired java.time.Clock clock;
     @Autowired com.prj1.ccm.publicportal.PublicPortalService portal;
@@ -49,7 +47,6 @@ class AuthAndAppointmentWorkflowIntegrationTest {
 
     @BeforeEach void setup() {
         jdbc.update("DELETE FROM LICH_HEN_XEM_PHONG");
-        jdbc.update("DELETE FROM DAT_LAI_MAT_KHAU");
         jdbc.update("DELETE FROM LAN_DANG_NHAP_SAI");
         jdbc.update("DELETE FROM THEO_DOI_DANG_NHAP");
         for (String phone : List.of("0999000001", "0999000002", "0999000003")) {
@@ -65,50 +62,6 @@ class AuthAndAppointmentWorkflowIntegrationTest {
         managerId = users.findBySoDienThoai("0999000002").orElseThrow().id();
         jdbc.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id,toa_nha_id) VALUES (?,1)", managerId);
         jdbc.update("INSERT INTO LICH_HEN_XEM_PHONG(ho_ten,so_dien_thoai,toa_nha_id,thoi_gian_hen) VALUES ('Khách A','0999000101',1,CURRENT_TIMESTAMP), ('Khách B','0999000102',2,CURRENT_TIMESTAMP)");
-    }
-
-    @Test void resetIsOneTimePersistsAttemptLimitAndRevokesExistingToken() throws Exception {
-        mvc.perform(post("/api/auth/quen-mat-khau").contentType(MediaType.APPLICATION_JSON).content("{\"soDienThoai\":\"0999000002\"}")).andExpect(status().isAccepted());
-        mvc.perform(get("/api/auth/local/ma-xac-thuc").param("soDienThoai", "0999000002").header("Authorization", "Bearer " + manager)).andExpect(status().isForbidden());
-        String body = mvc.perform(get("/api/auth/local/ma-xac-thuc").param("soDienThoai", "0999000002").header("Authorization", "Bearer " + admin))
-                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse().getContentAsString();
-        String otp = json.readTree(body).path("datLaiMatKhau").asText();
-        assertThat(otp).matches("[0-9]{6}");
-        String reset = "{\"soDienThoai\":\"0999000002\",\"maXacThuc\":\"" + otp + "\",\"matKhau\":\"mat-khau-moi-123\"}";
-        mvc.perform(post("/api/auth/dat-lai-mat-khau").contentType(MediaType.APPLICATION_JSON).content(reset)).andExpect(status().isNoContent());
-        mvc.perform(post("/api/auth/dat-lai-mat-khau").contentType(MediaType.APPLICATION_JSON).content(reset)).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + manager)).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"soDienThoai\":\"0999000002\",\"matKhau\":\"mat-khau-moi-123\"}")).andExpect(status().isOk());
-    }
-
-    @Test void wrongOtpAttemptsCommitAndBlockTheCorrectCode() throws Exception {
-        mvc.perform(post("/api/auth/quen-mat-khau").contentType(MediaType.APPLICATION_JSON).content("{\"soDienThoai\":\"0999000002\"}")).andExpect(status().isAccepted());
-        String otp = ((LocalMaXacThucDelivery) delivery).lay("0999000002").datLaiMatKhau();
-        String wrong = "000000".equals(otp) ? "000001" : "000000";
-        for (int i=0; i<5; i++) mvc.perform(post("/api/auth/dat-lai-mat-khau").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"soDienThoai\":\"0999000002\",\"maXacThuc\":\"" + wrong + "\",\"matKhau\":\"mat-khau-moi-123\"}")).andExpect(status().isBadRequest());
-        assertThat(jdbc.queryForObject("SELECT so_lan_thu FROM DAT_LAI_MAT_KHAU WHERE nguoi_dung_id=?", Integer.class, managerId)).isEqualTo(5);
-        mvc.perform(post("/api/auth/dat-lai-mat-khau").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"soDienThoai\":\"0999000002\",\"maXacThuc\":\"" + otp + "\",\"matKhau\":\"mat-khau-moi-123\"}")).andExpect(status().isBadRequest());
-    }
-
-    @Test void concurrentConfirmationConsumesTheCodeExactlyOnce() throws Exception {
-        resetService.yeuCau("0999000002");
-        String otp = ((LocalMaXacThucDelivery) delivery).lay("0999000002").datLaiMatKhau();
-        var start = new java.util.concurrent.CountDownLatch(1);
-        try (var workers = java.util.concurrent.Executors.newFixedThreadPool(2)) {
-            java.util.concurrent.Callable<Boolean> attempt = () -> {
-                start.await();
-                try { resetService.xacNhan("0999000002", otp, "mat-khau-moi-123"); return true; }
-                catch (DatLaiMatKhauService.MaKhongHopLe ex) { return false; }
-            };
-            var one = workers.submit(attempt);
-            var two = workers.submit(attempt);
-            start.countDown();
-            assertThat(List.of(one.get(15, java.util.concurrent.TimeUnit.SECONDS), two.get(15, java.util.concurrent.TimeUnit.SECONDS)))
-                    .containsExactlyInAnyOrder(true, false);
-        }
-        assertThat(jdbc.queryForObject("SELECT phien_ban_token FROM TAI_KHOAN WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", Integer.class, managerId)).isEqualTo(1);
     }
 
     @Test void appointmentAdministrationRequiresLoginRoleAndBuildingScope() throws Exception {

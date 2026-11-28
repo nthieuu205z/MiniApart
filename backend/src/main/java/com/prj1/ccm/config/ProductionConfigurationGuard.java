@@ -18,6 +18,11 @@ public class ProductionConfigurationGuard implements ApplicationRunner {
         if (!env.acceptsProfiles(Profiles.of("prod", "production"))) return;
         kiemTraKhoa(env.getProperty("app.auth.jwt-secret"), "JWT_SECRET");
         kiemTraKhoa(env.getProperty("app.anh.link-secret", env.getProperty("ANH_LINK_SECRET")), "ANH_LINK_SECRET");
+        String provider = env.getProperty("app.email.provider", "log");
+        if ("log".equalsIgnoreCase(provider)) throw new IllegalStateException("Production không được chạy với ARDO_EMAIL_PROVIDER=log.");
+        String apiKey = env.getProperty("app.email.api-key");
+        if (apiKey == null || apiKey.isBlank()) throw new IllegalStateException("Production phải có ARDO_EMAIL_API_KEY.");
+        if (!env.getProperty("app.lien-ket.public-url", "").startsWith("https://")) throw new IllegalStateException("ARDO_PUBLIC_URL phải là https:// trong production.");
         Boolean superuser = jdbc.queryForObject("SELECT rolsuper FROM pg_roles WHERE rolname=CURRENT_USER", Boolean.class);
         if (Boolean.TRUE.equals(superuser)) throw new IllegalStateException("Production phải dùng tài khoản database ứng dụng không có quyền superuser.");
     }

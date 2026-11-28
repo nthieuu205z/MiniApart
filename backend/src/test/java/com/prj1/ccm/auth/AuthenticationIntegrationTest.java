@@ -110,11 +110,9 @@ class AuthenticationIntegrationTest {
                 .andExpect(header().string("Content-Type", org.hamcrest.Matchers.startsWith(MediaType.APPLICATION_JSON_VALUE)))
                 .andExpect(jsonPath("$.token").isString())
                 .andExpect(jsonPath("$.thoiHanGiay").value(1800))
-                .andExpect(jsonPath("$.nguoiDung.id").value(3))
-                .andExpect(jsonPath("$.nguoiDung.hoTen").value("Quản lý Toà A"))
-                .andExpect(jsonPath("$.nguoiDung.soDienThoai").value("0900000003"))
-                .andExpect(jsonPath("$.nguoiDung.vaiTro").value("QUAN_LY"))
-                .andExpect(jsonPath("$.nguoiDung.tenVaiTro").value("Quản lý toà nhà"));
+                .andExpect(jsonPath("$.dangChon.nguoiDungId").value(3))
+                .andExpect(jsonPath("$.dangChon.vaiTro").value("QUAN_LY"))
+                .andExpect(jsonPath("$.dangChon.toChuc.ten").value("Demo"));
     }
 
     @Test
@@ -126,7 +124,7 @@ class AuthenticationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginPayload("0900000003", wrongPassword)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.thongBao").value("Số điện thoại hoặc mật khẩu không đúng"))
+                .andExpect(jsonPath("$.thongBao").value("Email, số điện thoại hoặc mật khẩu không đúng"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -135,7 +133,7 @@ class AuthenticationIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginPayload("0900999999", wrongPassword)))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.thongBao").value("Số điện thoại hoặc mật khẩu không đúng"))
+                .andExpect(jsonPath("$.thongBao").value("Email, số điện thoại hoặc mật khẩu không đúng"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -154,7 +152,7 @@ class AuthenticationIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(loginPayload("0900000003", wrongPassword)))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.thongBao").value("Số điện thoại hoặc mật khẩu không đúng"));
+                    .andExpect(jsonPath("$.thongBao").value("Email, số điện thoại hoặc mật khẩu không đúng"));
         }
 
         mockMvc.perform(post("/api/auth/login")
@@ -192,13 +190,13 @@ class AuthenticationIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(loginPayload("0900000003", wrongPassword)))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.thongBao").value("Số điện thoại hoặc mật khẩu không đúng"));
+                    .andExpect(jsonPath("$.thongBao").value("Email, số điện thoại hoặc mật khẩu không đúng"));
 
             mockMvc.perform(post("/api/auth/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(loginPayload("0900999999", wrongPassword)))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.thongBao").value("Số điện thoại hoặc mật khẩu không đúng"));
+                    .andExpect(jsonPath("$.thongBao").value("Email, số điện thoại hoặc mật khẩu không đúng"));
         }
 
         String knownPhoneBody = mockMvc.perform(post("/api/auth/login")
@@ -229,11 +227,11 @@ class AuthenticationIntegrationTest {
         mockMvc.perform(get("/api/auth/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(3))
-                .andExpect(jsonPath("$.hoTen").value("Quản lý Toà A"))
-                .andExpect(jsonPath("$.soDienThoai").value("0900000003"))
-                .andExpect(jsonPath("$.vaiTro").value("QUAN_LY"))
-                .andExpect(jsonPath("$.tenVaiTro").value("Quản lý toà nhà"));
+                .andExpect(jsonPath("$.taiKhoan.id").value(3))
+                .andExpect(jsonPath("$.taiKhoan.hoTen").value("Quản lý Toà A"))
+                .andExpect(jsonPath("$.taiKhoan.soDienThoai").value("0900000003"))
+                .andExpect(jsonPath("$.dangChon.nguoiDungId").value(3))
+                .andExpect(jsonPath("$.dangChon.vaiTro").value("QUAN_LY"));
     }
 
     @Test

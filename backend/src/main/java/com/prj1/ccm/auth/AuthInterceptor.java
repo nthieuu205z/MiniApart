@@ -57,9 +57,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         JwtTokenService.TokenClaims claims = tokenClaims.get();
         if (claims.nguoiDungId() == null) {
-            // Token chưa chọn tổ chức: S2 mở nhóm endpoint mức tài khoản; tới đó mọi endpoint nghiệp vụ bị chặn.
-            authErrorWriter.writeMa(response, HttpStatus.FORBIDDEN.value(), "CHUA_CHON_TO_CHUC", "Chưa chọn tổ chức");
-            return false;
+            return choTokenChuaChonToChuc(request, response, claims);
         }
         Optional<NguoiDungDangNhap> thanhVien = nguoiDungRepository.findThanhVienChoXacThuc(claims.nguoiDungId());
         if (thanhVien.isEmpty() || !khop(thanhVien.get(), claims)) {
@@ -78,6 +76,33 @@ public class AuthInterceptor implements HandlerInterceptor {
         MDC.put("toChuc", String.valueOf(nguoiDung.toChucId()));
         MDC.put("nguoiDung", String.valueOf(nguoiDung.id()));
         return true;
+    }
+
+    /** Token chưa chọn tổ chức: chỉ nhóm mức tài khoản (spec §2) đi qua; mọi endpoint nghiệp vụ -> 403 CHUA_CHON_TO_CHUC. */
+    private boolean choTokenChuaChonToChuc(HttpServletRequest request, HttpServletResponse response,
+                                           JwtTokenService.TokenClaims claims) throws IOException {
+        Optional<TaiKhoan> taiKhoan = nguoiDungRepository.findTaiKhoanChoXacThuc(claims.taiKhoanId())
+                .filter(tk -> "HOAT_DONG".equals(tk.trangThai()) && tk.phienBanToken() == claims.phienBanTaiKhoan());
+        if (taiKhoan.isEmpty()) {
+            authErrorWriter.write(response, HttpStatus.UNAUTHORIZED.value(), "Phiên đăng nhập không hợp lệ hoặc đã hết hạn");
+            return false;
+        }
+        if (!laNhomMucTaiKhoan(request)) {
+            authErrorWriter.writeMa(response, HttpStatus.FORBIDDEN.value(), "CHUA_CHON_TO_CHUC", "Chưa chọn tổ chức");
+            return false;
+        }
+        request.setAttribute(CURRENT_ACCOUNT_ATTRIBUTE, taiKhoan.get());
+        MDC.put("taiKhoan", String.valueOf(taiKhoan.get().id()));
+        return true;
+    }
+
+    static boolean laNhomMucTaiKhoan(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String method = request.getMethod();
+        return path.equals("/api/auth/me") && method.equals("GET")
+                || path.equals("/api/auth/chuyen-to-chuc") && method.equals("POST")
+                || path.equals("/api/to-chuc") && method.equals("POST")
+                || path.startsWith("/api/tai-khoan/") || path.startsWith("/api/tham-gia");
     }
 
     @Override
