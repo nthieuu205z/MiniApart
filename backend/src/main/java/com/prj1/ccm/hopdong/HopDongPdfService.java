@@ -21,7 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Dịch vụ tạo hồ sơ hợp đồng thuê phòng MiniApart chuẩn hành chính, có đầy đủ căn cứ đối chiếu nhận/trả phòng.
+ * Dịch vụ tạo hồ sơ hợp đồng thuê phòng Ardo chuẩn hành chính, có đầy đủ căn cứ đối chiếu nhận/trả phòng.
  */
 @Service
 public class HopDongPdfService {
@@ -266,7 +266,7 @@ public class HopDongPdfService {
             phongTable.setSpacingBefore(4);
             phongTable.setSpacingAfter(8);
 
-            String tenToa = hoSo != null && hoSo.bdsTenToaNha() != null ? hoSo.bdsTenToaNha() : "Toà nhà MiniApart";
+            String tenToa = hoSo != null && hoSo.bdsTenToaNha() != null ? hoSo.bdsTenToaNha() : "Toà nhà Ardo";
             String diaChiToa = hoSo != null && hoSo.bdsDiaChiToaNha() != null ? hoSo.bdsDiaChiToaNha() : "";
             String soPhong;
             if (!isDraft) {

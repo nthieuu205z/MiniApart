@@ -93,6 +93,43 @@ public class HopDongPdfServiceTest {
     }
 
     @Test
+    void xuatPdf_hopDongMoi_mauChuanVaToaMacDinh_khongConTenMiniApart() throws Exception {
+        Long hopDongId = 100L;
+        ThongTinHopDong contract = new ThongTinHopDong(
+                hopDongId, 101L, "101", 10L, "Trần Văn B",
+                LocalDate.of(2026, 11, 1), LocalDate.of(2027, 11, 1), "4500000.00", "4500000.00", 30,
+                "CHO_KY", "Chờ ký", false, 365,
+                List.of(new ThongTinHopDongDichVu(1L, "Điện", "3500.00", "CO_DINH")),
+                null
+        );
+        when(hopDongService.chiTiet(eq(hopDongId), eq(quanLy))).thenReturn(contract);
+
+        HopDongHoSoDto draftHoSo = new HopDongHoSoDto(
+                1L, hopDongId, 1, "DRAFT", null, 1, "HỢP ĐỒNG THUÊ PHÒNG DỰ THẢO",
+                LocalDate.of(2026, 11, 1), "Hà Nội", "Để ở", "Phạm vi sử dụng", LocalDate.of(2026, 11, 1),
+                "CHUYEN_KHOAN", 1, 5, "123456", "Thỏa thuận", null,
+                "CA_NHAN", "Chủ nhà", "001090123456", "Hà Nội", "0912345678", null,
+                "Chủ nhà", "Chủ sở hữu", "CHU_SO_HUU", null, null,
+                "Trần Văn B", LocalDate.of(1995, 5, 20), "CCCD", "001200009999", LocalDate.of(2021, 5, 10),
+                "Cục CS", "Hà Nội", "Hà Nội", "0987654321", null,
+                null, "Hà Nội", "101", 1, new BigDecimal("25.0"),
+                MauHopDongChuan.NOI_DUNG_DIEU_KHOAN_CHUAN, "[]", "[]", null,
+                null, null, null, null, null, null, null,
+                null, null,
+                new BigDecimal("4500000.00"), new BigDecimal("4500000.00"), new BigDecimal("4500000.00"),
+                LocalDate.of(2026, 11, 1), LocalDate.of(2027, 11, 1), 30, "CHO_KY",
+                List.of(), List.of(), false
+        );
+        when(hopDongService.layHoSoHopDong(eq(hopDongId), eq(quanLy))).thenReturn(draftHoSo);
+
+        byte[] pdfBytes = pdfService.xuat(hopDongId, quanLy);
+        assertThat(pdfBytes).isNotEmpty();
+
+        String text = trichXuatVanBanPdf(pdfBytes);
+        assertThat(text).contains("Ardo").doesNotContain("MiniApart");
+    }
+
+    @Test
     void xuatPdf_banDaChot_hienThiSnapshotBacThangPhuLucTaiSanVaNgayKyThucTe() throws Exception {
         Long hopDongId = 100L;
         // Dữ liệu hợp đồng động hiện thời có dịch vụ bị xóa hoặc thay đổi, nhưng snapshot hồ sơ đã chốt phải bảo toàn

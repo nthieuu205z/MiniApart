@@ -36,10 +36,11 @@ class NhacTienRepository {
         return jdbcTemplate.query(
                         """
                                 SELECT hd.id, hd.ma_hoa_don, hd.tong_tien, hd.trang_thai, hd.han_thanh_toan,
-                                       hd.hop_dong_id, p.toa_nha_id
+                                       hd.hop_dong_id, p.toa_nha_id, t.ten AS ten_toa_nha
                                 FROM HOA_DON hd
                                 JOIN HOP_DONG hop_dong ON hop_dong.id = hd.hop_dong_id
                                 JOIN PHONG p ON p.id = hop_dong.phong_id
+                                JOIN TOA_NHA t ON t.id = p.toa_nha_id
                                 WHERE hd.id = ?
                                 FOR UPDATE OF hd
                                 """,
@@ -50,7 +51,8 @@ class NhacTienRepository {
                                 resultSet.getString("trang_thai"),
                                 resultSet.getObject("han_thanh_toan", LocalDate.class),
                                 resultSet.getLong("hop_dong_id"),
-                                resultSet.getLong("toa_nha_id")
+                                resultSet.getLong("toa_nha_id"),
+                                resultSet.getString("ten_toa_nha")
                         ),
                         hoaDonId
                 )
@@ -157,7 +159,8 @@ class NhacTienRepository {
             String trangThai,
             LocalDate hanThanhToan,
             Long hopDongId,
-            Long toaNhaId
+            Long toaNhaId,
+            String tenToaNha
     ) {
     }
 }

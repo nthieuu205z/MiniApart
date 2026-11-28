@@ -114,7 +114,7 @@ public class NhacTienService {
                     LoaiDoiTuongThongBao.HOA_DON,
                     hoaDonId,
                     "Nhắc thanh toán hoá đơn",
-                    noiDung(hoaDon.maHoaDon(), mocNgay),
+                    noiDung(hoaDon.maHoaDon(), hoaDon.tenToaNha(), mocNgay),
                     false,
                     null,
                     thoiDiem,
@@ -146,11 +146,12 @@ public class NhacTienService {
         return thongBaoRepository.findNguoiQuanLyIdTheoToa(toaNhaId);
     }
 
-    private String noiDung(String maHoaDon, int mocNgay) {
+    private String noiDung(String maHoaDon, String tenToaNha, int mocNgay) {
+        String ma = "Hoá đơn " + maHoaDon + " (" + tenToaNha + ")";
         return switch (mocNgay) {
-            case -3 -> "Hoá đơn " + maHoaDon + " sẽ đến hạn thanh toán sau 3 ngày.";
-            case 1 -> "Hoá đơn " + maHoaDon + " đã quá hạn thanh toán 1 ngày.";
-            case 5 -> "Hoá đơn " + maHoaDon + " đã quá hạn thanh toán 5 ngày.";
+            case -3 -> ma + " sẽ đến hạn thanh toán sau 3 ngày.";
+            case 1 -> ma + " đã quá hạn thanh toán 1 ngày.";
+            case 5 -> ma + " đã quá hạn thanh toán 5 ngày.";
             default -> throw new IllegalArgumentException("Mốc nhắc tiền không hợp lệ");
         };
     }
