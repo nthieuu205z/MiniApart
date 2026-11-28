@@ -126,6 +126,41 @@ class TachToChucIntegrationTest {
         assertThat(thayMarker).isTrue();
     }
 
+    /** Spec §2 (S2): token chưa chọn tổ chức - mọi handler nghiệp vụ 403 CHUA_CHON_TO_CHUC; nhóm mức tài khoản không bị chặn nhầm. */
+    @Test
+    void tokenKhongThanhVien_moiHandlerNghiepVu403ChuaChonToChuc_nhomTaiKhoanKhongBiChan() throws Exception {
+        HaiToChucFixture f = new HaiToChucFixture(jdbc, tokens, thanhVienRepo);
+        long taiKhoan = com.prj1.ccm.support.TaiKhoanThu.taoTaiKhoan(jdbc, "Khong to chuc", "0955" + System.nanoTime() % 1_000_000, "x");
+        String token = tokens.createTokenTaiKhoan(taiKhoan, 0);
+        int soKiemTra = 0, ngoaiLe = 0;
+        List<String> loi = new ArrayList<>();
+        for (String e : EndpointDanhMuc.nghiepVu()) {
+            String[] p = e.split(" ", 2);
+            var rb = request(HttpMethod.valueOf(p[0]), thayBien(p[1], f.a)).header("Authorization", "Bearer " + token);
+            if (!p[0].equals("GET") && !p[0].equals("DELETE")) rb = rb.contentType(MediaType.APPLICATION_JSON).content("{}");
+            org.springframework.mock.web.MockHttpServletResponse res;
+            try {
+                res = mockMvc.perform(rb).andReturn().getResponse();
+            } catch (Exception ex) { // multipart nhận thân JSON: bị từ chối trước handler
+                ngoaiLe++;
+                continue;
+            }
+            soKiemTra++;
+            if (res.getStatus() == 415) { ngoaiLe++; continue; }
+            if (res.getStatus() != 403 || !res.getContentAsString().contains("CHUA_CHON_TO_CHUC")) loi.add(e + " = " + res.getStatus());
+        }
+        System.out.println("KHONG_TO_CHUC: " + soKiemTra + " handler duoc kiem, " + ngoaiLe + " bi tu choi truoc handler (multipart/415)");
+        assertThat(loi).as("handler nghiep vu khong chan token chua chon to chuc").isEmpty();
+        assertThat(soKiemTra - ngoaiLe).isGreaterThan(EndpointDanhMuc.nghiepVu().size() - 15);
+        for (String e : EndpointDanhMuc.taiKhoan()) {
+            String[] p = e.split(" ", 2);
+            var rb = request(HttpMethod.valueOf(p[0]), p[1]).header("Authorization", "Bearer " + token);
+            if (!p[0].equals("GET")) rb = rb.contentType(MediaType.APPLICATION_JSON).content("{}");
+            int st = mockMvc.perform(rb).andReturn().getResponse().getStatus();
+            assertThat(st).as(e).isNotIn(401, 403);
+        }
+    }
+
     private String thayBien(String mau, ToChuc t) {
         Matcher m = BIEN.matcher(mau);
         StringBuilder sb = new StringBuilder();

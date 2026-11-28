@@ -1,9 +1,8 @@
-# METHOD mau-duong-dan; 'MIEN ...' = cong khai/auth khong can token (AuthWebConfig). Them endpoint moi phai them dong o day.
+# METHOD mau-duong-dan; 'MIEN ...' = cong khai/auth khong can token (AuthWebConfig); 'TAIKHOAN ...' = muc tai khoan, token chua chon to chuc cung goi duoc (khong quet tach to chuc vi ten to chuc cua chinh minh). Them endpoint moi phai them dong o day.
 DELETE /api/phong/{phongId}/bang-gia/{bangGiaPhongId}
 DELETE /api/tai-san/{id}
 GET /api/anh/{anhId}/lien-ket
 GET /api/anh/{anhId}/xem
-GET /api/auth/me
 GET /api/bao-cao/chi-phi-bao-tri
 GET /api/bao-cao/chi-phi-bao-tri/xuat-excel
 GET /api/bao-cao/cong-no
@@ -92,10 +91,12 @@ GET /api/yeu-cau-sua-chua/{id}/chung-tu-thanh-toan
 GET /api/yeu-cau-sua-chua/{id}/thanh-toan-tho
 GET /api/yeu-cau-sua-chua/{yeuCauId}
 PATCH /api/lich-hen/{id}/trang-thai
+MIEN POST /api/auth/dang-ky
 MIEN POST /api/auth/dat-lai-mat-khau
-MIEN POST /api/auth/kich-hoat
 MIEN POST /api/auth/login
 MIEN POST /api/auth/quen-mat-khau
+MIEN POST /api/auth/xac-thuc-email
+MIEN POST /api/auth/xac-thuc-email/xem
 POST /api/canh-bao-tieu-thu/{id}/trang-thai
 POST /api/cong-to-dung-chung/ghi-chi-so
 POST /api/cong/hoa-don/{hoaDonId}/bao-da-chuyen
@@ -112,7 +113,6 @@ POST /api/hop-dong/{hopDongId}/hoa-don-quyet-toan/{hoaDonId}/thanh-toan
 POST /api/hop-dong/{hopDongId}/khoan-phat-sinh
 POST /api/hop-dong/{hopDongId}/kich-hoat
 POST /api/hop-dong/{hopDongId}/nguoi-o-cung
-POST /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/kich-hoat-tai-khoan
 POST /api/hop-dong/{hopDongId}/nhan-coc
 POST /api/hop-dong/{hopDongId}/phu-luc
 POST /api/hop-dong/{hopDongId}/thanh-ly
@@ -179,3 +179,7 @@ PUT /api/toa-nha/{toaNhaId}/pccc/lich-kiem-tra
 PUT /api/toa-nha/{toaNhaId}/pccc/thiet-bi/{id}
 PUT /api/toa-nha/{toaNhaId}/phong/{phongId}/ngung-cho-thue
 PUT /api/yeu-cau-sua-chua/{yeuCauId}/chi-phi
+TAIKHOAN GET /api/auth/me
+TAIKHOAN GET /api/tai-khoan/to-chuc
+TAIKHOAN POST /api/auth/chuyen-to-chuc
+TAIKHOAN POST /api/to-chuc

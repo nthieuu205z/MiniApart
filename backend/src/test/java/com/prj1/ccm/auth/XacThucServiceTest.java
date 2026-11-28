@@ -220,6 +220,11 @@ class XacThucServiceTest {
         }
 
         @Override
+        public String tenToChuc(Long toChucId) {
+            return "Demo";
+        }
+
+        @Override
         public void taoTheoDoiDangNhapNeuChuaCo(String soDienThoaiKey) {
             theoDoiTheoSoDienThoai.putIfAbsent(soDienThoaiKey, new TheoDoiDangNhap(soDienThoaiKey, 0, null, null));
             cacLanDangNhapSaiTheoSoDienThoai.putIfAbsent(soDienThoaiKey, new ArrayList<>());

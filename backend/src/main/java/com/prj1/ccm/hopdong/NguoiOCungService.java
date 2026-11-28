@@ -1,9 +1,6 @@
 package com.prj1.ccm.hopdong;
 
-import com.prj1.ccm.auth.NguoiDungRepository;
-import com.prj1.ccm.auth.PasswordHasher;
 import com.prj1.ccm.nguoidung.NguoiDung;
-import com.prj1.ccm.nguoidung.TrangThaiNguoiDung;
 import com.prj1.ccm.nguoidung.VaiTro;
 import com.prj1.ccm.nguoithue.NguoiThue;
 import com.prj1.ccm.nguoithue.NguoiThueRepository;
@@ -23,7 +20,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class NguoiOCungService {
@@ -35,8 +31,6 @@ public class NguoiOCungService {
     private final PhongRepository phongRepository;
     private final PhanQuyenToaService phanQuyenToaService;
     private final HopDongHoSoRepository hopDongHoSoRepository;
-    private final NguoiDungRepository nguoiDungRepository;
-    private final PasswordHasher passwordHasher;
     private final NhatKyThaoTacRepository nhatKy;
     private final Clock clock;
 
@@ -47,7 +41,7 @@ public class NguoiOCungService {
             PhongRepository phongRepository,
             PhanQuyenToaService phanQuyenToaService
     ) {
-        this(nguoiOCungRepository, hopDongRepository, nguoiThueRepository, phongRepository, phanQuyenToaService, null, null, null, null, Clock.systemDefaultZone());
+        this(nguoiOCungRepository, hopDongRepository, nguoiThueRepository, phongRepository, phanQuyenToaService, null, null, Clock.systemDefaultZone());
     }
 
     @Autowired
@@ -58,8 +52,6 @@ public class NguoiOCungService {
             PhongRepository phongRepository,
             PhanQuyenToaService phanQuyenToaService,
             @Autowired(required = false) HopDongHoSoRepository hopDongHoSoRepository,
-            @Autowired(required = false) NguoiDungRepository nguoiDungRepository,
-            @Autowired(required = false) PasswordHasher passwordHasher,
             @Autowired(required = false) NhatKyThaoTacRepository nhatKy,
             @Autowired(required = false) Clock clock
     ) {
@@ -69,8 +61,6 @@ public class NguoiOCungService {
         this.phongRepository = phongRepository;
         this.phanQuyenToaService = phanQuyenToaService;
         this.hopDongHoSoRepository = hopDongHoSoRepository;
-        this.nguoiDungRepository = nguoiDungRepository;
-        this.passwordHasher = passwordHasher;
         this.nhatKy = nhatKy;
         this.clock = clock != null ? clock : Clock.systemDefaultZone();
     }
@@ -262,69 +252,6 @@ public class NguoiOCungService {
                     noc.trangThai(),
                     "DA_ROI_DI;ngay=" + ngayRoi
             );
-        }
-
-        return timThongTinChiTiet(hopDongId, nguoiOCungId);
-    }
-
-    /** Activates a resident account without using CCCD as credentials. */
-    @Transactional
-    public ThongTinNguoiOCung kichHoatTaiKhoan(Long hopDongId, Long nguoiOCungId, NguoiDung nguoiDung) {
-        layHopDongTrongPhamVi(hopDongId, nguoiDung, false);
-        NguoiOCung noc = nguoiOCungRepository.findById(nguoiOCungId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người ở cùng."));
-
-        if (!noc.hopDongId().equals(hopDongId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Người ở cùng không thuộc hợp đồng này.");
-        }
-
-        if (!"DA_DUYET".equals(noc.trangThai())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ người ở cùng đã được phê duyệt mới có thể kích hoạt tài khoản cư trú.");
-        }
-
-        NguoiThue nt = nguoiThueRepository.findById(noc.nguoiThueId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy thông tin cá nhân người thuê."));
-
-        if (nt.soDienThoai() == null || nt.soDienThoai().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Người ở cùng chưa có số điện thoại để tạo tài khoản.");
-        }
-
-        String sdt = nt.soDienThoai().trim();
-        if (nguoiDungRepository != null) {
-            Optional<NguoiDung> existing = nguoiDungRepository.findBySoDienThoai(sdt);
-            if (existing.isPresent()) {
-                if (nt.id().equals(existing.get().nguoiThueId())) {
-                    return timThongTinChiTiet(hopDongId, nguoiOCungId);
-                }
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại " + sdt + " đã được liên kết với một tài khoản người dùng khác.");
-            }
-
-            String randomPass = UUID.randomUUID().toString().substring(0, 8);
-            String hash = passwordHasher != null ? passwordHasher.hash(randomPass) : "temporary";
-
-            NguoiDung account = new NguoiDung(
-                    null,
-                    nt.hoTen(),
-                    sdt,
-                    hash,
-                    VaiTro.NGUOI_THUE,
-                    TrangThaiNguoiDung.HOAT_DONG,
-                    1,
-                    nt.id(),
-                    null,
-                    nguoiDung.toChucId()
-            );
-            nguoiDungRepository.insert(account);
-
-            if (nhatKy != null) {
-                nhatKy.ghi(
-                        nguoiDung.id(),
-                        "KICH_HOAT_TAI_KHOAN_NGUOI_O_CUNG",
-                        "NGUOI_THUE:" + nt.id() + ";SO_DIEN_THOAI:" + sdt,
-                        null,
-                        "TAI_KHOAN_HOAT_DONG"
-                );
-            }
         }
 
         return timThongTinChiTiet(hopDongId, nguoiOCungId);

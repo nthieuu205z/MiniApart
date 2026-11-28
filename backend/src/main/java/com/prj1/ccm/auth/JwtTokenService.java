@@ -41,8 +41,6 @@ public class JwtTokenService {
 
     /** Token mang tài khoản (tk, tkv) và thành viên đang chọn (nd, ndv, to_chuc_id, vai) — spec §2. */
     public String createToken(NguoiDungDangNhap nguoiDung) {
-        Instant now = clock.instant();
-        Map<String, Object> header = Map.of("alg", "HS256", "typ", "JWT");
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("sub", String.valueOf(nguoiDung.taiKhoanId()));
         payload.put("tk", nguoiDung.taiKhoanId());
@@ -51,11 +49,24 @@ public class JwtTokenService {
         payload.put("ndv", nguoiDung.phienBanToken());
         payload.put("to_chuc_id", nguoiDung.toChucId());
         payload.put("vai", nguoiDung.vaiTro().name());
+        return sign(payload);
+    }
+
+    /** Token chưa chọn tổ chức: không có nd/ndv/to_chuc_id/vai. */
+    public String createTokenTaiKhoan(Long taiKhoanId, int phienBanTaiKhoan) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("sub", String.valueOf(taiKhoanId));
+        payload.put("tk", taiKhoanId);
+        payload.put("tkv", phienBanTaiKhoan);
+        return sign(payload);
+    }
+
+    private String sign(Map<String, Object> payload) {
+        Instant now = clock.instant();
         payload.put("iat", now.getEpochSecond());
         payload.put("exp", now.plusSeconds(tokenTtlSeconds).getEpochSecond());
-
         try {
-            String encodedHeader = encode(objectMapper.writeValueAsBytes(header));
+            String encodedHeader = encode(objectMapper.writeValueAsBytes(Map.of("alg", "HS256", "typ", "JWT")));
             String encodedPayload = encode(objectMapper.writeValueAsBytes(payload));
             String signature = encode(sign((encodedHeader + "." + encodedPayload).getBytes(StandardCharsets.UTF_8)));
             return encodedHeader + "." + encodedPayload + "." + signature;

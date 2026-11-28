@@ -40,7 +40,12 @@ public final class EndpointDanhMuc {
 
     /** Endpoint nghiệp vụ khai báo (đem ra quét). */
     public static List<String> nghiepVu() {
-        return dong().stream().filter(s -> !s.startsWith("MIEN ")).toList();
+        return dong().stream().filter(s -> !s.startsWith("MIEN ") && !s.startsWith("TAIKHOAN ")).toList();
+    }
+
+    /** Endpoint mức tài khoản (spec §2): token chưa chọn tổ chức cũng gọi được. */
+    public static List<String> taiKhoan() {
+        return dong().stream().filter(s -> s.startsWith("TAIKHOAN ")).map(s -> s.substring(9)).toList();
     }
 
     public static List<String> mien() {

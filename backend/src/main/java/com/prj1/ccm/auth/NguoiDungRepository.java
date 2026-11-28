@@ -18,12 +18,21 @@ public class NguoiDungRepository {
     private static final String MEMBER_COLS =
             "nd.id, nd.ho_ten, nd.so_dien_thoai, nd.vai_tro, nd.trang_thai, nd.phien_ban_token, nd.nguoi_thue_id, "
                     + "nd.tai_khoan_id, nd.to_chuc_id";
+    // nd có thể NULL: tài khoản chưa có thành viên hoạt động nào đăng nhập được, token không chọn tổ chức.
     private static final String LOGIN_COLS = """
-            nd.id, nd.ho_ten, tk.so_dien_thoai, tk.mat_khau_hash, nd.vai_tro,
-            CASE WHEN tk.trang_thai = 'HOAT_DONG' THEN nd.trang_thai ELSE 'BI_KHOA' END AS trang_thai,
-            nd.phien_ban_token, nd.nguoi_thue_id, tk.so_lan_sai, tk.lan_sai_dau_tien, tk.khoa_den,
-            nd.tai_khoan_id, nd.to_chuc_id, tk.phien_ban_token AS phien_ban_tai_khoan, tk.email,
+            nd.id, COALESCE(nd.ho_ten, tk.ho_ten) AS ho_ten, tk.so_dien_thoai, tk.mat_khau_hash, nd.vai_tro,
+            CASE WHEN tk.trang_thai = 'HOAT_DONG' THEN COALESCE(nd.trang_thai, 'HOAT_DONG') ELSE 'BI_KHOA' END AS trang_thai,
+            COALESCE(nd.phien_ban_token, 0) AS phien_ban_token, nd.nguoi_thue_id, tk.so_lan_sai, tk.lan_sai_dau_tien, tk.khoa_den,
+            tk.id AS tai_khoan_id, nd.to_chuc_id, tk.phien_ban_token AS phien_ban_tai_khoan, tk.email,
             COALESCE(tc.trang_thai = 'BI_KHOA', FALSE) AS to_chuc_bi_khoa""";
+    private static final String DANG_NHAP_TU_TAI_KHOAN = """
+            FROM TAI_KHOAN tk
+            LEFT JOIN NGUOI_DUNG nd ON nd.tai_khoan_id = tk.id AND nd.trang_thai = 'HOAT_DONG'
+                 AND (nd.to_chuc_id IS NULL
+                      OR EXISTS (SELECT 1 FROM TO_CHUC c WHERE c.id = nd.to_chuc_id AND c.trang_thai = 'HOAT_DONG'))
+            LEFT JOIN TO_CHUC tc ON tc.id = nd.to_chuc_id
+            """;
+    private static final String CHON_THANH_VIEN = " ORDER BY nd.chon_luc DESC NULLS LAST, nd.id LIMIT 1 FOR UPDATE OF tk";
     private final JdbcTemplate jdbcTemplate;
 
     public NguoiDungRepository(JdbcTemplate jdbcTemplate) {
@@ -262,55 +271,6 @@ public class NguoiDungRepository {
         jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP WHERE so_dien_thoai_key = ?", soDienThoaiCu);
     }
 
-    public void luuMaKichHoat(Long nguoiDungId, String maBiMatHash, Instant hetHan) {
-        jdbcTemplate.update(
-                """
-                        INSERT INTO KICH_HOAT_TAI_KHOAN(nguoi_dung_id, ma_bi_mat_hash, het_han)
-                        VALUES (?, ?, ?)
-                        ON CONFLICT (nguoi_dung_id) DO UPDATE
-                        SET ma_bi_mat_hash = EXCLUDED.ma_bi_mat_hash,
-                            het_han = EXCLUDED.het_han
-                        """,
-                nguoiDungId,
-                maBiMatHash,
-                Timestamp.from(hetHan)
-        );
-    }
-
-    public Optional<KichHoatTaiKhoan> findKichHoatTaiKhoanChoKichHoat(Long nguoiDungId) {
-        return jdbcTemplate.query(
-                        """
-                                SELECT ma_bi_mat_hash, het_han
-                                FROM KICH_HOAT_TAI_KHOAN
-                                WHERE nguoi_dung_id = ?
-                                FOR UPDATE
-                                """,
-                        (resultSet, rowNum) -> new KichHoatTaiKhoan(
-                                resultSet.getString("ma_bi_mat_hash"),
-                                toInstant(resultSet.getTimestamp("het_han"))
-                        ),
-                        nguoiDungId
-                )
-                .stream()
-                .findFirst();
-    }
-
-    public void capNhatMatKhauSauKichHoat(Long nguoiDungId, String matKhauHash) {
-        jdbcTemplate.update(
-                """
-                        UPDATE TAI_KHOAN
-                        SET mat_khau_hash = ?, phien_ban_token = phien_ban_token + 1
-                        WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)
-                        """,
-                matKhauHash,
-                nguoiDungId
-        );
-    }
-
-    public void xoaMaKichHoat(Long nguoiDungId) {
-        jdbcTemplate.update("DELETE FROM KICH_HOAT_TAI_KHOAN WHERE nguoi_dung_id = ?", nguoiDungId);
-    }
-
     public void capNhatQuyenToa(Long nguoiDungId, List<Long> toaNhaIds) {
         jdbcTemplate.update(
                 "DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id = ?",
@@ -338,28 +298,39 @@ public class NguoiDungRepository {
         );
     }
 
-    /**
-     * Đăng nhập bằng SĐT chỉ cho tài khoản cũ (email NULL). Chọn thành viên theo spec §2 bước 4:
-     * đang hoạt động ở tổ chức hoạt động trước, rồi lần chọn gần nhất; không có thì vẫn trả một thành viên để từ chối.
-     */
+    /** Khoá đăng nhập "e:<email>" hoặc SĐT (chỉ tài khoản cũ, email NULL) -> tài khoản + thành viên theo spec §2 bước 4. */
+    public Optional<NguoiDungDangNhap> findChoDangNhap(String khoa) {
+        return khoa.startsWith("e:") ? findByEmailChoDangNhap(khoa.substring(2)) : findBySoDienThoaiChoDangNhap(khoa);
+    }
+
     public Optional<NguoiDungDangNhap> findBySoDienThoaiChoDangNhap(String soDienThoai) {
+        return timChoDangNhap("WHERE tk.so_dien_thoai = ? AND tk.email IS NULL", soDienThoai);
+    }
+
+    public Optional<NguoiDungDangNhap> findByEmailChoDangNhap(String emailThuong) {
+        return timChoDangNhap("WHERE lower(tk.email) = ?", emailThuong);
+    }
+
+    public Optional<NguoiDungDangNhap> findChoDangNhapTheoTaiKhoan(Long taiKhoanId) {
+        return timChoDangNhap("WHERE tk.id = ?", taiKhoanId);
+    }
+
+    private Optional<NguoiDungDangNhap> timChoDangNhap(String where, Object tham) {
+        return jdbcTemplate.query("SELECT " + LOGIN_COLS + "\n" + DANG_NHAP_TU_TAI_KHOAN + where + CHON_THANH_VIEN,
+                (resultSet, rowNum) -> toNguoiDungDangNhap(resultSet), tham).stream().findFirst();
+    }
+
+    public String tenToChuc(Long toChucId) {
+        return jdbcTemplate.queryForObject("SELECT ten FROM TO_CHUC WHERE id = ?", String.class, toChucId);
+    }
+
+    /** Tài khoản của token (kể cả khi chưa chọn tổ chức): phải còn HOAT_DONG; AuthInterceptor so phiên bản. */
+    public Optional<TaiKhoan> findTaiKhoanChoXacThuc(Long taiKhoanId) {
         return jdbcTemplate.query(
-                        """
-                                SELECT %s
-                                FROM TAI_KHOAN tk
-                                JOIN NGUOI_DUNG nd ON nd.tai_khoan_id = tk.id
-                                LEFT JOIN TO_CHUC tc ON tc.id = nd.to_chuc_id
-                                WHERE tk.so_dien_thoai = ? AND tk.email IS NULL
-                                ORDER BY (nd.trang_thai = 'HOAT_DONG' AND COALESCE(tc.trang_thai, 'HOAT_DONG') = 'HOAT_DONG') DESC,
-                                         nd.chon_luc DESC NULLS LAST, nd.id
-                                LIMIT 1
-                                FOR UPDATE OF tk
-                                """.formatted(LOGIN_COLS),
-                        (resultSet, rowNum) -> toNguoiDungDangNhap(resultSet),
-                        soDienThoai
-                )
-                .stream()
-                .findFirst();
+                "SELECT id, ho_ten, email, so_dien_thoai, trang_thai, phien_ban_token FROM TAI_KHOAN WHERE id = ?",
+                (rs, n) -> new TaiKhoan(rs.getLong("id"), rs.getString("ho_ten"), rs.getString("email"),
+                        rs.getString("so_dien_thoai"), rs.getString("trang_thai"), rs.getInt("phien_ban_token")),
+                taiKhoanId).stream().findFirst();
     }
 
     /** Một thành viên + tài khoản + trạng thái tổ chức cho mỗi request (AuthInterceptor). */
@@ -377,6 +348,11 @@ public class NguoiDungRepository {
                 )
                 .stream()
                 .findFirst();
+    }
+
+    public void xoaTheoDoiDangNhap(String khoa) {
+        jdbcTemplate.update("DELETE FROM LAN_DANG_NHAP_SAI WHERE so_dien_thoai_key = ?", khoa);
+        jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP WHERE so_dien_thoai_key = ?", khoa);
     }
 
     public void datChonLuc(Long nguoiDungId) {
@@ -530,12 +506,13 @@ public class NguoiDungRepository {
     }
 
     private NguoiDungDangNhap toNguoiDungDangNhap(java.sql.ResultSet resultSet) throws java.sql.SQLException {
+        String vaiTro = resultSet.getString("vai_tro");
         return new NguoiDungDangNhap(
-                resultSet.getLong("id"),
+                resultSet.getObject("id", Long.class),
                 resultSet.getString("ho_ten"),
                 resultSet.getString("so_dien_thoai"),
                 resultSet.getString("mat_khau_hash"),
-                VaiTro.valueOf(resultSet.getString("vai_tro")),
+                vaiTro == null ? null : VaiTro.valueOf(vaiTro),
                 TrangThaiNguoiDung.valueOf(resultSet.getString("trang_thai")),
                 resultSet.getInt("phien_ban_token"),
                 resultSet.getObject("nguoi_thue_id", Long.class),

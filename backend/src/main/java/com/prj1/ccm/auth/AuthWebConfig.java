@@ -19,7 +19,9 @@ public class AuthWebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/health",
                         "/api/auth/login",
-                        "/api/auth/kich-hoat",
+                        "/api/auth/dang-ky",
+                        "/api/auth/xac-thuc-email",
+                        "/api/auth/xac-thuc-email/xem",
                         "/api/auth/quen-mat-khau",
                         "/api/auth/dat-lai-mat-khau",
                         "/api/public/**",

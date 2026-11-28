@@ -195,7 +195,7 @@ class HopDongNghiepVuMoRongIntegrationTest {
     }
 
     @Test
-    void nguoiOCung_duyetKiemTraSucChuaKhoaBiQuanVaKichHoatTaiKhoanAnToan() throws Exception {
+    void nguoiOCung_duyetKiemTraSucChuaKhoaBiQuan() throws Exception {
         String managerToken = login(3L, "0900000003");
         // Phòng có sức chứa tối đa 2 người (1 người thuê chính + tối đa 1 người ở cùng)
         Long phongId = themPhong(1L, "503", 2);
@@ -228,24 +228,7 @@ class HopDongNghiepVuMoRongIntegrationTest {
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isBadRequest());
 
-        // 3. Kích hoạt tài khoản cho bạn cùng phòng 1
-        mockMvc.perform(post("/api/hop-dong/" + hopDongId + "/nguoi-o-cung/" + noc1RecordId + "/kich-hoat-tai-khoan")
-                        .header("Authorization", "Bearer " + managerToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.soDienThoai").value("0900005011"))
-                .andExpect(jsonPath("$.coTaiKhoan").value(true));
-
-        // Xác minh tài khoản NGUOI_DUNG được tạo với so_dien_thoai làm tên đăng nhập, KHÔNG dùng CCCD
-        Map<String, Object> acc = jdbcTemplate.queryForMap(
-                "SELECT so_dien_thoai, vai_tro, trang_thai, nguoi_thue_id FROM NGUOI_DUNG WHERE nguoi_thue_id = ?",
-                noc1Id
-        );
-        assertThat(acc.get("so_dien_thoai")).isEqualTo("0900005011");
-        assertThat(acc.get("so_dien_thoai")).isNotEqualTo("001200005011");
-        assertThat(acc.get("vai_tro")).isEqualTo("NGUOI_THUE");
-        assertThat(acc.get("trang_thai")).isEqualTo("HOAT_DONG");
-
-        // 4. Cho bạn cùng phòng 1 rời phòng
+        // 3. Cho bạn cùng phòng 1 rời phòng
         mockMvc.perform(put("/api/hop-dong/" + hopDongId + "/nguoi-o-cung/" + noc1RecordId + "/roi-phong")
                         .header("Authorization", "Bearer " + managerToken)
                         .contentType(MediaType.APPLICATION_JSON)
