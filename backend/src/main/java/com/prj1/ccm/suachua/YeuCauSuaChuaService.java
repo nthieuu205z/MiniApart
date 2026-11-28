@@ -233,7 +233,7 @@ public class YeuCauSuaChuaService {
         }
         NguoiDung tho = nguoiDungRepository.findById(thoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, THONG_BAO_THO_KHONG_HOP_LE));
-        if (tho.vaiTro() != VaiTro.THO || !tho.hoatDong()) {
+        if (tho.vaiTro() != VaiTro.THO || !tho.hoatDong() || !Objects.equals(tho.toChucId(), nguoiDung.toChucId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, THONG_BAO_THO_KHONG_HOP_LE);
         }
         TrangThaiYeuCau trangThaiMoi = chuyenPhanCong(view.yeuCau().trangThai());

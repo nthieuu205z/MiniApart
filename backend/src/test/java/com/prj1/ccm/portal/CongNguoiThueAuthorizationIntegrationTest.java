@@ -117,13 +117,11 @@ class CongNguoiThueAuthorizationIntegrationTest {
                             END,
                             nguoi_thue_id = NULL,
                             phien_ban_token = 0,
-                            so_lan_sai = 0,
-                            lan_sai_dau_tien = NULL,
-                            khoa_den = NULL,
                             trang_thai = 'HOAT_DONG'
                         WHERE id IN (1, 2, 3, 4, 5)
                         """
         );
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
 
         ownTenantId = themNguoiThue("Người thuê cổng A", "0906000101", "CC-PORTAL-101");
         Long otherTenantId = themNguoiThue("Người thuê cổng B", "0906000202", "CC-PORTAL-202");
@@ -587,8 +585,9 @@ class CongNguoiThueAuthorizationIntegrationTest {
 
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String runtimePassword = "runtime-" + UUID.randomUUID();
+        jdbcTemplate.update("UPDATE NGUOI_DUNG SET trang_thai = 'HOAT_DONG' WHERE id = ?", nguoiDungId);
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ?, trang_thai = 'HOAT_DONG' WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ?, trang_thai = 'HOAT_DONG' WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(runtimePassword),
                 nguoiDungId
         );
@@ -605,7 +604,7 @@ class CongNguoiThueAuthorizationIntegrationTest {
 
     private Long themNguoiThue(String hoTen, String soDienThoai, String soGiayTo) {
         return jdbcTemplate.queryForObject(
-                "INSERT INTO NGUOI_THUE (ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (?, DATE '1990-01-01', ?, ?, 'Hà Nội') RETURNING id",
+                "INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, ?, DATE '1990-01-01', ?, ?, 'Hà Nội') RETURNING id",
                 Long.class,
                 hoTen,
                 soDienThoai,

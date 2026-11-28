@@ -103,8 +103,8 @@ class HuyVaThanhToanConcurrencyIntegrationTest {
         );
         Long nguoiThueId = jdbcTemplate.queryForObject(
                 """
-                        INSERT INTO NGUOI_THUE (ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
-                        VALUES ('Nguoi thue test', DATE '1990-01-01', '0905000101', 'CC500101', 'Ha Noi')
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
+                        VALUES (1, 'Nguoi thue test', DATE '1990-01-01', '0905000101', 'CC500101', 'Ha Noi')
                         RETURNING id
                         """,
                 Long.class

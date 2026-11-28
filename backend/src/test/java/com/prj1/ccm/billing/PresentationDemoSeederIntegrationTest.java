@@ -227,5 +227,5 @@ class PresentationDemoSeederIntegrationTest {
     static List<String> tables() { return List.of("TOA_NHA","PHONG","NGUOI_DUNG","NGUOI_THUE","HOP_DONG","HOP_DONG_HO_SO","DICH_VU","BANG_GIA","BANG_GIA_BAC_THANG","CHI_SO_DICH_VU","HOA_DON","CHI_TIET_HOA_DON","CHI_TIET_HOA_DON_BAC_THANG","THANH_TOAN","GIAO_DICH_COC","TAI_SAN_PHONG","BIEN_BAN_BAN_GIAO_TAI_SAN","YEU_CAU_SUA_CHUA","LICH_HEN_XEM_PHONG","PCCC_THIET_BI","PCCC_KIEM_TRA","NHAT_KY_THAO_TAC"); }
     long count(String table) { return jdbc.queryForObject("SELECT count(*) FROM "+table,Long.class); }
     void assertZero(String sql) { assertThat(jdbc.queryForObject(sql,Long.class)).as(sql).isZero(); }
-    NguoiDung manager() { return jdbc.queryForObject("SELECT * FROM NGUOI_DUNG WHERE so_dien_thoai='0999000020'",(r,n)->new NguoiDung(r.getLong("id"),r.getString("ho_ten"),r.getString("so_dien_thoai"),r.getString("mat_khau_hash"),VaiTro.QUAN_LY,TrangThaiNguoiDung.HOAT_DONG,0,null)); }
+    NguoiDung manager() { return jdbc.queryForObject("SELECT nd.*, tk.mat_khau_hash FROM NGUOI_DUNG nd JOIN TAI_KHOAN tk ON tk.id=nd.tai_khoan_id WHERE tk.so_dien_thoai='0999000020'",(r,n)->new NguoiDung(r.getLong("id"),r.getString("ho_ten"),r.getString("so_dien_thoai"),r.getString("mat_khau_hash"),VaiTro.QUAN_LY,TrangThaiNguoiDung.HOAT_DONG,0,null)); }
 }

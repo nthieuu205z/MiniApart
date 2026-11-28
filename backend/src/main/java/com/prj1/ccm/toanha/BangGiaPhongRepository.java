@@ -68,8 +68,9 @@ public class BangGiaPhongRepository {
         );
     }
 
-    public void delete(Long id) {
-        jdbcTemplate.update("DELETE FROM BANG_GIA_PHONG WHERE id = ?", id);
+    /** H7: chỉ xoá đơn giá thuộc đúng phòng đã được kiểm quyền; trả số dòng xoá (0 -> 404). */
+    public int delete(Long phongId, Long id) {
+        return jdbcTemplate.update("DELETE FROM BANG_GIA_PHONG WHERE id = ? AND phong_id = ?", id, phongId);
     }
 
     private BangGiaPhong mapBangGiaPhong(ResultSet rs) throws SQLException {

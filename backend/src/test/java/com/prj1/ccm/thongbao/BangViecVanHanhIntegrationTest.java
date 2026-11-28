@@ -83,7 +83,8 @@ class BangViecVanHanhIntegrationTest {
         jdbcTemplate.update("DELETE FROM PCCC_HO_SO");
         jdbcTemplate.update("UPDATE TOA_NHA SET pccc_ngay_kiem_tra_tiep = ? WHERE id = 1", TODAY.plusMonths(3));
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id IN (2, 3, 4, 5)");
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG', nguoi_thue_id = NULL WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("UPDATE NGUOI_DUNG SET phien_ban_token = 0, trang_thai = 'HOAT_DONG', nguoi_thue_id = NULL WHERE id IN (1, 2, 3, 4, 5)");
         jdbcTemplate.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id, toa_nha_id) VALUES (2, 1), (3, 1)");
     }
 
@@ -328,7 +329,7 @@ class BangViecVanHanhIntegrationTest {
 
     private Long themNguoiThue(String hoTen, String phone) {
         return jdbcTemplate.queryForObject(
-                "INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (?, DATE '1990-01-01', ?, ?, 'Viet Nam') RETURNING id",
+                "INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, ?, DATE '1990-01-01', ?, ?, 'Viet Nam') RETURNING id",
                 Long.class, hoTen, phone, "CC-" + phone);
     }
 

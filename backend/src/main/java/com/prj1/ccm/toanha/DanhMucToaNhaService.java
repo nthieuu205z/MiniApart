@@ -27,8 +27,8 @@ public class DanhMucToaNhaService {
     @Transactional
     public ThongTinToaNha tao(YeuCauToaNha yeuCau, NguoiDung nguoiDung) {
         kiemTraDuocTao(nguoiDung);
-        ToaNha toaNha = chuanHoa(yeuCau, null);
-        if (toaNhaRepository.existsByMaToa(toaNha.maToa())) {
+        ToaNha toaNha = chuanHoa(yeuCau, null, nguoiDung.toChucId());
+        if (toaNhaRepository.existsByMaToa(toaNha.toChucId(), toaNha.maToa())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_TRUNG_MA_TOA);
         }
 
@@ -42,7 +42,7 @@ public class DanhMucToaNhaService {
     @Transactional
     public ThongTinToaNha capNhat(Long toaNhaId, YeuCauToaNha yeuCau, NguoiDung nguoiDung) {
         layToaNhaNeuDuocCapNhat(nguoiDung, toaNhaId);
-        ToaNha toaNha = chuanHoa(yeuCau, toaNhaId);
+        ToaNha toaNha = chuanHoa(yeuCau, toaNhaId, null);
         if (toaNhaRepository.existsByMaToaExceptId(toaNha.maToa(), toaNhaId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_TRUNG_MA_TOA);
         }
@@ -73,7 +73,7 @@ public class DanhMucToaNhaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private ToaNha chuanHoa(YeuCauToaNha yeuCau, Long toaNhaId) {
+    private ToaNha chuanHoa(YeuCauToaNha yeuCau, Long toaNhaId, Long toChucId) {
         if (yeuCau == null
                 || yeuCau.maToa() == null || yeuCau.maToa().isBlank()
                 || yeuCau.ten() == null || yeuCau.ten().isBlank()
@@ -111,7 +111,8 @@ public class DanhMucToaNhaService {
                 yeuCau.maNganHang().trim(),
                 yeuCau.tkNganHang().trim(),
                 nguongThatThoat,
-                Boolean.TRUE.equals(yeuCau.batBuocAnhCongTo())
+                Boolean.TRUE.equals(yeuCau.batBuocAnhCongTo()),
+                toChucId
         );
     }
 }

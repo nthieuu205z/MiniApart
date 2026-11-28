@@ -345,7 +345,7 @@ class ThanhLyHopDongIntegrationTest {
     }
 
     private Long themNguoiThue(String soDienThoai, String soGiayTo) {
-        return jdbcTemplate.queryForObject("INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES ('Người thuê', DATE '1990-01-01', ?, ?, 'HN') RETURNING id", Long.class, soDienThoai, soGiayTo);
+        return jdbcTemplate.queryForObject("INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 'Người thuê', DATE '1990-01-01', ?, ?, 'HN') RETURNING id", Long.class, soDienThoai, soGiayTo);
     }
 
     private Long themDichVuCoDinh(Long toaNhaId) {
@@ -370,7 +370,8 @@ class ThanhLyHopDongIntegrationTest {
 
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String matKhau = "runtime-" + UUID.randomUUID();
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET mat_khau_hash = ?, trang_thai = 'HOAT_DONG' WHERE id = ?", passwordHasher.hash(matKhau), nguoiDungId);
+        jdbcTemplate.update("UPDATE NGUOI_DUNG SET trang_thai = 'HOAT_DONG' WHERE id = ?", nguoiDungId);
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET mat_khau_hash = ?, trang_thai = 'HOAT_DONG' WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", passwordHasher.hash(matKhau), nguoiDungId);
         return mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"soDienThoai\":\"" + soDienThoai + "\",\"matKhau\":\"" + matKhau + "\"}"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString().replaceAll(".*\\\"token\\\":\\\"([^\\\"]+)\\\".*", "$1");
     }

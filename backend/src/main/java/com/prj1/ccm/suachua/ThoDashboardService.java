@@ -628,8 +628,8 @@ public class ThoDashboardService {
         );
     }
 
-    @Transactional(readOnly = true)
-    public ThoDashboardDto.ThoActionRequests.ChungTuThanhToanThoDto layChungTu(NguoiDung nguoiDung, Long yeuCauId) {
+    /** H1/H2: thợ được phân công hoặc nhân viên có quyền toà mới xem báo giá / thanh toán / chứng từ của yêu cầu. */
+    public YeuCauSuaChuaRepository.YeuCauSuaChuaView kiemTraQuyenXemYeuCau(NguoiDung nguoiDung, Long yeuCauId) {
         var view = yeuCauSuaChuaRepository.findById(yeuCauId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu"));
 
@@ -640,6 +640,12 @@ public class ThoDashboardService {
         } else {
             phanQuyenToaService.layToaNhaNeuNhanVienDuocXem(nguoiDung, view.toaNhaId());
         }
+        return view;
+    }
+
+    @Transactional(readOnly = true)
+    public ThoDashboardDto.ThoActionRequests.ChungTuThanhToanThoDto layChungTu(NguoiDung nguoiDung, Long yeuCauId) {
+        var view = kiemTraQuyenXemYeuCau(nguoiDung, yeuCauId);
 
         var yc = view.yeuCau();
         String diaChiToaNha = jdbcTemplate.queryForObject("SELECT dia_chi FROM TOA_NHA WHERE id = ?", String.class, view.toaNhaId());

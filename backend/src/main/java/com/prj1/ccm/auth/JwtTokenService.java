@@ -39,12 +39,18 @@ public class JwtTokenService {
         this.tokenTtlSeconds = tokenTtlSeconds;
     }
 
-    public String createToken(ThongTinNguoiDung nguoiDung, int phienBanToken) {
+    /** Token mang tài khoản (tk, tkv) và thành viên đang chọn (nd, ndv, to_chuc_id, vai) — spec §2. */
+    public String createToken(NguoiDungDangNhap nguoiDung) {
         Instant now = clock.instant();
         Map<String, Object> header = Map.of("alg", "HS256", "typ", "JWT");
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("sub", String.valueOf(nguoiDung.id()));
-        payload.put("ver", phienBanToken);
+        payload.put("sub", String.valueOf(nguoiDung.taiKhoanId()));
+        payload.put("tk", nguoiDung.taiKhoanId());
+        payload.put("tkv", nguoiDung.phienBanTaiKhoan());
+        payload.put("nd", nguoiDung.id());
+        payload.put("ndv", nguoiDung.phienBanToken());
+        payload.put("to_chuc_id", nguoiDung.toChucId());
+        payload.put("vai", nguoiDung.vaiTro().name());
         payload.put("iat", now.getEpochSecond());
         payload.put("exp", now.plusSeconds(tokenTtlSeconds).getEpochSecond());
 
@@ -82,13 +88,18 @@ public class JwtTokenService {
                 return Optional.empty();
             }
 
-            Long nguoiDungId = Long.valueOf(payload.path("sub").asText());
-            int phienBanToken = payload.path("ver").asInt(Integer.MIN_VALUE);
-            if (phienBanToken < 0) {
+            // Token cũ (trước V65) không có "tk" -> không hợp lệ, người dùng đăng nhập lại một lần.
+            if (!payload.hasNonNull("tk") || payload.path("tkv").asInt(-1) < 0) {
                 return Optional.empty();
             }
-
-            return Optional.of(new TokenClaims(nguoiDungId, phienBanToken));
+            Long nguoiDungId = payload.hasNonNull("nd") ? payload.path("nd").asLong() : null;
+            return Optional.of(new TokenClaims(
+                    payload.path("tk").asLong(),
+                    payload.path("tkv").asInt(),
+                    nguoiDungId,
+                    nguoiDungId == null ? null : payload.path("ndv").asInt(-1),
+                    payload.hasNonNull("to_chuc_id") ? payload.path("to_chuc_id").asLong() : null,
+                    payload.path("vai").asText(null)));
         } catch (Exception exception) {
             return Optional.empty();
         }
@@ -112,6 +123,7 @@ public class JwtTokenService {
         }
     }
 
-    public record TokenClaims(Long nguoiDungId, int phienBanToken) {
+    public record TokenClaims(Long taiKhoanId, int phienBanTaiKhoan, Long nguoiDungId, Integer phienBanToken,
+                              Long toChucId, String vaiTro) {
     }
 }

@@ -21,6 +21,7 @@ public class NguoiThueRepository {
         return jdbcTemplate.query(
                 cauLenhCoBan() + dieuKienNguoiThueTrongPhamVi() + " ORDER BY nt.ho_ten, nt.id",
                 (resultSet, rowNum) -> mapNguoiThue(resultSet),
+                nguoiDungId,
                 nguoiDungId
         );
     }
@@ -38,6 +39,7 @@ public class NguoiThueRepository {
                            """,
                 (resultSet, rowNum) -> mapNguoiThue(resultSet),
                 nguoiDungId,
+                nguoiDungId,
                 tenPattern,
                 soDienThoaiPattern
         );
@@ -53,15 +55,16 @@ public class NguoiThueRepository {
                 .findFirst();
     }
 
-    public Long insert(NguoiThue nguoiThue) {
+    public Long insert(NguoiThue nguoiThue, Long toChucId) {
         return jdbcTemplate.queryForObject(
                 """
-                        INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru,
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru,
                                                loai_giay_to, ngay_cap_giay_to, noi_cap_giay_to, dia_chi_thuong_tru, dia_chi_lien_he, email)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         RETURNING id
                         """,
                 Long.class,
+                toChucId,
                 nguoiThue.hoTen(),
                 java.sql.Date.valueOf(nguoiThue.ngaySinh()),
                 nguoiThue.soDienThoai(),
@@ -109,23 +112,59 @@ public class NguoiThueRepository {
         );
     }
 
-    public boolean existsBySoGiayToExceptId(String soGiayTo, Long nguoiThueId) {
+    /** H8: chỉ so trong tổ chức, không dò được hồ sơ ở tổ chức khác. */
+    public boolean existsBySoGiayToExceptId(String soGiayTo, Long nguoiThueId, Long toChucId) {
         Integer soLuong = jdbcTemplate.queryForObject(
                 """
                         SELECT COUNT(*)
                         FROM NGUOI_THUE
                         WHERE so_giay_to = ?
+                          AND to_chuc_id = ?
                           AND (? IS NULL OR id <> ?)
                         """,
                 Integer.class,
                 soGiayTo,
+                toChucId,
                 nguoiThueId,
                 nguoiThueId
         );
         return soLuong != null && soLuong > 0;
     }
 
+    /** H5/H6: gắn hồ sơ người thuê vào hợp đồng/người ở cùng chỉ khi hồ sơ cùng tổ chức, không thì 404. */
+    public void kiemTraThuocToChuc(Long nguoiThueId, Long toChucId) {
+        Boolean khop = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM NGUOI_THUE WHERE id = ? AND to_chuc_id IS NOT DISTINCT FROM ?)",
+                Boolean.class,
+                nguoiThueId,
+                toChucId
+        );
+        if (!Boolean.TRUE.equals(khop)) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /** Hồ sơ của tổ chức khác -> 404 (spec E5); không có hồ sơ thì để logic phía sau xử lý. */
+    private void kiemTraCungToChucHoSo(Long nguoiDungId, Long nguoiThueId) {
+        Boolean khacToChuc = jdbcTemplate.queryForObject(
+                """
+                        SELECT EXISTS (
+                            SELECT 1 FROM NGUOI_THUE nt
+                            WHERE nt.id = ?
+                              AND nt.to_chuc_id IS DISTINCT FROM (SELECT m.to_chuc_id FROM NGUOI_DUNG m WHERE m.id = ?)
+                        )
+                        """,
+                Boolean.class,
+                nguoiThueId,
+                nguoiDungId
+        );
+        if (Boolean.TRUE.equals(khacToChuc)) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+        }
+    }
+
     public boolean coNguoiThueTrongPhamVi(Long nguoiDungId, Long nguoiThueId) {
+        kiemTraCungToChucHoSo(nguoiDungId, nguoiThueId);
         Boolean trongPhamVi = jdbcTemplate.queryForObject(
                 """
                         SELECT EXISTS (
@@ -159,6 +198,7 @@ public class NguoiThueRepository {
     }
 
     public boolean coNguoiThueTrongToaDuocPhanCong(Long nguoiDungId, Long nguoiThueId) {
+        kiemTraCungToChucHoSo(nguoiDungId, nguoiThueId);
         Boolean trongToaDuocPhanCong = jdbcTemplate.queryForObject(
                 """
                         SELECT EXISTS (
@@ -187,7 +227,8 @@ public class NguoiThueRepository {
 
     private String dieuKienNguoiThueTrongPhamVi() {
         return """
-                WHERE (NOT EXISTS (
+                WHERE nt.to_chuc_id = (SELECT m.to_chuc_id FROM NGUOI_DUNG m WHERE m.id = ?)
+                AND (NOT EXISTS (
                     SELECT 1
                     FROM HOP_DONG hd_chua_gan
                     WHERE hd_chua_gan.nguoi_thue_id = nt.id

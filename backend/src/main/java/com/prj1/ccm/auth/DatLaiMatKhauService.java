@@ -60,7 +60,7 @@ public class DatLaiMatKhauService {
             throw new MaKhongHopLe();
         }
         nguoiDungRepository.capNhatMatKhauSauKichHoat(nguoiDung.id(), hasher.hash(matKhau));
-        nguoiDungRepository.datLaiTrangThaiDangNhap(so, nguoiDung.id());
+        nguoiDungRepository.datLaiTrangThaiDangNhap(so, nguoiDung.taiKhoanId());
         nguoiDungRepository.xoaMaKichHoat(nguoiDung.id());
         repository.dung(nguoiDung.id());
     }

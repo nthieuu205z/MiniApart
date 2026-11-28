@@ -55,6 +55,7 @@ class AuthAndAppointmentWorkflowIntegrationTest {
             users.findBySoDienThoai(phone).ifPresent(user -> {
                 jdbc.update("DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id=?", user.id());
                 jdbc.update("DELETE FROM NGUOI_DUNG WHERE id=?", user.id());
+                jdbc.update("DELETE FROM TAI_KHOAN WHERE id=?", user.taiKhoanId());
             });
         }
         admin = create("0999000001", "QTHT");
@@ -106,7 +107,7 @@ class AuthAndAppointmentWorkflowIntegrationTest {
             assertThat(List.of(one.get(15, java.util.concurrent.TimeUnit.SECONDS), two.get(15, java.util.concurrent.TimeUnit.SECONDS)))
                     .containsExactlyInAnyOrder(true, false);
         }
-        assertThat(users.findById(managerId).orElseThrow().phienBanToken()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT phien_ban_token FROM TAI_KHOAN WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", Integer.class, managerId)).isEqualTo(1);
     }
 
     @Test void appointmentAdministrationRequiresLoginRoleAndBuildingScope() throws Exception {
@@ -122,13 +123,13 @@ class AuthAndAppointmentWorkflowIntegrationTest {
     }
 
     @Test void tenantSearchDoesNotReturnUnassignedProfilesWhichDoNotMatch() throws Exception {
-        jdbc.update("INSERT INTO NGUOI_THUE(ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan) VALUES ('SearchUniqueTarget',DATE '1995-01-01','0999000201','SEARCH-TARGET','HN'), ('UnrelatedOrphan',DATE '1995-01-01','0999000202','SEARCH-OTHER','HN')");
+        jdbc.update("INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan) VALUES (1, 'SearchUniqueTarget',DATE '1995-01-01','0999000201','SEARCH-TARGET','HN'), (1, 'UnrelatedOrphan',DATE '1995-01-01','0999000202','SEARCH-OTHER','HN')");
         mvc.perform(get("/api/nguoi-thue").param("q", "SearchUniqueTarget").header("Authorization", "Bearer " + manager))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].hoTen").value("SearchUniqueTarget"));
     }
 
     @Test void publicRoomRefreshesActiveAndExpiredContractsWithoutOpeningInternalCatalog() throws Exception {
-        Long renter = jdbc.queryForObject("INSERT INTO NGUOI_THUE(ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan) VALUES ('Dated contract',DATE '1995-01-01','0999000203','DATED-ROOM','HN') RETURNING id", Long.class);
+        Long renter = jdbc.queryForObject("INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan) VALUES (1, 'Dated contract',DATE '1995-01-01','0999000203','DATED-ROOM','HN') RETURNING id", Long.class);
         Long room = jdbc.queryForObject("INSERT INTO PHONG(toa_nha_id,so_phong,tang,dien_tich,suc_chua,gia_thue_mac_dinh,loai_phong,trang_thai) VALUES (1,'DATE-TEST',1,20,2,3000000,'Studio','TRONG') RETURNING id", Long.class);
         java.time.LocalDate today = java.time.LocalDate.now(clock);
         Long contract = jdbc.queryForObject("INSERT INTO HOP_DONG(phong_id,nguoi_thue_id,ngay_bat_dau,ngay_ket_thuc,gia_thue,tien_coc,so_ngay_bao_truoc,trang_thai) VALUES (?,?,?,?,3000000,3000000,30,'HIEU_LUC') RETURNING id",
@@ -152,8 +153,8 @@ class AuthAndAppointmentWorkflowIntegrationTest {
     }
 
     private String create(String phone, String role) {
-        jdbc.update("INSERT INTO NGUOI_DUNG(ho_ten,so_dien_thoai,mat_khau_hash,vai_tro,trang_thai) VALUES (?,?,?,?,'HOAT_DONG')", role, phone, hasher.hash("mat-khau-cu-123"), role);
-        NguoiDung user = users.findBySoDienThoai(phone).orElseThrow();
-        return tokens.createToken(ThongTinNguoiDung.tuNguoiDung(user), user.phienBanToken());
+        long taiKhoan = com.prj1.ccm.support.TaiKhoanThu.taoTaiKhoan(jdbc, role, phone, hasher.hash("mat-khau-cu-123"));
+        long thanhVien = com.prj1.ccm.support.TaiKhoanThu.them(jdbc, taiKhoan, role, "QTHT".equals(role) ? null : 1L, null);
+        return tokens.createToken(users.findThanhVienChoXacThuc(thanhVien).orElseThrow());
     }
 }

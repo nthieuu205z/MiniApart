@@ -300,8 +300,9 @@ class TinhHoaDonRepository {
         }
     }
 
-    String maHoaDonChuaSuDung(String maGoc) {
-        List<Long> ids = jdbcTemplate.queryForList("SELECT id FROM HOA_DON WHERE ma_hoa_don = ? OR ma_hoa_don LIKE ? ORDER BY id DESC", Long.class, maGoc, maGoc + "-TT%");
+    /** H17: mã hoá đơn chỉ phải khác trong cùng tổ chức, không dò/va mã của tổ chức khác. */
+    String maHoaDonChuaSuDung(String maGoc, Long toChucId) {
+        List<Long> ids = jdbcTemplate.queryForList("SELECT id FROM HOA_DON WHERE to_chuc_id = ? AND (ma_hoa_don = ? OR ma_hoa_don LIKE ?) ORDER BY id DESC", Long.class, toChucId, maGoc, maGoc + "-TT%");
         return ids.isEmpty() ? maGoc : maGoc + "-TT" + ids.getFirst();
     }
 

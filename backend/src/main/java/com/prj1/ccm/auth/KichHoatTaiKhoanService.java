@@ -68,7 +68,7 @@ public class KichHoatTaiKhoanService {
         }
 
         nguoiDungRepository.capNhatMatKhauSauKichHoat(nguoiDung.id(), passwordHasher.hash(yeuCau.matKhau()));
-        nguoiDungRepository.datLaiTrangThaiDangNhap(nguoiDung.soDienThoai(), nguoiDung.id());
+        nguoiDungRepository.datLaiTrangThaiDangNhap(nguoiDung.soDienThoai(), nguoiDung.taiKhoanId());
         nguoiDungRepository.xoaMaKichHoat(nguoiDung.id());
     }
 

@@ -29,7 +29,7 @@ public class NguoiThueService {
         kiemTraQuyen(nguoiDung);
         List<NguoiThue> nguoiThue = danhSachTheoPhamVi(q, nguoiDung);
         return nguoiThue.stream()
-                .map(item -> ThongTinNguoiThue.tuDanhSach(item, canhBaoCho(item.id(), item.soGiayTo())))
+                .map(item -> ThongTinNguoiThue.tuDanhSach(item, canhBaoCho(item.id(), item.soGiayTo(), nguoiDung.toChucId())))
                 .toList();
     }
 
@@ -37,9 +37,9 @@ public class NguoiThueService {
     public ThongTinNguoiThue tao(YeuCauNguoiThue yeuCau, NguoiDung nguoiDung) {
         kiemTraQuyen(nguoiDung);
         NguoiThue nguoiThue = chuanHoa(null, yeuCau);
-        Long id = nguoiThueRepository.insert(nguoiThue);
+        Long id = nguoiThueRepository.insert(nguoiThue, nguoiDung.toChucId());
         NguoiThue daLuu = layNguoiThue(id);
-        return ThongTinNguoiThue.tuDanhSach(daLuu, canhBaoCho(daLuu.id(), daLuu.soGiayTo()));
+        return ThongTinNguoiThue.tuDanhSach(daLuu, canhBaoCho(daLuu.id(), daLuu.soGiayTo(), nguoiDung.toChucId()));
     }
 
     @Transactional
@@ -50,7 +50,7 @@ public class NguoiThueService {
         NguoiThue capNhat = chuanHoa(nguoiThueId, yeuCau);
         nguoiThueRepository.update(capNhat);
         NguoiThue daLuu = layNguoiThue(nguoiThueId);
-        return ThongTinNguoiThue.tuDanhSach(daLuu, canhBaoCho(daLuu.id(), daLuu.soGiayTo()));
+        return ThongTinNguoiThue.tuDanhSach(daLuu, canhBaoCho(daLuu.id(), daLuu.soGiayTo(), nguoiDung.toChucId()));
     }
 
     @Transactional
@@ -65,7 +65,7 @@ public class NguoiThueService {
                 null,
                 "soGiayToChe=" + SoGiayToFormatter.che(nguoiThue.soGiayTo())
         );
-        return ThongTinNguoiThue.tuChiTiet(nguoiThue, canhBaoCho(nguoiThue.id(), nguoiThue.soGiayTo()));
+        return ThongTinNguoiThue.tuChiTiet(nguoiThue, canhBaoCho(nguoiThue.id(), nguoiThue.soGiayTo(), nguoiDung.toChucId()));
     }
 
     private void kiemTraQuyen(NguoiDung nguoiDung) {
@@ -126,8 +126,8 @@ public class NguoiThueService {
         );
     }
 
-    private List<String> canhBaoCho(Long nguoiThueId, String soGiayTo) {
-        if (nguoiThueRepository.existsBySoGiayToExceptId(soGiayTo, nguoiThueId)) {
+    private List<String> canhBaoCho(Long nguoiThueId, String soGiayTo, Long toChucId) {
+        if (nguoiThueRepository.existsBySoGiayToExceptId(soGiayTo, nguoiThueId, toChucId)) {
             return List.of(CANH_BAO_TRUNG_SO_GIAY_TO);
         }
         return List.of();

@@ -22,6 +22,7 @@ class MoneySchemaRegressionTest {
             Map.entry("phong.dien_tich", "room area is a physical measurement, not money"),
             Map.entry("phong.tien_ich", "room amenities is text, not money"),
             Map.entry("bang_gia_bac_thang.ty_le", "tier percentage is a rate, not money"),
+            Map.entry("tai_khoan.lan_sai_dau_tien", "login-failure timestamp ends with tien but is not money"),
             Map.entry("nguoi_dung.lan_sai_dau_tien", "login-failure timestamp ends with tien but is not money"),
             Map.entry("theo_doi_dang_nhap.lan_sai_dau_tien", "login-failure timestamp ends with tien but is not money"),
             Map.entry("nhat_ky_thao_tac.gia_tri_truoc", "audit before-value is text, not a price"),

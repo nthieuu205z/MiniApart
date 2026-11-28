@@ -52,16 +52,9 @@ class KichHoatTaiKhoanKhongCoKenhIntegrationTest {
         jdbcTemplate.update("DELETE FROM KICH_HOAT_TAI_KHOAN");
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA");
         jdbcTemplate.update("DELETE FROM NGUOI_DUNG");
-        jdbcTemplate.update(
-                """
-                        INSERT INTO NGUOI_DUNG(
-                            id, ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai,
-                            phien_ban_token, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                1L, "Quản trị hệ thống", "0900000001", passwordHasher.hash("mat-khau-quan-tri"),
-                "QTHT", "HOAT_DONG", 0, 0, null, null
-        );
+        jdbcTemplate.update("DELETE FROM TAI_KHOAN");
+        com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, 1L, "Chủ sở hữu", "0900000002", passwordHasher.hash("mat-khau-quan-tri"),
+                "CHU", "HOAT_DONG", 0, 0, null, null, null);
     }
 
     @Test
@@ -91,7 +84,7 @@ class KichHoatTaiKhoanKhongCoKenhIntegrationTest {
     private String tokenQuanTri() throws Exception {
         String responseBody = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"soDienThoai\":\"0900000001\",\"matKhau\":\"mat-khau-quan-tri\"}"))
+                        .content("{\"soDienThoai\":\"0900000002\",\"matKhau\":\"mat-khau-quan-tri\"}"))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

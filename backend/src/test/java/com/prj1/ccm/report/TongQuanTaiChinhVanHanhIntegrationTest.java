@@ -86,14 +86,10 @@ class TongQuanTaiChinhVanHanhIntegrationTest {
         xoaNeuBangTonTai("DICH_VU");
         xoaNeuBangTonTai("PHONG");
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id IN (1, 2, 4, 5)");
-        jdbcTemplate.update(
-                """
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("""
                         UPDATE NGUOI_DUNG
-                        SET phien_ban_token = 0,
-                            so_lan_sai = 0,
-                            lan_sai_dau_tien = NULL,
-                            khoa_den = NULL,
-                            trang_thai = 'HOAT_DONG',
+                        SET phien_ban_token = 0, trang_thai = 'HOAT_DONG',
                             nguoi_thue_id = NULL
                         WHERE id IN (1, 2, 3, 4, 5)
                         """
@@ -493,9 +489,9 @@ class TongQuanTaiChinhVanHanhIntegrationTest {
         return jdbcTemplate.queryForObject(
                 """
                         INSERT INTO TOA_NHA(
-                            ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt,
+                            to_chuc_id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt,
                             tk_ngan_hang, ma_ngan_hang, nguong_that_thoat
-                        ) VALUES (?, ?, 'Dia chi fixture', 5, 25, 7, '9704000000000999', '970405', 150000.00)
+                        ) VALUES (1, ?, ?, 'Dia chi fixture', 5, 25, 7, '9704000000000999', '970405', 150000.00)
                         RETURNING id
                         """,
                 Long.class,
@@ -507,8 +503,8 @@ class TongQuanTaiChinhVanHanhIntegrationTest {
     private Long themNguoiThue(String hoTen, String soDienThoai) {
         return jdbcTemplate.queryForObject(
                 """
-                        INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
-                        VALUES (?, DATE '1990-01-01', ?, ?, 'Ha Noi')
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
+                        VALUES (1, ?, DATE '1990-01-01', ?, ?, 'Ha Noi')
                         RETURNING id
                         """,
                 Long.class,
@@ -690,7 +686,7 @@ class TongQuanTaiChinhVanHanhIntegrationTest {
 
     private String login(Long userId, String phone) throws Exception {
         String runtimePassword = "RPT-Password-" + userId;
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?", passwordHasher.hash(runtimePassword), userId);
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", passwordHasher.hash(runtimePassword), userId);
         String body = mockMvc.perform(post("/api/auth/login")
                         .contentType("application/json")
                         .content("{\"soDienThoai\":\"%s\",\"matKhau\":\"%s\"}".formatted(phone, runtimePassword)))

@@ -56,10 +56,11 @@ public class XacThucService {
             throw new DangNhapThatBaiException();
         }
 
-        nguoiDungRepository.datLaiTrangThaiDangNhap(soDienThoaiKey, nguoiDung.id());
+        nguoiDungRepository.datLaiTrangThaiDangNhap(soDienThoaiKey, nguoiDung.taiKhoanId());
+        nguoiDungRepository.datChonLuc(nguoiDung.id());
 
         ThongTinNguoiDung thongTinNguoiDung = ThongTinNguoiDung.tuNguoiDung(nguoiDung.toNguoiDung());
-        String token = jwtTokenService.createToken(thongTinNguoiDung, nguoiDung.phienBanToken());
+        String token = jwtTokenService.createToken(nguoiDung);
 
         return new DangNhapResponse(token, jwtTokenService.tokenTtlSeconds(), thongTinNguoiDung);
     }
@@ -74,7 +75,7 @@ public class XacThucService {
             return false;
         }
         if (!theoDoiDangNhap.dangBiKhoa(now)) {
-            nguoiDungRepository.datLaiTrangThaiDangNhap(soDienThoaiKey, nguoiDung == null ? null : nguoiDung.id());
+            nguoiDungRepository.datLaiTrangThaiDangNhap(soDienThoaiKey, nguoiDung == null ? null : nguoiDung.taiKhoanId());
             return false;
         }
         return true;
@@ -83,7 +84,7 @@ public class XacThucService {
     private void xuLyDangNhapSai(String soDienThoaiKey, NguoiDungDangNhap nguoiDung, Instant now) {
         Instant batDauCuaSo = now.minus(CUA_SO_SAI);
         nguoiDungRepository.xoaLanDangNhapSaiTruoc(soDienThoaiKey, batDauCuaSo);
-        nguoiDungRepository.ghiNhanLanDangNhapSai(soDienThoaiKey, nguoiDung == null ? null : nguoiDung.id(), now);
+        nguoiDungRepository.ghiNhanLanDangNhapSai(soDienThoaiKey, nguoiDung == null ? null : nguoiDung.taiKhoanId(), now);
 
         int soLanSai = nguoiDungRepository.demLanDangNhapSaiTu(soDienThoaiKey, batDauCuaSo);
         Instant lanSaiDauTien = nguoiDungRepository.timLanDangNhapSaiSomNhatTu(soDienThoaiKey, batDauCuaSo);
@@ -91,13 +92,13 @@ public class XacThucService {
             Instant khoaDen = now.plus(THOI_GIAN_KHOA);
             nguoiDungRepository.capNhatTheoDoiDangNhap(soDienThoaiKey, soLanSai, lanSaiDauTien, khoaDen);
             if (nguoiDung != null) {
-                nguoiDungRepository.khoaTamDangNhap(nguoiDung.id(), soLanSai, lanSaiDauTien, khoaDen);
+                nguoiDungRepository.khoaTamDangNhap(nguoiDung.taiKhoanId(), soLanSai, lanSaiDauTien, khoaDen);
             }
             return;
         }
         nguoiDungRepository.capNhatTheoDoiDangNhap(soDienThoaiKey, soLanSai, lanSaiDauTien, null);
         if (nguoiDung != null) {
-            nguoiDungRepository.capNhatDangNhapSai(nguoiDung.id(), soLanSai, lanSaiDauTien);
+            nguoiDungRepository.capNhatDangNhapSai(nguoiDung.taiKhoanId(), soLanSai, lanSaiDauTien);
         }
     }
 }

@@ -100,14 +100,10 @@ class HopDongIntegrationTest {
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id IN (2, 4, 5)");
         jdbcTemplate.update("DELETE FROM LAN_DANG_NHAP_SAI");
         jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP");
-        jdbcTemplate.update(
-                """
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("""
                         UPDATE NGUOI_DUNG
-                        SET phien_ban_token = 0,
-                            so_lan_sai = 0,
-                            lan_sai_dau_tien = NULL,
-                            khoa_den = NULL,
-                            trang_thai = 'HOAT_DONG',
+                        SET phien_ban_token = 0, trang_thai = 'HOAT_DONG',
                             nguoi_thue_id = NULL
                         WHERE id IN (1, 2, 3, 4, 5)
                         """
@@ -625,8 +621,8 @@ class HopDongIntegrationTest {
     private Long themNguoiThue(String hoTen, String soDienThoai, String soGiayTo) {
         return jdbcTemplate.queryForObject(
                 """
-                        INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru)
-                        VALUES (?, DATE '2000-01-01', ?, ?, 'Nam Định', NULL)
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru)
+                        VALUES (1, ?, DATE '2000-01-01', ?, ?, 'Nam Định', NULL)
                         RETURNING id
                         """,
                 Long.class,
@@ -679,7 +675,7 @@ class HopDongIntegrationTest {
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String runtimePassword = "runtime-" + UUID.randomUUID();
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(runtimePassword),
                 nguoiDungId
         );

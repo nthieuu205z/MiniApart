@@ -105,7 +105,7 @@ public class PresentationDemoSeeder implements CommandLineRunner {
         String[] managers = {"Vũ Thu Hà", "Phạm Đức Anh", "Đỗ Thanh Tâm", "Ngô Hải Yến", "Bùi Tuấn Kiệt", "Hoàng Khánh Linh"};
         for (int b=0; b<6; b++) {
             NguoiDung manager = account(managers[b], "099900002"+b, VaiTro.QUAN_LY, null, hash);
-            Long building = id("INSERT INTO TOA_NHA(ma_toa,ten,dia_chi,so_tang,ngay_chot_so,so_ngay_han_tt,tk_ngan_hang,nguong_that_thoat,ma_ngan_hang) VALUES (?,?,?,?,25,7,?,150000,'970422') RETURNING id",
+            Long building = id("INSERT INTO TOA_NHA(to_chuc_id,ma_toa,ten,dia_chi,so_tang,ngay_chot_so,so_ngay_han_tt,tk_ngan_hang,nguong_that_thoat,ma_ngan_hang) VALUES (1,?,?,?,?,25,7,?,150000,'970422') RETURNING id",
                     "DEMO-P"+(b+1),names[b],addresses[b],4+b%3,"036881220"+b); // số minh hoạ MB (BIN 970422), không phải tài khoản thật
             grant(manager,building); grant(owners[b%2],building); grant(workers[b%2],building);
             jdbc.update("INSERT INTO CAU_HINH_BEN_A_TOA_NHA(toa_nha_id,ten_chu_the,ma_so_dinh_danh,dia_chi_lien_he,so_dien_thoai,ho_ten_nguoi_ky,so_tai_khoan,ten_ngan_hang,chu_tai_khoan) VALUES (?,?,?,?,?,?,?,?,?)",
@@ -252,14 +252,15 @@ public class PresentationDemoSeeder implements CommandLineRunner {
     }
 
     private Long tenant(int n,LocalDate ref) {
-        return id("INSERT INTO NGUOI_THUE(ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan,dia_chi_thuong_tru,dia_chi_lien_he,email) VALUES (?,?,?,?,?,?,?,?) RETURNING id",
+        return id("INSERT INTO NGUOI_THUE(to_chuc_id,ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan,dia_chi_thuong_tru,dia_chi_lien_he,email) VALUES (1,?,?,?,?,?,?,?,?) RETURNING id",
                 personName(n),ref.minusYears(22+n%18).withDayOfMonth(10),phone(n),"DEMO-PERSON-"+n,
                 new String[]{"Hà Nam","Nam Định","Thanh Hóa","Nghệ An","Đà Nẵng","Đồng Nai"}[n%6],
                 "Địa chỉ thường trú giả lập số "+n,"Địa chỉ liên hệ giả lập số "+n,"cu-dan"+n+"@example.invalid");
     }
     private NguoiDung account(String name,String phone,VaiTro role,Long tenant,String hash) {
-        Long id=id("INSERT INTO NGUOI_DUNG(ho_ten,so_dien_thoai,mat_khau_hash,vai_tro,trang_thai,nguoi_thue_id) VALUES (?,?,?,?,'HOAT_DONG',?) RETURNING id",name,phone,hash,role.name(),tenant);
-        return new NguoiDung(id,name,phone,hash,role,TrangThaiNguoiDung.HOAT_DONG,0,tenant);
+        Long taiKhoan=id("INSERT INTO TAI_KHOAN(ho_ten,so_dien_thoai,mat_khau_hash,trang_thai) VALUES (?,?,?,'HOAT_DONG') RETURNING id",name,phone,hash);
+        Long id=id("INSERT INTO NGUOI_DUNG(tai_khoan_id,to_chuc_id,ho_ten,so_dien_thoai,vai_tro,trang_thai,nguoi_thue_id) VALUES (?,?,?,?,?,'HOAT_DONG',?) RETURNING id",taiKhoan,role==VaiTro.QTHT?null:NguoiDung.TO_CHUC_DEMO,name,phone,role.name(),tenant);
+        return new NguoiDung(id,name,phone,hash,role,TrangThaiNguoiDung.HOAT_DONG,0,tenant,taiKhoan,role==VaiTro.QTHT?null:NguoiDung.TO_CHUC_DEMO);
     }
     private void grant(NguoiDung user,Long building) { jdbc.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id,toa_nha_id) VALUES (?,?)",user.id(),building); }
     private Long id(String sql,Object... args) { return jdbc.queryForObject(sql,Long.class,args); }
