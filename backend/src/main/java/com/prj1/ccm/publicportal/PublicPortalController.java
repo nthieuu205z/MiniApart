@@ -12,9 +12,11 @@ import java.util.Map;
 @RequestMapping("/api/public")
 public class PublicPortalController {
     private final PublicPortalService publicPortalService;
+    private final com.prj1.ccm.nguoithue.AnhDinhKemService anhService;
 
-    public PublicPortalController(PublicPortalService publicPortalService) {
+    public PublicPortalController(PublicPortalService publicPortalService, com.prj1.ccm.nguoithue.AnhDinhKemService anhService) {
         this.publicPortalService = publicPortalService;
+        this.anhService = anhService;
     }
 
     @GetMapping("/toa-nha")
@@ -39,6 +41,14 @@ public class PublicPortalController {
         return publicPortalService.layChiTietPhong(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** Chỉ ảnh phòng của toà đang đăng; ảnh khác (người thuê, công tơ…) luôn 404. */
+    @GetMapping("/anh/{id}")
+    public ResponseEntity<byte[]> anhPhong(@PathVariable Long id) {
+        var a = anhService.docAnhPhongCongKhai(id);
+        return ResponseEntity.ok().contentType(org.springframework.http.MediaType.parseMediaType(a.loai()))
+                .header("Cache-Control", "public, max-age=86400").body(a.duLieu());
     }
 
     @PostMapping("/dat-lich-hen")

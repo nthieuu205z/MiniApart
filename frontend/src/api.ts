@@ -1482,6 +1482,8 @@ export type PublicPhong = {
   tienIch: string[]
   moTa: string
   anhDaiDien: string
+  /** Ảnh do tổ chức tải lên, theo thứ tự đăng; rỗng thì rơi về anhDaiDien. */
+  dsAnh?: string[]
   danhSachDichVu: PublicDichVu[]
 }
 

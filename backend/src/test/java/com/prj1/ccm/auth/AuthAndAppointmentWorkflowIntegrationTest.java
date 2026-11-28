@@ -41,6 +41,7 @@ class AuthAndAppointmentWorkflowIntegrationTest {
     @Autowired DatLaiMatKhauService resetService;
     @Autowired ObjectMapper json;
     @Autowired java.time.Clock clock;
+    @Autowired com.prj1.ccm.publicportal.PublicPortalService portal;
     private String admin;
     private String manager;
     private String tenant;
@@ -134,8 +135,12 @@ class AuthAndAppointmentWorkflowIntegrationTest {
         java.time.LocalDate today = java.time.LocalDate.now(clock);
         Long contract = jdbc.queryForObject("INSERT INTO HOP_DONG(phong_id,nguoi_thue_id,ngay_bat_dau,ngay_ket_thuc,gia_thue,tien_coc,so_ngay_bao_truoc,trang_thai) VALUES (?,?,?,?,3000000,3000000,30,'HIEU_LUC') RETURNING id",
                 Long.class, room, renter, java.sql.Date.valueOf(today), java.sql.Date.valueOf(today.plusMonths(1)));
+        // S5: GET công khai không ghi DB; trạng thái theo ngày hợp đồng do job mỗi giờ làm mới.
+        mvc.perform(get("/api/public/phong/"+room)).andExpect(status().isOk()).andExpect(jsonPath("$.trangThai").value("TRONG"));
+        portal.dongBoPhongToaDangDang();
         mvc.perform(get("/api/public/phong/"+room)).andExpect(status().isOk()).andExpect(jsonPath("$.trangThai").value("DANG_THUE"));
         jdbc.update("UPDATE HOP_DONG SET ngay_bat_dau=?,ngay_ket_thuc=? WHERE id=?", java.sql.Date.valueOf(today.minusMonths(1)), java.sql.Date.valueOf(today.minusDays(1)), contract);
+        portal.dongBoPhongToaDangDang();
         mvc.perform(get("/api/public/phong/"+room)).andExpect(status().isOk()).andExpect(jsonPath("$.trangThai").value("TRONG"));
     }
 

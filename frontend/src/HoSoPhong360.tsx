@@ -12,6 +12,7 @@ import { BangHoaDon, KhoiSuCo, TrangThaiTai, kyNhanCua, tien, useTai, type HoaDo
 import { managementRequest } from './managementApi'
 import { useBuildings } from './ManagementShared'
 import QuanLyTaiSanPhong from './QuanLyTaiSanPhong'
+import { KhoiDangPhong } from './DangPhong'
 import './HoSoNguoiPhong.css'
 
 type DuLieu = {
@@ -108,6 +109,7 @@ export default function HoSoPhong360({ token, mobile, thamSo }: TrangProps) {
           </section>
           <KhoiSuCo rows={suCo} tieuDe="Sự cố của phòng" />
           <KhoiTaiSan token={token} phongId={id} soPhong={phong.soPhong} mobile={mobile} />
+          <KhoiDangPhong token={token} phongId={id} />
         </div>
         <div className="side">
           {chiSo?.length ? (

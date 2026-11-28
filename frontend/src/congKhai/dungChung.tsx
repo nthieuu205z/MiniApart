@@ -35,14 +35,15 @@ export function layHinhAnhPhong(tenToaNha = '', loaiPhong = ''): string {
   if (toa.includes('phố nhỏ')) return co('bếp', 'studio') ? '/rooms/phonho_studio_bep.webp' : co('nội thất') ? '/rooms/phonho_studio_gon.webp' : '/rooms/phonho_co_ban.webp'
   if (toa.includes('bình minh')) return co('ban công') ? '/rooms/binhminh_ban_cong.webp' : co('cửa sổ', 'thoáng') ? '/rooms/binhminh_cua_so_lon.webp' : co('studio', 'nội thất') ? '/rooms/binhminh_studio_thoang.webp' : '/rooms/binhminh_co_ban.webp'
   if (toa.includes('vườn nắng')) return co('ban công') ? '/rooms/vuonnang_ban_cong.webp' : co('cây xanh', 'thoáng') ? '/rooms/vuonnang_cay_xanh.webp' : '/rooms/vuonnang_studio_nang.webp'
-  return '/rooms/annhien_studio_ban_cong.webp'
+  return '' // toà của tổ chức khác chưa có ảnh: để trống, không mượn ảnh của toà khác
 }
 export const anhPhong = (p: PublicPhong) => p.anhDaiDien?.trim() || layHinhAnhPhong(p.tenToaNha, p.loaiPhong)
-const DU_PHONG = '/rooms/annhien_studio_ban_cong.webp'
-// Ảnh API lỗi tải thì rơi về ảnh minh hoạ của toà, không để ô trống.
-export function Anh({ p, alt, className }: { p: PublicPhong; alt: string; className?: string }) {
-  return <img className={className} src={anhPhong(p)} alt={alt} width={960} height={720} loading="lazy"
-    onError={(e) => { const du = layHinhAnhPhong(p.tenToaNha, p.loaiPhong) || DU_PHONG; if (!e.currentTarget.src.endsWith(du)) e.currentTarget.src = du }} />
+// Ảnh API lỗi tải thì rơi về ảnh minh hoạ của toà (nếu có); không có thì hiện ô "Chưa có ảnh".
+export function Anh({ p, alt, className, src }: { p: PublicPhong; alt: string; className?: string; src?: string }) {
+  const [hong, setHong] = useState(false)
+  const dich = hong ? layHinhAnhPhong(p.tenToaNha, p.loaiPhong) : src || anhPhong(p)
+  if (!dich) return <div className={`anh-trong${className ? ` ${className}` : ''}`} role="img" aria-label={alt}>Chưa có ảnh</div>
+  return <img className={className} src={dich} alt={alt} width={960} height={720} loading="lazy" onError={() => { if (!hong) setHong(true) }} />
 }
 
 /* ---------- tính tiền một tháng từ bảng giá thật ---------- */

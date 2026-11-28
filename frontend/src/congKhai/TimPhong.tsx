@@ -17,7 +17,7 @@ export default function TimPhong({ search }: { search: string }) {
   const { toa, phong, dangTai, loi, taiLai } = useDuLieuCongKhai()
   const [loc, setLoc] = useState<Loc>(() => docUrl(search))
   const [soHien, setSoHien] = useState(TRANG)
-  useEffect(() => { document.title = 'Tìm phòng — MiniApart' }, [])
+  useEffect(() => { document.title = 'Tìm phòng — Ardo' }, [])
 
   const dat = (p: Partial<Loc>) => { setSoHien(TRANG); setLoc((l) => ({ ...l, ...p })) }
   const b = sangBoLoc(loc)
@@ -91,7 +91,7 @@ export default function TimPhong({ search }: { search: string }) {
       <div className="kq-dau">
         <h2 className="tc4" aria-live="polite">
           {dangTai ? 'Đang tải phòng…' : loi ? 'Chưa tải được danh sách phòng'
-            : ketQua.length ? <>{ketQua.length} phòng{loc.tatca ? `, ${soTrong} đang trống` : ' đang trống'} <span>Phòng trống trước, giá thấp đến cao</span></> : 'Không có phòng nào khớp'}
+            : ketQua.length ? <>{ketQua.length} phòng{loc.tatca ? `, ${soTrong} đang trống` : ' đang trống'} <span>Phòng trống trước, giá thấp đến cao</span></> : phong.length ? 'Không có phòng nào khớp' : 'Chưa có phòng nào đang đăng'}
         </h2>
         {coLoc ? <button type="button" className="lk" onClick={datLai}>Đặt lại bộ lọc</button> : null}
       </div>
@@ -100,7 +100,8 @@ export default function TimPhong({ search }: { search: string }) {
         <div className="luoi-phong" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className="xuong" key={i}><i /><b /><b /><b /></div>)}</div>
       ) : loi ? (
         <div className="trong-kq" role="alert"><p>{loi} Bộ lọc của bạn vẫn được giữ.</p><button type="button" className="nut nut-muc" onClick={taiLai}>Tải lại</button></div>
-      ) : !ketQua.length ? <KhongKhop loc={loc} phong={phong} dat={dat} datLai={datLai} /> : (
+      ) : !phong.length ? <div className="trong-kq"><p>Các chủ nhà dùng Ardo sẽ đăng phòng trống ở đây. Bạn quay lại sau nhé.</p></div>
+      : !ketQua.length ? <KhongKhop loc={loc} phong={phong} dat={dat} datLai={datLai} /> : (
         <>
           <div className="luoi-phong">{ketQua.slice(0, soHien).map((p) => <ThePhong key={p.id} p={p} />)}</div>
           {ketQua.length > soHien ? <div className="them"><button type="button" className="nut nut-vien" onClick={() => setSoHien((n) => n + TRANG)}>Xem thêm {ketQua.length - soHien} phòng</button></div> : null}

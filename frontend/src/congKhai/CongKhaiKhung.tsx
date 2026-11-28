@@ -62,10 +62,10 @@ export default function CongKhaiKhung({ nguoiDung, trangDau, duongDan, search, o
       <a className="bo-qua" href="#man">Tới nội dung chính</a>
 
       <header className={`dau${laChu && trong ? ' trong' : ''}`} id="dau">
-        <a className="logo-cong" href="/" aria-label="MiniApart, về trang chủ">MiniApart</a>
+        <a className="logo-cong" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="Ardo" width={86} height={30} /></a>
         <nav className="dau-nav" aria-label="Điều hướng chính">
           <a href="/tim-phong" aria-current={duongDan === '/tim-phong' || duongDan.startsWith('/phong-trong/') ? 'page' : undefined}>Tìm phòng</a>
-          <a href="/#vi-sao">Vì sao MiniApart</a>
+          <a href="/#vi-sao">Vì sao Ardo</a>
         </nav>
         <a className="dau-cong" href={cong.href} aria-current={dangNhap ? 'page' : undefined} aria-label={nguoiDung ? `Vào trang của tôi (${nguoiDung.hoTen})` : undefined}>
           {nguoiDung ? <span className="av" aria-hidden="true">{chuCaiDau(nguoiDung.hoTen)}</span> : null}{cong.nhan}
@@ -82,8 +82,8 @@ export default function CongKhaiKhung({ nguoiDung, trangDau, duongDan, search, o
       <footer className="chan" id="chan">
         <div className="khung chan-luoi">
           <div className="chan-ve">
-            <a className="logo-cong" href="/">MiniApart</a>
-            <p>Chỗ ở cho thuê do MiniApart trực tiếp quản lý: phòng, giá điện nước và từng khoản phí đều ghi sẵn.</p>
+            <a className="logo-cong" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-trang.svg" alt="Ardo" width={86} height={30} /></a>
+            <p>Phòng trống, giá điện nước và từng khoản phí đều ghi sẵn, lấy trực tiếp từ hệ thống quản lý nhà trọ Ardo.</p>
             <div className="chan-dn"><a className="nut nut-trang nut-nho" href={cong.href}>{cong.nhan}</a></div>
           </div>
           <nav aria-label="Tìm phòng theo thành phố">
@@ -97,12 +97,12 @@ export default function CongKhaiKhung({ nguoiDung, trangDau, duongDan, search, o
             <h2>Toà nhà</h2>
             <ul>{du.toa.map((t) => <li key={t.id}><a href={`/tim-phong?toa=${t.id}`}>{t.ten}</a></li>)}</ul>
           </nav>
-          <nav aria-label="Về MiniApart">
-            <h2>MiniApart</h2>
-            <ul><li><a href="/#vi-sao">Vì sao MiniApart</a></li><li><a href={cong.href}>{nguoiDung ? cong.nhan : 'Đăng nhập'}</a></li></ul>
+          <nav aria-label="Về Ardo">
+            <h2>Ardo</h2>
+            <ul><li><a href="/#vi-sao">Vì sao Ardo</a></li><li><a href={cong.href}>{nguoiDung ? cong.nhan : 'Đăng nhập'}</a></li></ul>
           </nav>
         </div>
-        <p className="khung chan-day">© 2026 MiniApart <span>Phòng và giá lấy trực tiếp từ hệ thống.</span></p>
+        <p className="khung chan-day">© 2026 Ardo <span>Phòng và giá lấy trực tiếp từ hệ thống.</span></p>
       </footer>
     </div>
   )
@@ -115,12 +115,12 @@ function MenuDienThoai({ cong, onDong }: { cong: { href: string; nhan: string; p
   return (
     <div className="thuc-don" id="thuc-don" ref={ref} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) onDong() }}>
       <div className="td-dau">
-        <a className="logo-cong" href="/">MiniApart</a>
+        <a className="logo-cong" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="Ardo" width={86} height={30} /></a>
         <button className="dau-menu" type="button" onClick={onDong}>Đóng</button>
       </div>
       <nav className="td-nav" aria-label="Điều hướng chính trên điện thoại">
         <a href="/tim-phong">Tìm phòng</a>
-        <a href="/#vi-sao">Vì sao MiniApart</a>
+        <a href="/#vi-sao">Vì sao Ardo</a>
       </nav>
       <div className="td-chan">
         <a className="td-cong" href={cong.href}>{cong.nhan} <span>{cong.phu}</span></a>

@@ -30,13 +30,10 @@ public class PublicPortalService {
         this.clock = clock;
     }
 
-    @Transactional
     public List<PublicToaNhaDto> layDanhSachToaNha() {
-        dongBoPhong(null);
         return publicPortalRepository.layDanhSachToaNha();
     }
 
-    @Transactional
     public List<PublicPhongDto> layDanhSachPhong(
             Long toaNhaId,
             BigDecimal giaTu,
@@ -45,13 +42,10 @@ public class PublicPortalService {
             String tuKhoa,
             Boolean chiPhongTrong
     ) {
-        dongBoPhong(toaNhaId);
         return publicPortalRepository.layDanhSachPhong(toaNhaId, giaTu, giaDen, loaiPhong, tuKhoa, chiPhongTrong);
     }
 
-    @Transactional
     public Optional<PublicPhongDto> layChiTietPhong(Long phongId) {
-        publicPortalRepository.timToaNhaCuaPhong(phongId).ifPresent(this::dongBoPhong);
         return publicPortalRepository.layChiTietPhong(phongId);
     }
 
@@ -70,9 +64,8 @@ public class PublicPortalService {
                     .map(PublicPhongDto::toaNhaId)
                     .orElse(null);
         }
-        if (toaNhaId == null || !publicPortalRepository.toaNhaTonTai(toaNhaId)) {
-            throw new IllegalArgumentException("Toà nhà không hợp lệ");
-        }
+        if (toaNhaId == null) throw new IllegalArgumentException("Toà nhà không hợp lệ");
+        if (!publicPortalRepository.toaNhaDangCongKhai(toaNhaId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if (yeuCau.phongId() != null && !publicPortalRepository.phongThuocToa(yeuCau.phongId(), toaNhaId)) {
             throw new IllegalArgumentException("Phòng không thuộc toà nhà đã chọn");
         }
@@ -124,13 +117,14 @@ public class PublicPortalService {
         }
     }
 
-    private void dongBoPhong(Long toaNhaId) {
-        if (toaNhaId != null) {
+    /**
+     * GET công khai không ghi DB (S5): trạng thái phòng theo ngày hợp đồng được làm mới mỗi giờ cho toà đang đăng.
+     * shortcut: cron mỗi giờ nên trạng thái phòng có thể trễ tối đa 1 giờ so với hợp đồng đổi hiệu lực; nâng lên khi cần chính xác theo phút.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(cron = "${app.cong-khai.dong-bo-cron:0 0 * * * *}", zone = "Asia/Ho_Chi_Minh")
+    public void dongBoPhongToaDangDang() {
+        for (Long toaNhaId : publicPortalRepository.layIdToaNhaDangDang()) {
             trangThaiPhongService.dongBoTheoToaNhaId(toaNhaId, null);
-        } else {
-            for (PublicToaNhaDto toa : publicPortalRepository.layDanhSachToaNha()) {
-                trangThaiPhongService.dongBoTheoToaNhaId(toa.id(), null);
-            }
         }
     }
 }

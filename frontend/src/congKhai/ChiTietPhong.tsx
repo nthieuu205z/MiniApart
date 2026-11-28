@@ -26,7 +26,7 @@ export function kiemForm(v: Record<Truong, string>, bay = new Date()): Partial<R
 export default function ChiTietPhong({ id }: { id: number }) {
   const { phong, dangTai, loi, taiLai } = useDuLieuCongKhai()
   const p = phong.find((x) => x.id === id)
-  useEffect(() => { document.title = `${p ? `Phòng ${p.soPhong} · ${p.tenToaNha}` : dangTai ? 'Đang tải' : 'Không tìm thấy phòng'} — MiniApart` }, [p, dangTai])
+  useEffect(() => { document.title = `${p ? `Phòng ${p.soPhong} · ${p.tenToaNha}` : dangTai ? 'Đang tải' : 'Không tìm thấy phòng'} — Ardo` }, [p, dangTai])
 
   if (dangTai) return <section className="khung trang"><h1 className="tc2">Đang tải phòng…</h1></section>
   if (loi) return <section className="khung trang" role="alert"><h1 className="tc2">Chưa tải được phòng này</h1><p className="le">{loi}</p><button type="button" className="nut nut-muc" onClick={taiLai}>Tải lại</button></section>
@@ -39,6 +39,9 @@ function NoiDung({ p }: { p: PublicPhong }) {
   const trongKhac = phong.filter((x) => laTrong(x) && x.id !== p.id)
   const cungToa = trongKhac.filter((x) => x.toaNhaId === p.toaNhaId)
   const khac = (cungToa.length ? cungToa : trongKhac.filter((x) => thanhPho(x.diaChiToaNha) === thanhPho(p.diaChiToaNha))).slice(0, 3)
+  const dsAnh = p.dsAnh ?? []
+  const [chon, setChon] = useState<string | null>(null)
+  const anhChinh = chon ?? dsAnh[0]
   const [daGui, setDaGui] = useState<{ gio: string; hoTen: string; sdt: string; ma?: number } | null>(null)
   const benRef = useRef<HTMLElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -61,7 +64,10 @@ function NoiDung({ p }: { p: PublicPhong }) {
       <article className="khung trang ct">
         <a className="lk lui" href={`/tim-phong?toa=${p.toaNhaId}`}><MuiTen /> Phòng ở {p.tenToaNha}</a>
         <div className="ct-luoi">
-          <figure className="ct-anh"><Anh p={p} alt={`Phòng ${p.soPhong}, ${p.tenToaNha}`} /></figure>
+          <figure className="ct-anh">
+            <Anh p={p} src={anhChinh} alt={`Phòng ${p.soPhong}, ${p.tenToaNha}`} />
+            {dsAnh.length > 1 ? <div className="ct-dai" role="group" aria-label="Ảnh khác của phòng">{dsAnh.map((u, i) => <button type="button" key={u} aria-label={`Xem ảnh ${i + 1}`} aria-pressed={u === anhChinh} onClick={() => setChon(u)}><img src={u} alt="" width={120} height={90} loading="lazy" /></button>)}</div> : null}
+          </figure>
 
           <aside className="ct-ben" ref={benRef}>
             <p className="ct-toa">{p.tenToaNha} · {p.diaChiToaNha}</p>

@@ -19,6 +19,7 @@ public record PublicPhongDto(
         List<String> tienIch,
         String moTa,
         String anhDaiDien,
+        List<String> dsAnh,
         List<DichVuCongKhaiDto> bangGiaDichVu
 ) {}
 

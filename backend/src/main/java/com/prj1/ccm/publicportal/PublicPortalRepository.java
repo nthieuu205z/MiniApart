@@ -26,7 +26,9 @@ public class PublicPortalRepository {
                 SELECT t.id, t.ma_toa, t.ten, t.dia_chi, t.so_tang,
                        COUNT(p.id) FILTER (WHERE p.trang_thai = 'TRONG' AND p.ngung_cho_thue = FALSE) AS so_phong_trong
                 FROM TOA_NHA t
+                JOIN TO_CHUC tc ON tc.id = t.to_chuc_id AND tc.trang_thai = 'HOAT_DONG'
                 LEFT JOIN PHONG p ON p.toa_nha_id = t.id
+                WHERE t.dang_cong_khai
                 GROUP BY t.id, t.ma_toa, t.ten, t.dia_chi, t.so_tang
                 ORDER BY t.id
                 """;
@@ -49,10 +51,12 @@ public class PublicPortalRepository {
         StringBuilder sql = new StringBuilder("""
                 SELECT p.id, p.toa_nha_id, t.ten AS ten_toa, t.dia_chi AS dia_chi_toa,
                        p.so_phong, p.tang, p.dien_tich, p.suc_chua, p.gia_thue_mac_dinh,
-                       p.loai_phong, p.trang_thai, p.tien_ich, p.mo_ta, p.anh_dai_dien
+                       p.loai_phong, p.trang_thai, p.tien_ich, p.mo_ta, p.anh_dai_dien,
+                       ARRAY(SELECT a.id FROM ANH_DINH_KEM a WHERE a.doi_tuong_loai = 'PHONG' AND a.doi_tuong_id = p.id ORDER BY a.thu_tu, a.id) AS anh_ids
                 FROM PHONG p
                 JOIN TOA_NHA t ON p.toa_nha_id = t.id
-                WHERE p.ngung_cho_thue = FALSE
+                JOIN TO_CHUC tc ON tc.id = t.to_chuc_id AND tc.trang_thai = 'HOAT_DONG'
+                WHERE p.ngung_cho_thue = FALSE AND t.dang_cong_khai
                 """);
         List<Object> params = new ArrayList<>();
 
@@ -118,7 +122,8 @@ public class PublicPortalRepository {
                     nhanTrangThai,
                     tienIchList,
                     rs.getString("mo_ta"),
-                    rs.getString("anh_dai_dien"),
+                    anhDaiDien(rs),
+                    anhUrls(rs),
                     Collections.emptyList());
         }, params.toArray());
 
@@ -133,7 +138,7 @@ public class PublicPortalRepository {
                     phong.id(), phong.toaNhaId(), phong.tenToaNha(), phong.diaChiToaNha(),
                     phong.soPhong(), phong.tang(), phong.dienTich(), phong.sucChua(),
                     phong.giaThue(), phong.loaiPhong(), phong.trangThai(), phong.nhanTrangThai(),
-                    phong.tienIch(), phong.moTa(), phong.anhDaiDien(), bangGia));
+                    phong.tienIch(), phong.moTa(), phong.anhDaiDien(), phong.dsAnh(), bangGia));
         }
 
         return ketQua;
@@ -143,10 +148,12 @@ public class PublicPortalRepository {
         String sql = """
                 SELECT p.id, p.toa_nha_id, t.ten AS ten_toa, t.dia_chi AS dia_chi_toa,
                        p.so_phong, p.tang, p.dien_tich, p.suc_chua, p.gia_thue_mac_dinh,
-                       p.loai_phong, p.trang_thai, p.tien_ich, p.mo_ta, p.anh_dai_dien
+                       p.loai_phong, p.trang_thai, p.tien_ich, p.mo_ta, p.anh_dai_dien,
+                       ARRAY(SELECT a.id FROM ANH_DINH_KEM a WHERE a.doi_tuong_loai = 'PHONG' AND a.doi_tuong_id = p.id ORDER BY a.thu_tu, a.id) AS anh_ids
                 FROM PHONG p
                 JOIN TOA_NHA t ON p.toa_nha_id = t.id
-                WHERE p.id = ? AND p.ngung_cho_thue = FALSE
+                JOIN TO_CHUC tc ON tc.id = t.to_chuc_id AND tc.trang_thai = 'HOAT_DONG'
+                WHERE p.id = ? AND p.ngung_cho_thue = FALSE AND t.dang_cong_khai
                 """;
         List<PublicPhongDto> ketQua = jdbcTemplate.query(sql, (rs, rowNum) -> {
             String trangThai = rs.getString("trang_thai");
@@ -175,7 +182,8 @@ public class PublicPortalRepository {
                     nhanTrangThai,
                     parseTienIch(rs.getString("tien_ich")),
                     rs.getString("mo_ta"),
-                    rs.getString("anh_dai_dien"),
+                    anhDaiDien(rs),
+                    anhUrls(rs),
                     bangGia);
         }, phongId);
 
@@ -236,8 +244,19 @@ public class PublicPortalRepository {
         return key != null ? key.longValue() : 1L;
     }
 
-    public boolean toaNhaTonTai(Long toaNhaId) {
-        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("SELECT EXISTS(SELECT 1 FROM TOA_NHA WHERE id = ?)", Boolean.class, toaNhaId));
+    public boolean toaNhaDangCongKhai(Long toaNhaId) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM TOA_NHA t JOIN TO_CHUC tc ON tc.id = t.to_chuc_id
+                              WHERE t.id = ? AND t.dang_cong_khai AND tc.trang_thai = 'HOAT_DONG')
+                """, Boolean.class, toaNhaId));
+    }
+
+    /** Toà đang đăng của tổ chức hoạt động: đầu vào cho lịch đồng bộ trạng thái phòng. */
+    public List<Long> layIdToaNhaDangDang() {
+        return jdbcTemplate.queryForList("""
+                SELECT t.id FROM TOA_NHA t JOIN TO_CHUC tc ON tc.id = t.to_chuc_id
+                WHERE t.dang_cong_khai AND tc.trang_thai = 'HOAT_DONG' ORDER BY t.id
+                """, Long.class);
     }
 
     public boolean phongThuocToa(Long phongId, Long toaNhaId) {
@@ -292,6 +311,17 @@ public class PublicPortalRepository {
                   AND EXISTS (SELECT 1 FROM PHAN_QUYEN_TOA pqt WHERE pqt.toa_nha_id = LICH_HEN_XEM_PHONG.toa_nha_id AND pqt.nguoi_dung_id = ?)
                 """;
         return jdbcTemplate.update(sql, trangThaiMoi, id, nguoiDungId) > 0;
+    }
+
+    /** Ảnh phòng do tổ chức tải lên; không có thì rơi về cột anh_dai_dien cũ. */
+    private static List<String> anhUrls(java.sql.ResultSet rs) throws java.sql.SQLException {
+        Object[] ids = (Object[]) rs.getArray("anh_ids").getArray();
+        return Arrays.stream(ids).map(id -> "/api/public/anh/" + id).toList();
+    }
+
+    private static String anhDaiDien(java.sql.ResultSet rs) throws java.sql.SQLException {
+        List<String> ds = anhUrls(rs);
+        return ds.isEmpty() ? rs.getString("anh_dai_dien") : ds.get(0);
     }
 
     private static List<String> parseTienIch(String tienIchStr) {
