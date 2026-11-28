@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tạo tài khoản — Ardo</title>
+<meta name="description" content="Tạo tài khoản Ardo miễn phí để quản lý nhà cho thuê, hoặc để tham gia tổ chức bằng mã.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/be-vietnam-pro-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ardo.css">
+<script src="js/ardo.js" defer></script>
+</head>
+<body>
+<div class="tk">
+  <main class="tk-trai">
+    <div class="tk-dau">
+      <a class="logo" href="index.html" aria-label="Ardo, về trang chủ"><img src="img/ardo-logo-ngang.svg" alt="" width="73" height="26"></a>
+      <nav aria-label="Tài khoản"><a class="lk" href="dang-nhap.html">Đăng nhập</a></nav>
+    </div>
+
+    <div class="tk-than" data-an="email xac-thuc">
+      <h1>Tạo tài khoản</h1>
+      <p>Tài khoản là của riêng bạn. Chủ nhà, quản lý, thợ hay người thuê đều bắt đầu ở đây.</p>
+      <form action="dang-ky.html" method="get">
+        <input type="hidden" name="toChuc" data-tu="toChuc">
+        <div class="o">
+          <label for="dk-ten">Họ và tên</label>
+          <input id="dk-ten" type="text" autocomplete="name" required>
+        </div>
+        <div class="o">
+          <label for="dk-email">Email</label>
+          <input id="dk-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="dk-email-gy">
+          <p class="nho" id="dk-email-gy">Ardo gửi link xác nhận tới email này. Bạn đặt mật khẩu sau khi bấm link.</p>
+        </div>
+        <button class="nut nut-lon nut-day" type="submit">Tạo tài khoản</button>
+      </form>
+      <p class="nho">Đã có tài khoản? <a href="dang-nhap.html">Đăng nhập</a></p>
+    </div>
+
+    <div class="tk-than" data-khi="email" role="status" hidden>
+      <h1>Kiểm tra email của bạn</h1>
+      <p>Ardo vừa gửi link xác nhận tới <strong data-tu="email">email của bạn</strong>. Bấm link trong thư để đặt mật khẩu. Link dùng được 24 giờ.</p>
+      <a class="nut nut-lon nut-day" href="dang-ky.html?xac-thuc" data-tiep>Tôi đã bấm link trong thư</a>
+      <p class="nho">Không thấy thư? Xem mục Thư rác, hoặc <a href="dang-ky.html">nhập lại email</a>.</p>
+      <p class="nho">Bản xem trước: nút trên thay cho việc bấm link trong thư.</p>
+    </div>
+
+    <div class="tk-than" data-khi="xac-thuc" hidden>
+      <h1>Đặt mật khẩu</h1>
+      <p>Email <strong>a***@example.com</strong> đã được xác nhận. Đặt mật khẩu để hoàn tất tài khoản.</p>
+      <form action="bat-dau.html" method="get">
+        <input type="hidden" name="toChuc" data-tu="toChuc">
+        <div class="o">
+          <label for="dk-mk">Mật khẩu</label>
+          <input id="dk-mk" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="dk-mk-gy">
+          <p class="nho" id="dk-mk-gy">Ít nhất 8 ký tự.</p>
+        </div>
+        <button class="nut nut-lon nut-day" type="submit">Lưu và tiếp tục</button>
+      </form>
+    </div>
+  </main>
+
+  <aside class="tk-phai">
+    <img class="bt" src="img/ardo-bieu-tuong.svg" width="128" height="128" alt="">
+    <div class="tk-sau">
+      <h2 class="t2">Ba bước là vào việc.</h2>
+      <ol>
+        <li>Nhập họ tên và email.</li>
+        <li>Bấm link trong thư xác nhận, đặt mật khẩu.</li>
+        <li>Tạo tổ chức của bạn, hoặc nhập mã tham gia được gửi.</li>
+      </ol>
+      <a class="lk" href="../../ui-redesign/landing/prototype/index.html#/tim-phong">Chỉ đang tìm phòng? Không cần tài khoản</a>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

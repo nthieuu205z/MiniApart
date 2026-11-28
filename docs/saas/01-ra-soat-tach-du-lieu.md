@@ -2,6 +2,8 @@
 
 Lần rà 28/11/2026 trên worktree `Ardo-spec`, nhánh `saas/spec` (commit `04ae57d`). Chỉ đọc code, chưa chạy test.
 
+Bản 2 (28/11/2026): chỉ sửa các dòng bị đổi mô hình theo spec bản 2 (danh tính toàn cục `TAI_KHOAN`, `NGUOI_DUNG` thành "thành viên", mã tham gia, bỏ giới hạn gói). Số liệu và lỗ hổng giữ nguyên.
+
 ## 1. Số liệu
 
 | Đo | Kết quả | Lệnh / cách đếm |
@@ -42,11 +44,11 @@ Lần rà 28/11/2026 trên worktree `Ardo-spec`, nhánh `saas/spec` (commit `04a
 | Mã | Ở đâu | Vì sao thành lỗ | Sửa | Lô |
 |---|---|---|---|---|
 | H3 | `suachua/DanhSachThoController.java:21` | Trả **mọi** thợ hoạt động (họ tên + SĐT) cho bất kỳ CHU/QL | Lọc `to_chuc_id` người gọi | S1 |
-| H9 | `hopdong/NguoiOCungService.java:293-298`; `nguoidung/QuanLyNguoiDungService.java:72,110` | Báo "SĐT đã liên kết tài khoản khác" dựa trên SĐT unique toàn hệ thống (`V2__auth_foundation.sql:4`) → dò được ai đang có tài khoản ở tổ chức khác; tạo tài khoản với mật khẩu ngẫu nhiên không ai biết | Unique SĐT/email **theo tổ chức**; thay bằng link mời | S1, S2 |
+| H9 | `hopdong/NguoiOCungService.java:293-298`; `nguoidung/QuanLyNguoiDungService.java:72,110` | Báo "SĐT đã liên kết tài khoản khác" dựa trên SĐT unique toàn hệ thống (`V2__auth_foundation.sql:4`) → dò được ai đang có tài khoản ở tổ chức khác; tạo tài khoản với mật khẩu ngẫu nhiên không ai biết | Danh tính toàn cục `TAI_KHOAN` (email unique, SĐT chỉ là liên hệ); vào tổ chức bằng mã tham gia hoặc mời bằng email, phản hồi như nhau dù có tài khoản hay không (02 §4) | S1, S2, S3 |
 | H10 | `suachua/YeuCauSuaChuaService.java:234-238` | Phân công thợ chỉ kiểm vai THO + hoạt động → gán được thợ tổ chức khác, thợ đó thấy phòng, mô tả, SĐT người thuê | Thợ phải cùng tổ chức (service + trigger) | S1 |
 | H11 | `nguoithue/NhatKyThaoTacController.java:32` | QTHT đọc toàn bộ nhật ký nghiệp vụ (giá trị trước/sau) — trái quyết định "QTHT không đọc dữ liệu nghiệp vụ" | QTHT chỉ thấy nhật ký nền tảng (`to_chuc_id IS NULL`) | S1 |
 | H12 | `toanha/ToaNhaRepository.java:20-25` | QTHT thấy mọi toà | Bỏ nhánh QTHT | S1 |
-| H13 | `nguoidung/QuanLyNguoiDungService.java:48,95,128` | QTHT liệt kê mọi người dùng (cả người thuê) và gán toà bất kỳ cho người bất kỳ | Thay bằng màn Nhân sự (CHU, cùng tổ chức) + `/api/nen-tang` | S1 (chặn), S3 (thay) |
+| H13 | `nguoidung/QuanLyNguoiDungService.java:48,95,128` | QTHT liệt kê mọi người dùng (cả người thuê) và gán toà bất kỳ cho người bất kỳ | Thay bằng màn Thành viên (CHU, cùng tổ chức) + `/api/nen-tang` | S1 (chặn), S3 (thay) |
 | H14 | `publicportal/PublicPortalRepository.java:25-55`, `PublicPortalService.java:127-134` | Trang công khai hiện mọi toà của mọi tổ chức (không có cờ đăng); mỗi lượt GET công khai chạy đồng bộ trạng thái phòng của **mọi** toà (ghi DB) → khách vô danh làm nặng máy theo số tổ chức | Cờ `dang_cong_khai` theo toà; bỏ ghi trong GET | S5 |
 | H15 | `PublicPortalService.java:59-101` (`POST /api/public/dat-lich-hen`) | Không giới hạn tần suất → spam lịch hẹn vào bất kỳ tổ chức | Rate limit theo IP + captcha tuỳ chọn | S2, S5 |
 | H16 | `V2__auth_foundation.sql:24-43` | Mọi DB mới (cả prod) đều có 5 tài khoản mẫu (QTHT, CHU, QL, THO, NGUOI_THUE) với hash cố định, 2 toà mẫu | Prod: lệnh khởi tạo xoá dữ liệu mẫu V2 + guard không cho chạy prod khi còn tài khoản mẫu | S1, S7 |
@@ -61,7 +63,7 @@ L1 = ba việc của lô S1, phủ mọi endpoint đi qua toà mà không sửa 
 
 1. `PhanQuyenToaService.layToaNhaNeuNguoiDungDuocXem` so thêm `toa.toChucId == nguoiDung.toChucId` (một dòng, chặn kể cả khi `PHAN_QUYEN_TOA` lỡ có dòng sai).
 2. `PHAN_QUYEN_TOA` thêm `to_chuc_id` + FK kép `(nguoi_dung_id, to_chuc_id) → NGUOI_DUNG(id, to_chuc_id)` và `(toa_nha_id, to_chuc_id) → TOA_NHA(id, to_chuc_id)`: DB không cho tạo quyền chéo tổ chức, nên các truy vấn báo cáo/dashboard nhúng `PHAN_QUYEN_TOA` tự đúng.
-3. Test chéo tổ chức tự động quét **mọi** endpoint (xem `02-spec.md` §4.4).
+3. Test chéo tổ chức tự động quét **mọi** endpoint (xem `02-spec.md` §5.4; có cả tài khoản thuộc hai tổ chức).
 
 ## 6. Truy vấn "tất cả" (không lọc theo toà)
 
@@ -86,7 +88,9 @@ Quét mọi chuỗi SQL không có tham số `?` (bỏ seeder): phần lớn là
 |---|---|---|
 | TO_CHUC (mới) | chính nó | |
 | TOA_NHA | **to_chuc_id** (mới, NOT NULL) | gốc của mọi dữ liệu theo toà |
-| NGUOI_DUNG | **to_chuc_id** (mới; NULL chỉ cho QTHT) | gốc của tài khoản |
+| TAI_KHOAN (mới) | không thuộc tổ chức | danh tính toàn cục (email, mật khẩu); nối vào tổ chức qua NGUOI_DUNG |
+| NGUOI_DUNG | **to_chuc_id** (mới; NULL chỉ cho QTHT) + **tai_khoan_id** (mới) | từ bản 2 là **thành viên**: một tài khoản trong một tổ chức, mang vai; mọi `nguoi_dung_id` ở bảng khác trỏ thành viên |
+| MA_THAM_GIA (mới) | **to_chuc_id** | mã do tổ chức phát để người khác vào |
 | NGUOI_THUE | **to_chuc_id** (mới, NOT NULL) | gốc hồ sơ người thuê; hiện KHÔNG có đường về toà khi chưa có hợp đồng |
 | NHAT_KY_THAO_TAC | **to_chuc_id** (mới, NULL = nhật ký nền tảng) | toa_nha_id đang nullable nên không suy ra được |
 | HOA_DON | **to_chuc_id** (mới, trigger điền từ hợp đồng→phòng→toà) | chỉ để unique (to_chuc_id, ma_hoa_don) |
@@ -106,7 +110,7 @@ Quét mọi chuỗi SQL không có tham số `?` (bỏ seeder): phần lớn là
 | GHI_CHU_LIEN_HE | nguoi_thue → tổ chức | |
 | THONG_BAO | nguoi_nhan → NGUOI_DUNG.to_chuc_id | |
 | ANH_DINH_KEM | đa hình (doi_tuong_loai, doi_tuong_id) → đối tượng | thêm loại PHONG cho ảnh đăng phòng |
-| KICH_HOAT_TAI_KHOAN, DAT_LAI_MAT_KHAU, LAN_DANG_NHAP_SAI | nguoi_dung | hai bảng đầu thôi ghi khi có MA_DUNG_MOT_LAN |
+| KICH_HOAT_TAI_KHOAN, DAT_LAI_MAT_KHAU, LAN_DANG_NHAP_SAI | nguoi_dung | hai bảng đầu thôi ghi khi có MA_DUNG_MOT_LAN (gắn TAI_KHOAN) |
 | THEO_DOI_DANG_NHAP | khoá theo SĐT/email (không theo tổ chức) | cố ý: chống dò mật khẩu không phụ thuộc tổ chức |
 
 ## 8. Bảng đủ 184 endpoint
@@ -122,10 +126,10 @@ Cột "Hiện kiểm tra": cái code đang kiểm (đọc tới service/reposito
 | 5 | `PUT /api/toa-nha/{toaNhaId}/pccc/thiet-bi/{id}` | CHU | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) (PcccService:144-147) | Thấp — đi qua toà | L1 | `PcccController.java:40` |
 | 6 | `POST /api/toa-nha/{toaNhaId}/pccc/kiem-tra` | CHU | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) (PcccService:144-147) | Thấp — đi qua toà | L1 | `PcccController.java:44` |
 | 7 | `PUT /api/toa-nha/{toaNhaId}/pccc/lich-kiem-tra` | CHU | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) (PcccService:144-147) | Thấp — đi qua toà | L1 | `PcccController.java:48` |
-| 8 | `POST /api/auth/login` | Công khai | Khoá theo SĐT sau 5 lần sai (XacThucService:83-101) | MỚI: SĐT unique toàn hệ thống (V2:4) → 1 người không thể có tài khoản ở 2 tổ chức | L2: đăng nhập email/SĐT + chọn tổ chức | `AuthController.java:30` |
-| 9 | `POST /api/auth/kich-hoat` | Công khai | Mã kích hoạt gửi SMS (KichHoatTaiKhoanService:44); chưa có kênh → 503 | MỚI: luồng SMS bỏ | L2: thay bằng link mời | `AuthController.java:41` |
+| 8 | `POST /api/auth/login` | Công khai | Khoá theo SĐT sau 5 lần sai (XacThucService:83-101) | MỚI: SĐT unique toàn hệ thống (V2:4) → 1 người không thể có tài khoản ở 2 tổ chức | L2: tài khoản toàn cục, đăng nhập email (SĐT cho tài khoản cũ) + bộ chuyển tổ chức | `AuthController.java:30` |
+| 9 | `POST /api/auth/kich-hoat` | Công khai | Mã kích hoạt gửi SMS (KichHoatTaiKhoanService:44); chưa có kênh → 503 | MỚI: luồng SMS bỏ | L2: thay bằng mã tham gia / mời bằng email | `AuthController.java:41` |
 | 10 | `GET /api/auth/me` | Đã đăng nhập | Chính mình | Thấp | Thêm toChuc vào payload | `AuthController.java:53` |
-| 11 | `POST /api/auth/quen-mat-khau` | Công khai | Luôn trả 202, giới hạn 60 giây/5 lần trong 15 phút (DatLaiMatKhauService:35-36) | MỚI: OTP qua SMS | L2: link email; người không email → quản lý cấp link | `DatLaiMatKhauController.java:12` |
+| 11 | `POST /api/auth/quen-mat-khau` | Công khai | Luôn trả 202, giới hạn 60 giây/5 lần trong 15 phút (DatLaiMatKhauService:35-36) | MỚI: OTP qua SMS | L2: link email; tài khoản cũ không email → quản lý cấp link (chỉ khi tài khoản chỉ thuộc tổ chức đó) | `DatLaiMatKhauController.java:12` |
 | 12 | `POST /api/auth/dat-lai-mat-khau` | Công khai | OTP 6 số, 5 lần thử, hạn 300 giây | MỚI | L2 | `DatLaiMatKhauController.java:18` |
 | 13 | `GET /api/auth/local/ma-xac-thuc` | QTHT (chỉ profile local) | Vai | MỚI: QTHT đọc mã của bất kỳ SĐT | L2: thay bằng hộp thư dev (local) | `LocalMaXacThucController.java:20` |
 | 14 | `POST /api/hop-dong/{hopDongId}/giao-dich-coc` | CHU, QL | Toà của hợp đồng | Thấp — đi qua toà | L1 | `GiaoDichCocController.java:36` |
@@ -177,14 +181,14 @@ Cột "Hiện kiểm tra": cái code đang kiểm (đọc tới service/reposito
 | 60 | `PUT /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/duyet` | CHU, QL (+NGUOI_THUE với tao) | Toà của hợp đồng + người ở cùng thuộc hợp đồng | Thấp — đi qua toà | L1 | `NguoiOCungController.java:54` |
 | 61 | `PUT /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/tu-choi` | CHU, QL (+NGUOI_THUE với tao) | Toà của hợp đồng + người ở cùng thuộc hợp đồng | Thấp — đi qua toà | L1 | `NguoiOCungController.java:63` |
 | 62 | `PUT /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/roi-phong` | CHU, QL (+NGUOI_THUE với tao) | Toà của hợp đồng + người ở cùng thuộc hợp đồng | Thấp — đi qua toà | L1 | `NguoiOCungController.java:74` |
-| 63 | `POST /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/kich-hoat-tai-khoan` | CHU, QL | Toà của hợp đồng | MỚI H9: báo "SĐT đã liên kết tài khoản khác" theo SĐT toàn hệ thống (NguoiOCungService:293-298); tạo tài khoản mật khẩu ngẫu nhiên không ai biết | L2: thay bằng link mời | `NguoiOCungController.java:86` |
+| 63 | `POST /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/kich-hoat-tai-khoan` | CHU, QL | Toà của hợp đồng | MỚI H9: báo "SĐT đã liên kết tài khoản khác" theo SĐT toàn hệ thống (NguoiOCungService:293-298); tạo tài khoản mật khẩu ngẫu nhiên không ai biết | L2: thay bằng mã tham gia / mời bằng email | `NguoiOCungController.java:86` |
 | 64 | `GET /api/hop-dong/{hopDongId}/nguoi-o-cung/so-luong` | CHU, QL (+NGUOI_THUE với tao) | Toà của hợp đồng + người ở cùng thuộc hợp đồng | Thấp — đi qua toà | L1 | `NguoiOCungController.java:96` |
-| 65 | `GET /api/nguoi-dung` | QTHT | Vai | MỚI H13: QTHT xem mọi người dùng mọi tổ chức (QuanLyNguoiDungService:48) | Bỏ; thay bằng Nhân sự (CHU, cùng tổ chức) + /api/nen-tang | `QuanLyNguoiDungController.java:39` |
-| 66 | `GET /api/nguoi-dung/vai-tro` | QTHT | Vai | Không | Giữ cho Nhân sự (lọc vai được mời) | `QuanLyNguoiDungController.java:50` |
+| 65 | `GET /api/nguoi-dung` | QTHT | Vai | MỚI H13: QTHT xem mọi người dùng mọi tổ chức (QuanLyNguoiDungService:48) | Bỏ; thay bằng Thành viên (CHU, cùng tổ chức) + /api/nen-tang | `QuanLyNguoiDungController.java:39` |
+| 66 | `GET /api/nguoi-dung/vai-tro` | QTHT | Vai | Không | Giữ cho Thành viên (lọc vai được mời) | `QuanLyNguoiDungController.java:50` |
 | 67 | `GET /api/nguoi-dung/{nguoiDungId}` | QTHT | Vai | MỚI H13 | Như trên | `QuanLyNguoiDungController.java:62` |
-| 68 | `POST /api/nguoi-dung` | QTHT | Vai; SĐT unique toàn cục (:72) | MỚI H13: gán toà bất kỳ cho người bất kỳ (:95) | Nhân sự: CHU mời, toà phải cùng tổ chức (FK kép PHAN_QUYEN_TOA) | `QuanLyNguoiDungController.java:74` |
+| 68 | `POST /api/nguoi-dung` | QTHT | Vai; SĐT unique toàn cục (:72) | MỚI H13: gán toà bất kỳ cho người bất kỳ (:95) | Thành viên: CHU phát mã / mời bằng email, toà phải cùng tổ chức (FK kép PHAN_QUYEN_TOA) | `QuanLyNguoiDungController.java:74` |
 | 69 | `PUT /api/nguoi-dung/{nguoiDungId}` | QTHT | Vai | MỚI H13 (:128) | Như trên | `QuanLyNguoiDungController.java:91` |
-| 70 | `POST /api/nguoi-dung/{nguoiDungId}/khoa` | QTHT | Vai | MỚI: QTHT khoá người dùng nghiệp vụ | Nhân sự (CHU) khoá; QTHT khoá cả tổ chức | `QuanLyNguoiDungController.java:107` |
+| 70 | `POST /api/nguoi-dung/{nguoiDungId}/khoa` | QTHT | Vai | MỚI: QTHT khoá người dùng nghiệp vụ | Thành viên (CHU) khoá; QTHT khoá cả tổ chức | `QuanLyNguoiDungController.java:107` |
 | 71 | `GET /api/anh/{anhId}/lien-ket` | Theo loại ảnh | Toà / người thuê / thợ / người nhận thông báo (AnhDinhKemService:240-295) | Kế thừa H4 với ảnh hồ sơ người thuê | Sửa H4 | `AnhDinhKemController.java:22` |
 | 72 | `GET /api/anh/{anhId}/xem` | Có chữ ký (bỏ qua Bearer, AuthInterceptor:38-42) | HMAC anhId:hạn ≤15 phút; ảnh thông báo chung kiểm thêm người nhận | Thấp | — | `AnhDinhKemController.java:25` |
 | 73 | `GET /api/toa-nha/{toaNhaId}/cu-tru` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1; sau L1 NGUOI_THUE thuộc tổ chức nên UPDATE ở :68 an toàn | `CuTruController.java:52` |
@@ -279,12 +283,12 @@ Cột "Hiện kiểm tra": cái code đang kiểm (đọc tới service/reposito
 | 162 | `POST /api/toa-nha/{toaNhaId}/mau-hop-dong` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `MauHopDongController.java:60` |
 | 163 | `GET /api/toa-nha` | QTHT, CHU, QL | QTHT: mọi toà (ToaNhaRepository:20-25); khác: SQL PHAN_QUYEN_TOA | MỚI H12: QTHT xem toà mọi tổ chức | Bỏ nhánh QTHT | `ToaNhaController.java:55` |
 | 164 | `GET /api/toa-nha/{toaNhaId}` | CHU, QL, THO (nếu có quyền toà) | layToaNhaNeuNguoiDungDuocXem; QTHT bị chặn | Thấp — đi qua toà | L1 | `ToaNhaController.java:71` |
-| 165 | `POST /api/toa-nha` | CHU | Vai; mã toà unique toàn cục (ToaNhaRepository:52) | MỚI: toà tạo ra không thuộc tổ chức; "mã toà đã tồn tại" lộ mã của tổ chức khác | Gắn to_chuc_id; unique (to_chuc_id, ma_toa); kiểm giới hạn gói | `ToaNhaController.java:86` |
+| 165 | `POST /api/toa-nha` | CHU | Vai; mã toà unique toàn cục (ToaNhaRepository:52) | MỚI: toà tạo ra không thuộc tổ chức; "mã toà đã tồn tại" lộ mã của tổ chức khác | Gắn to_chuc_id; unique (to_chuc_id, ma_toa) | `ToaNhaController.java:86` |
 | 166 | `PUT /api/toa-nha/{toaNhaId}` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:103` |
 | 167 | `GET /api/toa-nha/{toaNhaId}/phong` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:120` |
-| 168 | `POST /api/toa-nha/{toaNhaId}/phong` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 + giới hạn gói (số phòng) | `ToaNhaController.java:137` |
+| 168 | `POST /api/toa-nha/{toaNhaId}/phong` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:137` |
 | 169 | `POST /api/toa-nha/{toaNhaId}/phong/hang-loat/xem-truoc` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:155` |
-| 170 | `POST /api/toa-nha/{toaNhaId}/phong/hang-loat` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 + giới hạn gói (số phòng) | `ToaNhaController.java:172` |
+| 170 | `POST /api/toa-nha/{toaNhaId}/phong/hang-loat` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:172` |
 | 171 | `POST /api/toa-nha/{toaNhaId}/phong/tinh-lai-trang-thai` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:191` |
 | 172 | `PUT /api/toa-nha/{toaNhaId}/phong/{phongId}/ngung-cho-thue` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:202` |
 | 173 | `GET /api/toa-nha/{toaNhaId}/dich-vu` | CHU, QL | Toà (PhanQuyenToaService → PHAN_QUYEN_TOA) | Thấp — đi qua toà | L1 | `ToaNhaController.java:224` |

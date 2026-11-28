@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng nhập — Ardo</title>
+<meta name="description" content="Đăng nhập Ardo: chủ nhà, quản lý, thợ và người thuê dùng chung một cổng.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/be-vietnam-pro-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ardo.css">
+<script src="js/ardo.js" defer></script>
+</head>
+<body>
+<div class="tk">
+  <main class="tk-trai">
+    <div class="tk-dau">
+      <a class="logo" href="index.html" aria-label="Ardo, về trang chủ"><img src="img/ardo-logo-ngang.svg" alt="" width="73" height="26"></a>
+      <nav aria-label="Tài khoản"><a class="lk" href="dang-ky.html">Tạo tài khoản</a></nav>
+    </div>
+
+    <div class="tk-than">
+      <h1>Đăng nhập</h1>
+      <form action="bat-dau.html" method="get">
+        <div class="o">
+          <label for="dn-ten">Email</label>
+          <input id="dn-ten" type="text" autocomplete="username" required aria-describedby="dn-ten-gy">
+          <p class="nho" id="dn-ten-gy">Tài khoản cũ chưa có email thì nhập số điện thoại.</p>
+        </div>
+        <div class="o">
+          <div class="tk-hang">
+            <label for="dn-mk">Mật khẩu</label>
+            <a class="lk" href="#quen-mat-khau">Quên mật khẩu?</a>
+          </div>
+          <input id="dn-mk" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="nut nut-lon nut-day" type="submit">Đăng nhập</button>
+      </form>
+      <p class="nho">Chưa có tài khoản? <a href="dang-ky.html">Tạo tài khoản miễn phí</a></p>
+      <p class="nho" id="quen-mat-khau">Bản xem trước: bấm Đăng nhập sẽ tới màn Bắt đầu của người chưa thuộc tổ chức nào. Người đã có tổ chức thì vào thẳng ứng dụng, ở tổ chức dùng gần nhất. Màn Quên mật khẩu chưa vẽ ở vòng này.</p>
+    </div>
+  </main>
+
+  <aside class="tk-phai">
+    <img class="bt" src="img/ardo-bieu-tuong.svg" width="128" height="128" alt="">
+    <div class="tk-sau">
+      <h2 class="t2">Một tài khoản cho mọi nơi bạn tham gia.</h2>
+      <p>Chủ nhà, quản lý, thợ và người thuê dùng chung một cổng đăng nhập. Thuộc nhiều tổ chức thì Ardo mở nơi bạn dùng gần nhất, đổi sang nơi khác ngay trong ứng dụng.</p>
+      <a class="lk" href="../../ui-redesign/landing/prototype/index.html#/tim-phong">Chỉ đang tìm phòng? Không cần đăng nhập</a>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

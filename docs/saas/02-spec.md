@@ -1,111 +1,167 @@
 # 02 — Spec: Ardo, SaaS đa tổ chức
 
-Trạng thái: **chờ Chủ tịch duyệt** (28/11/2026). Căn cứ: [01-ra-soat-tach-du-lieu.md](01-ra-soat-tach-du-lieu.md), code nhánh `saas/spec` @ `04ae57d`.
+Trạng thái: **Bản 2: đã duyệt 28/11/2026 kèm 3 thay đổi của Chủ tịch** (danh tính toàn cục + mã tham gia + nhiều tổ chức; bỏ giới hạn gói; máy chủ e2-small, thiếu thì nâng). Bản 1 nằm ở commit `da98a50`. Căn cứ: [01-ra-soat-tach-du-lieu.md](01-ra-soat-tach-du-lieu.md), code nhánh `saas/spec` @ `04ae57d`.
 
 ## 0. Đã chốt và em tự đặt
 
 | # | Nội dung | Nguồn |
 |---|---|---|
 | C1 | Mỗi khách hàng = một **Tổ chức**. Mọi dữ liệu nghiệp vụ thuộc đúng 1 tổ chức; backend chặn mọi truy cập chéo | Chủ tịch |
-| C2 | CHU tự đăng ký (email + mật khẩu, xác thực email). CHU mời QL, THO. CHU/QL tạo tài khoản người thuê + người ở cùng. Nhận tài khoản bằng **link mời có hạn**, thay SMS. Quên mật khẩu qua email; không có email thì người quản lý cấp lại link. QTHT = bên bán: xem/khoá tổ chức, số liệu chung, không đọc dữ liệu nghiệp vụ | Chủ tịch |
-| C3 | `/` = landing chào bán Ardo (CTA "Dùng thử miễn phí"); `/tim-phong` gom phòng trống mọi tổ chức; mỗi tổ chức tự bật/tắt đăng phòng + ảnh/mô tả/tiện ích | Chủ tịch |
-| C4 | Chưa thu tiền; gói "Dùng thử" có giới hạn cấu hình được; thiết kế để sau gắn thanh toán | Chủ tịch |
+| C2 | **Danh tính toàn cục: một tài khoản dùng cho nhiều tổ chức.** Ai cũng (người thuê, thợ, quản lý, chủ) tự đăng ký tài khoản cá nhân bằng email + mật khẩu, xác thực email; SĐT chỉ là thông tin liên hệ. Vào tổ chức bằng (a) **mã tham gia** do tổ chức phát (theo vai/toà/hồ sơ, có hạn, có số lần dùng, thu hồi được; vai nhạy cảm cần Chủ duyệt) hoặc (b) **Chủ/Quản lý thêm trực tiếp** bằng email (chưa có tài khoản thì gửi thư mời đăng ký). Một người thuộc nhiều tổ chức với vai khác nhau; đăng nhập một lần, có **bộ chuyển tổ chức** ở khung app. Chưa thuộc tổ chức nào → màn **Bắt đầu**: Tạo tổ chức của tôi / Nhập mã tham gia. QTHT là vai **nền tảng**, không phải vai trong tổ chức | Chủ tịch (thay đề xuất E1 của bản 1) |
+| C3 | `/` = landing chào bán Ardo (CTA "Dùng thử miễn phí" → đăng ký); `/tim-phong` gom phòng trống mọi tổ chức; mỗi tổ chức tự bật/tắt đăng phòng + ảnh/mô tả/tiện ích | Chủ tịch |
+| C4 | **Không có gói, không giới hạn** ở giai đoạn này (dự án đại học, chưa thương mại). Không làm bảng gói, không giữ chỗ cắm | Chủ tịch (thay C4 bản 1) |
 | C5 | Dữ liệu hiện có → tổ chức "Demo"; demo.&lt;domain&gt; chạy seeder; prod trống + 1 QTHT tạo bằng lệnh/biến môi trường | Chủ tịch |
 | C6 | Đổi tên hiển thị MiniApart → Ardo mọi nơi; không đổi package Java | Chủ tịch |
-| E1 | **Tài khoản thuộc đúng 1 tổ chức.** Thợ làm cho 2 tổ chức, người thuê thuê ở 2 tổ chức = 2 tài khoản, **được dùng chung email/SĐT**; khi đăng nhập mà mật khẩu khớp cả hai thì chọn tổ chức | em đặt, anh bác được |
-| E2 | Cột `to_chuc_id` chỉ đặt ở các bảng gốc (toà, người dùng, hồ sơ người thuê) + 3 bảng phụ; mọi bảng khác suy ra qua toà (so sánh ở §1.2) | em đặt |
-| E3 | Mã toà và mã hoá đơn unique **theo tổ chức**; SĐT/email unique theo tổ chức; một email chỉ làm CHU của 1 tổ chức | em đặt |
+| C7 | Máy chủ: chạy **e2-small**, đo; thiếu thì nâng cỡ máy. Chi phí không phải lo | Chủ tịch |
+| C8 | Logo: hướng **"Ô cửa sáng đèn"** ([docs/brand/ardo/](../brand/ardo/README.md)). Màu Mực `#14181D` (chữ, nút chính) + Đồng `#B98D4F` (điểm nhấn; không dùng cho chữ/nút trên nền sáng vì chỉ 3,01:1) | Chủ tịch |
+| E1 | **Cách dựng danh tính toàn cục: bảng mới `TAI_KHOAN` (người), còn `NGUOI_DUNG` giữ tên nhưng đổi nghĩa thành "thành viên" (một tài khoản trong một tổ chức, mang vai)**. So sánh ở §1.2. Lý do: mọi chỗ code đang trỏ `nguoi_dung_id` (phân quyền toà, thợ được phân công, người nhận thông báo, người làm trong nhật ký) tự đúng theo tổ chức đang chọn mà không phải sửa | em đặt |
+| E2 | Cột `to_chuc_id` chỉ đặt ở các bảng gốc (toà, thành viên, hồ sơ người thuê, mã tham gia) + 3 bảng phụ; mọi bảng khác suy ra qua toà (so sánh ở §1.3) | em đặt |
+| E3 | **Một tài khoản có tối đa một thành viên trong một tổ chức** (một vai mỗi nơi). Người vừa là quản lý vừa thuê phòng trong cùng tổ chức: ngoài phạm vi | em đặt, anh bác được |
 | E4 | Nhà cung cấp email mặc định **Brevo** (miễn phí 300 thư/ngày, tra 28/11/2026 trên brevo.com); Resend là phương án thay (miễn phí 100 thư/ngày, 3.000/tháng, tra resend.com/pricing). Cùng một adapter | em đặt |
 | E5 | Truy cập chéo tổ chức trả **404** (không lộ "có tồn tại"); trong tổ chức mà không được giao toà vẫn **403** như cũ | em đặt |
-| E6 | Thời hạn link (em đặt, đổi bằng biến môi trường): xác thực email 24 giờ, lời mời 72 giờ, đặt lại mật khẩu 30 phút (cấp lại bởi quản lý: 72 giờ) | em đặt |
+| E6 | Thời hạn (em đặt, đổi bằng biến môi trường): link xác thực email 24 giờ, đặt lại mật khẩu 30 phút (quản lý cấp lại cho tài khoản cũ: 72 giờ); mã tham gia mặc định 7 ngày, tối đa 30 ngày; mời bằng email 7 ngày | em đặt |
+| E7 | **Thêm trực tiếp bằng email cần người được thêm bấm "Nhận"** (một chạm trong app hoặc từ thư). Lý do: (1) phản hồi cho người mời giống hệt dù email có tài khoản hay chưa, nên không dò được ai dùng Ardo; (2) không ai bị kéo vào tổ chức lạ mà không biết | em đặt, anh bác được (câu 1 README) |
+| E8 | Mã tham gia: 10 ký tự Crockford base32 (≈ 50 bit), hiển thị `XXXXX-XXXXX`; mã QUAN_LY **luôn** cần Chủ duyệt (trừ khi chính Chủ thêm đích danh bằng email, §4.3); THO mặc định không cần (Chủ bật được); NGUOI_THUE gắn đúng 1 hồ sơ, dùng 1 lần, không cần duyệt | em đặt |
+| E9 | Đăng nhập bằng email. **Tài khoản cũ** (chuyển từ dữ liệu hiện có, chưa có email) đăng nhập bằng SĐT như nay; tài khoản mới không đăng nhập bằng SĐT | em đặt |
+| E10 | Mời bằng SĐT = tạo một **mã một lần** để Chủ/Quản lý gửi qua Zalo; hệ thống không tự định tuyến lời mời theo SĐT (SĐT không được xác thực, định tuyến theo SĐT thì ai khai trùng số là nhận được vai) | em đặt |
 
 ## 1. Mô hình dữ liệu
 
-### 1.1 Bảng mới
+### 1.1 Bảng mới (V65 tạo `TO_CHUC`, `TAI_KHOAN`; V66 tạo `MA_DUNG_MOT_LAN`; V67 tạo `MA_THAM_GIA`)
 
 ```sql
-CREATE TABLE GOI_CUOC (
-  ma VARCHAR(30) PRIMARY KEY,            -- 'DUNG_THU', 'NOI_BO'
-  ten VARCHAR(100) NOT NULL,
-  toi_da_toa INT NULL, toi_da_phong INT NULL, toi_da_nhan_su INT NULL,  -- NULL = không giới hạn
-  so_ngay_dung_thu INT NULL,
-  gia_thang NUMERIC(15,2) NULL           -- để trống tới khi có thanh toán
-);
--- seed: DUNG_THU(2 toà, 30 phòng, 3 nhân sự, 30 ngày) — số em đặt; NOI_BO(không giới hạn) cho tổ chức Demo
-
 CREATE TABLE TO_CHUC (
   id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
   ma VARCHAR(50) NOT NULL UNIQUE,        -- slug, để dành cho subdomain sau này
   ten VARCHAR(255) NOT NULL,
-  trang_thai VARCHAR(20) NOT NULL CHECK (trang_thai IN ('CHO_XAC_THUC','HOAT_DONG','BI_KHOA')),
-  goi_ma VARCHAR(30) NOT NULL REFERENCES GOI_CUOC(ma),
-  dung_thu_den DATE NULL,
+  trang_thai VARCHAR(20) NOT NULL CHECK (trang_thai IN ('HOAT_DONG','BI_KHOA')),
   ly_do_khoa VARCHAR(500) NULL, khoa_luc TIMESTAMPTZ NULL,
   tao_luc TIMESTAMPTZ NOT NULL DEFAULT now()
 );
--- seed id=1 'demo' 'Demo' HOAT_DONG NOI_BO
+-- seed id=1 'demo' 'Demo' HOAT_DONG
 
-CREATE TABLE MA_DUNG_MOT_LAN (            -- link xác thực email / mời / đặt lại mật khẩu
+CREATE TABLE TAI_KHOAN (                  -- một người, dùng cho mọi tổ chức
   id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-  nguoi_dung_id BIGINT NOT NULL REFERENCES NGUOI_DUNG(id) ON DELETE CASCADE,
-  muc_dich VARCHAR(30) NOT NULL CHECK (muc_dich IN ('XAC_THUC_EMAIL','LOI_MOI','DAT_LAI_MAT_KHAU')),
-  ma_hash CHAR(64) NOT NULL UNIQUE,      -- sha256 hex của token 32 byte ngẫu nhiên
+  ho_ten VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NULL,                -- NULL chỉ ở tài khoản cũ (E9)
+  email_xac_thuc_luc TIMESTAMPTZ NULL,
+  so_dien_thoai VARCHAR(20) NULL,         -- liên hệ; là định danh đăng nhập chỉ khi email IS NULL
+  mat_khau_hash VARCHAR(255) NULL,        -- NULL khi chưa xác thực email (đặt mật khẩu lúc xác thực, §3)
+  trang_thai VARCHAR(20) NOT NULL CHECK (trang_thai IN ('CHO_XAC_THUC','HOAT_DONG','BI_KHOA')),
+  phien_ban_token INT NOT NULL DEFAULT 0, -- tăng khi đặt lại mật khẩu → đăng xuất mọi tổ chức
+  so_lan_sai INT NOT NULL DEFAULT 0, lan_sai_dau_tien TIMESTAMP NULL, khoa_den TIMESTAMP NULL,  -- chuyển từ NGUOI_DUNG
+  tao_luc TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (email IS NOT NULL OR so_dien_thoai IS NOT NULL),
+  CHECK (trang_thai = 'CHO_XAC_THUC' OR mat_khau_hash IS NOT NULL)
+);
+CREATE UNIQUE INDEX uq_tai_khoan_email ON TAI_KHOAN (lower(email)) WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX uq_tai_khoan_sdt_cu ON TAI_KHOAN (so_dien_thoai) WHERE email IS NULL;  -- đăng nhập SĐT không mơ hồ
+
+CREATE TABLE MA_DUNG_MOT_LAN (            -- link xác thực email / đặt lại mật khẩu
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  tai_khoan_id BIGINT NOT NULL REFERENCES TAI_KHOAN(id) ON DELETE CASCADE,
+  muc_dich VARCHAR(30) NOT NULL CHECK (muc_dich IN ('XAC_THUC_EMAIL','DAT_LAI_MAT_KHAU')),
+  ma_hash CHAR(64) NOT NULL UNIQUE,       -- sha256 hex của token 32 byte ngẫu nhiên
   het_han TIMESTAMPTZ NOT NULL, dung_luc TIMESTAMPTZ NULL,
   tao_boi_id BIGINT NULL REFERENCES NGUOI_DUNG(id), tao_luc TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX uq_ma_con_hieu_luc ON MA_DUNG_MOT_LAN(nguoi_dung_id, muc_dich) WHERE dung_luc IS NULL;
+CREATE UNIQUE INDEX uq_ma_con_hieu_luc ON MA_DUNG_MOT_LAN(tai_khoan_id, muc_dich) WHERE dung_luc IS NULL;
+
+CREATE TABLE MA_THAM_GIA (                -- mã tổ chức phát để người khác vào
+  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  to_chuc_id BIGINT NOT NULL REFERENCES TO_CHUC(id),
+  ma_hash CHAR(64) NOT NULL UNIQUE,       -- sha256 của mã đã chuẩn hoá (in hoa, bỏ '-' và khoảng trắng, O→0, I/L→1)
+  ma_cuoi CHAR(4) NOT NULL,               -- 4 ký tự cuối, để nhận ra trong danh sách
+  vai_tro VARCHAR(20) NOT NULL CHECK (vai_tro IN ('QUAN_LY','THO','NGUOI_THUE')),
+  toa_nha_id BIGINT NULL,                 -- bắt buộc với QUAN_LY
+  nguoi_thue_id BIGINT NULL,              -- bắt buộc với NGUOI_THUE
+  email_rang_buoc VARCHAR(255) NULL,      -- mã sinh từ "thêm bằng email" khi email chưa có tài khoản
+  can_duyet BOOLEAN NOT NULL,
+  so_lan_toi_da INT NOT NULL CHECK (so_lan_toi_da BETWEEN 1 AND 50),
+  so_lan_da_dung INT NOT NULL DEFAULT 0,
+  het_han TIMESTAMPTZ NOT NULL, thu_hoi_luc TIMESTAMPTZ NULL,
+  ghi_chu VARCHAR(100) NULL,              -- vd "gửi Zalo anh Nam 0912…"
+  tao_boi_id BIGINT NOT NULL REFERENCES NGUOI_DUNG(id), tao_luc TIMESTAMPTZ NOT NULL DEFAULT now(),
+  FOREIGN KEY (toa_nha_id, to_chuc_id) REFERENCES TOA_NHA(id, to_chuc_id),
+  FOREIGN KEY (nguoi_thue_id, to_chuc_id) REFERENCES NGUOI_THUE(id, to_chuc_id),
+  CHECK ((vai_tro = 'QUAN_LY') = (toa_nha_id IS NOT NULL)),
+  CHECK ((vai_tro = 'NGUOI_THUE') = (nguoi_thue_id IS NOT NULL)),
+  CHECK (vai_tro <> 'NGUOI_THUE' OR so_lan_toi_da = 1),
+  CHECK (vai_tro <> 'QUAN_LY' OR can_duyet OR email_rang_buoc IS NOT NULL)  -- Chủ đã chỉ đích danh email thì không cần duyệt lại
+);
 ```
 
 `KICH_HOAT_TAI_KHOAN` và `DAT_LAI_MAT_KHAU` (OTP SMS) thôi ghi; giữ bảng tới một bản sau rồi mới xoá.
 
-### 1.2 Đặt `to_chuc_id` ở đâu — so sánh
+### 1.2 Dựng danh tính toàn cục — so sánh
 
 | Phương án | Được | Mất | Kết luận |
 |---|---|---|---|
-| **A. Chỉ ở bảng gốc** (TOA_NHA, NGUOI_DUNG, NGUOI_THUE) + 3 bảng phụ (PHAN_QUYEN_TOA, HOA_DON, NHAT_KY_THAO_TAC), còn lại suy qua toà | Dùng lại cơ chế đang có: 147/184 endpoint đã đi qua toà (01 §2). Migration nhỏ, ít đụng 743 `@Test` hiện có (fixture cần thêm cột: 6 INSERT TOA_NHA, 19 NGUOI_DUNG, 35 NGUOI_THUE, 60 PHAN_QUYEN_TOA). DB tự chặn bằng FK kép | Truy vấn thống kê theo tổ chức phải join tới toà. Muốn bật RLS sau này phải thêm cột | **Chọn** |
-| B. Thêm vào mọi bảng (~50) | Lọc thẳng mọi bảng; sẵn đường bật Row Level Security | Sửa mọi câu INSERT trong ~40 repository + seeder + fixture test; nguy cơ lệch giá trị giữa cột mới và đường suy qua toà, phải thêm FK kép khắp nơi | Không làm giai đoạn này |
-| C. Mỗi tổ chức một schema/DB | Cách ly tuyệt đối | Flyway chạy N lần, kết nối theo tổ chức, trang `/tim-phong` gom nhiều schema; quá nặng cho e2-small | Không |
+| **A. `TAI_KHOAN` mới (người) + `NGUOI_DUNG` thành "thành viên"** (giữ tên bảng, thêm `tai_khoan_id`, `to_chuc_id`) | `vai_tro`, `nguoi_thue_id`, `PHAN_QUYEN_TOA.nguoi_dung_id`, `YEU_CAU_SUA_CHUA.nguoi_xu_ly_id`, `THONG_BAO.nguoi_nhan_id`, `NHAT_KY_THAO_TAC.nguoi_dung_id` đều trỏ thành viên → **tự tách theo tổ chức đang chọn**: thợ làm cho 2 chủ chỉ thấy việc của chủ đang chọn mà không sửa truy vấn nào. Record `NguoiDung` (đọc ở 51 file qua `.vaiTro()`) giữ nguyên nghĩa "người đang thao tác trong tổ chức này". Mật khẩu/khoá/phiên bản chỉ được đọc-ghi trong `auth/NguoiDungRepository.java` (lần kiểm 28/11) nên dời sang `TAI_KHOAN` gọn một chỗ | Tên `NGUOI_DUNG` không còn khớp nghĩa đen; họ tên/SĐT có một bản trong thành viên (bản hiển thị trong tổ chức) | **Chọn** |
+| B. `NGUOI_DUNG` thành toàn cục + bảng `THANH_VIEN_TO_CHUC` mới (gợi ý trong yêu cầu) | Tên khớp nghĩa | `nguoi_dung_id` ở phân quyền toà, thợ được phân công, thông báo, nhật ký vẫn là người toàn cục → mọi truy vấn "của tôi" phải lọc thêm tổ chức đang chọn: 51 chỗ `PHAN_QUYEN_TOA` trong 18 file, 13 chỗ `nguoi_xu_ly_id`/`nguoi_nhan_id`, 30 chỗ `vai_tro` trong 7 file; sót một chỗ là thợ thấy việc của chủ khác | Không |
+| C. Mỗi tổ chức một tài khoản (bản 1, E1 cũ) | Ít đổi nhất | Trái C2 | Bác |
 
-### 1.3 Thay đổi bảng có sẵn (migration V65, một file)
+### 1.3 Đặt `to_chuc_id` ở đâu — so sánh (giữ từ bản 1)
+
+| Phương án | Được | Mất | Kết luận |
+|---|---|---|---|
+| **A. Chỉ ở bảng gốc** (TOA_NHA, NGUOI_DUNG, NGUOI_THUE, MA_THAM_GIA) + 3 bảng phụ (PHAN_QUYEN_TOA, HOA_DON, NHAT_KY_THAO_TAC), còn lại suy qua toà | Dùng lại cơ chế đang có: 147/184 endpoint đã đi qua toà (01 §2). Migration nhỏ. DB tự chặn bằng FK kép | Truy vấn thống kê theo tổ chức phải join tới toà. Muốn bật RLS sau này phải thêm cột | **Chọn** |
+| B. Thêm vào mọi bảng (~50) | Lọc thẳng mọi bảng; sẵn đường bật Row Level Security | Sửa mọi câu INSERT trong ~40 repository + seeder + fixture test; nguy cơ lệch giữa cột mới và đường suy qua toà | Không làm giai đoạn này |
+| C. Mỗi tổ chức một schema/DB | Cách ly tuyệt đối | Flyway chạy N lần, kết nối theo tổ chức, `/tim-phong` gom nhiều schema; nặng cho e2-small | Không |
+
+### 1.4 Thay đổi bảng có sẵn (migration V65, một file)
 
 | Bảng | Thay đổi | Ràng buộc |
 |---|---|---|
 | TOA_NHA | `to_chuc_id BIGINT NOT NULL REFERENCES TO_CHUC`, `dang_cong_khai BOOLEAN NOT NULL DEFAULT FALSE` | bỏ `UNIQUE(ma_toa)` → `UNIQUE(to_chuc_id, ma_toa)`; `UNIQUE(id, to_chuc_id)` (cho FK kép) |
-| NGUOI_DUNG | `to_chuc_id BIGINT NULL REFERENCES TO_CHUC`, `email VARCHAR(255) NULL`, `email_xac_thuc_luc TIMESTAMPTZ NULL`; `so_dien_thoai` thành NULL được; trạng thái thêm `CHO_KICH_HOAT` | `CHECK ((vai_tro='QTHT') = (to_chuc_id IS NULL))`; `CHECK (email IS NOT NULL OR so_dien_thoai IS NOT NULL)`; bỏ `UNIQUE(so_dien_thoai)` → `UNIQUE(to_chuc_id, so_dien_thoai)`, unique `(to_chuc_id, lower(email))`; unique `lower(email) WHERE vai_tro='CHU'` (E3); unique `lower(email) WHERE to_chuc_id IS NULL` (QTHT); `UNIQUE(id, to_chuc_id)`; FK kép `(nguoi_thue_id, to_chuc_id) → NGUOI_THUE(id, to_chuc_id)`; trigger cấm đổi `to_chuc_id` |
+| NGUOI_DUNG (= thành viên) | thêm `tai_khoan_id BIGINT NOT NULL REFERENCES TAI_KHOAN`, `to_chuc_id BIGINT NULL REFERENCES TO_CHUC`, `chon_luc TIMESTAMPTZ NULL` (lần chọn gần nhất, để đăng nhập vào đúng nơi), `tham_gia_luc TIMESTAMPTZ NOT NULL DEFAULT now()`, `moi_boi_id BIGINT NULL REFERENCES NGUOI_DUNG`, `ma_tham_gia_id BIGINT NULL` (FK thêm ở V67); **bỏ** `mat_khau_hash`, `so_lan_sai`, `lan_sai_dau_tien`, `khoa_den` (đã chép sang TAI_KHOAN); **giữ** `ho_ten`, `so_dien_thoai` (bản hiển thị trong tổ chức, chép từ tài khoản lúc vào), `vai_tro`, `nguoi_thue_id`, `phien_ban_token` (mức thành viên: tăng khi khoá, đổi vai, đổi toà); `so_dien_thoai` thành NULL được, bỏ `UNIQUE`; trạng thái thêm `CHO_NHAN` (được thêm bằng email, chưa bấm Nhận) và `CHO_DUYET` (vào bằng mã cần duyệt) | `CHECK ((vai_tro='QTHT') = (to_chuc_id IS NULL))`; `UNIQUE(tai_khoan_id, to_chuc_id)` + unique `(tai_khoan_id) WHERE to_chuc_id IS NULL` (E3); `UNIQUE(id, to_chuc_id)`; FK kép `(nguoi_thue_id, to_chuc_id) → NGUOI_THUE(id, to_chuc_id)`; `CHECK (nguoi_thue_id IS NULL OR vai_tro='NGUOI_THUE')`; giữ `UNIQUE(nguoi_thue_id)` (một hồ sơ gắn một thành viên); trigger cấm đổi `to_chuc_id`, `tai_khoan_id` |
 | NGUOI_THUE | `to_chuc_id BIGINT NOT NULL REFERENCES TO_CHUC` | `UNIQUE(id, to_chuc_id)`; index `(to_chuc_id, so_giay_to)` |
 | PHAN_QUYEN_TOA | `to_chuc_id BIGINT NOT NULL` (trigger điền từ toà nếu bỏ trống) | FK kép tới NGUOI_DUNG và TOA_NHA → **DB không cho gán toà khác tổ chức** |
 | HOA_DON | `to_chuc_id BIGINT NOT NULL` (trigger điền từ hợp đồng→phòng→toà) | bỏ `uq_hoa_don_ma_hoa_don` → `UNIQUE(to_chuc_id, ma_hoa_don)` (H17) |
-| NHAT_KY_THAO_TAC | `to_chuc_id BIGINT NULL` (trigger `gan_toa_nha_nhat_ky` điền thêm: tổ chức của toà, không có thì của người làm) | NULL = nhật ký nền tảng (QTHT). Backfill phải tạm `DISABLE TRIGGER trg_nhat_ky_bat_bien` (V53 chặn UPDATE nếu không phải superuser) rồi bật lại |
-| ANH_DINH_KEM | `doi_tuong_loai` thêm `'PHONG'`; `thu_tu INT NULL` | |
+| NHAT_KY_THAO_TAC | `to_chuc_id BIGINT NULL` (trigger `gan_toa_nha_nhat_ky` điền thêm: tổ chức của toà, không có thì của thành viên làm) | NULL = nhật ký nền tảng (QTHT). Backfill phải tạm `DISABLE TRIGGER trg_nhat_ky_bat_bien` (V53 chặn UPDATE) rồi bật lại |
+| ANH_DINH_KEM (V68, S5) | `doi_tuong_loai` thêm `'PHONG'`; `thu_tu INT NULL` | |
 
-Trigger kiểm liên kết chéo gốc (không khai báo được bằng FK vì không có cột tổ chức ở bảng con):
-`HOP_DONG` (người thuê cùng tổ chức với toà của phòng), `NGUOI_O_CUNG` (người thuê cùng tổ chức với hợp đồng), `YEU_CAU_SUA_CHUA` (`nguoi_xu_ly_id`, `nguoi_tiep_nhan_id` cùng tổ chức với toà). Vi phạm → `RAISE EXCEPTION … ERRCODE '23514'`.
+Trigger kiểm liên kết chéo gốc (không khai báo được bằng FK vì bảng con không có cột tổ chức):
+`HOP_DONG` (người thuê cùng tổ chức với toà của phòng), `NGUOI_O_CUNG` (người thuê cùng tổ chức với hợp đồng), `YEU_CAU_SUA_CHUA` (`nguoi_xu_ly_id`, `nguoi_tiep_nhan_id` là thành viên cùng tổ chức với toà). Vi phạm → `RAISE EXCEPTION … ERRCODE '23514'`.
 
-Backfill: mọi hàng hiện có → `to_chuc_id = 1` (Demo); `TOA_NHA.dang_cong_khai = TRUE` cho Demo để demo giữ nguyên trang công khai.
+### 1.5 Chuyển dữ liệu cũ (trong V65)
 
-### 1.4 Mã và tính duy nhất
+1. Tạo `TO_CHUC` id=1 "Demo".
+2. Kiểm SĐT không trùng: `SELECT count(*) = count(DISTINCT so_dien_thoai) FROM NGUOI_DUNG`, sai thì `RAISE EXCEPTION` và dừng migration. Hiện **không thể trùng** vì `NGUOI_DUNG.so_dien_thoai` đang `UNIQUE` (`V2__auth_foundation.sql:4`); câu kiểm để migration không bao giờ âm thầm gộp hai người.
+3. Mỗi `NGUOI_DUNG` → một `TAI_KHOAN` **cùng id** (dễ đối chiếu): chép `ho_ten`, `so_dien_thoai`, `mat_khau_hash`, `so_lan_sai`, `lan_sai_dau_tien`, `khoa_den`; `email = NULL`; `trang_thai` = `HOAT_DONG`/`BI_KHOA` như cũ; rồi `setval` sequence của `TAI_KHOAN`.
+4. `NGUOI_DUNG.tai_khoan_id = id`; `to_chuc_id = 1` (QTHT: NULL); vai giữ nguyên. Mọi hàng gốc khác `to_chuc_id = 1`; `TOA_NHA.dang_cong_khai = TRUE` cho Demo để trang công khai demo giữ nguyên.
+5. Bỏ các cột đã chép.
+
+SĐT về sau: tài khoản cũ (email NULL) đăng nhập bằng SĐT, được giữ không mơ hồ bằng `uq_tai_khoan_sdt_cu`. Tài khoản mới luôn có email; SĐT của họ chỉ để liên hệ, **được trùng**, không dùng để đăng nhập hay định tuyến lời mời (E10), nên một số SĐT đã có ở tài khoản cũ không chặn ai đăng ký. Prod khởi tạo trống nên không có tài khoản cũ; đăng nhập SĐT chỉ còn ở Demo.
+
+### 1.6 Mã và tính duy nhất
 
 | Giá trị | Hiện tại | Sau |
 |---|---|---|
+| Email | chưa có | unique toàn cục (không phân biệt hoa thường) ở `TAI_KHOAN` |
+| SĐT | unique toàn cục ở `NGUOI_DUNG` | chỉ là liên hệ; unique riêng cho tài khoản cũ dùng SĐT đăng nhập |
 | Mã toà | unique toàn cục | unique trong tổ chức; báo trùng chỉ khi trùng trong tổ chức |
-| Mã hoá đơn `maToa-soPhong-yyyymm` | unique toàn cục, tìm mã trống toàn cục | unique trong tổ chức; `maHoaDonChuaSuDung` lọc theo tổ chức |
-| Mã biên lai, mã yêu cầu, mã báo giá, mã trả thợ | sequence toàn cục | giữ (không va, chỉ lộ tổng số lượng — chấp nhận) |
-| SĐT, email người dùng | SĐT unique toàn cục | unique trong tổ chức (E1); email CHU unique toàn cục (E3) |
+| Mã hoá đơn `maToa-soPhong-yyyymm` | unique toàn cục | unique trong tổ chức; `maHoaDonChuaSuDung` lọc theo tổ chức |
+| Mã biên lai, yêu cầu, báo giá, trả thợ | sequence toàn cục | giữ (không va, chỉ lộ tổng số lượng — chấp nhận) |
 | Số giấy tờ người thuê | cảnh báo trùng toàn cục (H8) | cảnh báo trùng trong tổ chức |
+| Mã tham gia | chưa có | 50 bit ngẫu nhiên, lưu sha256, unique toàn cục |
 
-## 2. Danh tính, đăng nhập, JWT
+## 2. Đăng nhập, phiên, chuyển tổ chức
 
-- `NguoiDung` (record) thêm `toChucId` + một constructor phụ giữ chữ ký cũ (`toChucId = null`) để 49 chỗ `new NguoiDung(` không phải sửa.
-- `AuthInterceptor` đã đọc người dùng từ DB mỗi request (`auth/AuthInterceptor.java:56`): đọc thêm `to_chuc_id` và trạng thái tổ chức. Tổ chức `BI_KHOA` → 403 `{"ma":"TO_CHUC_BI_KHOA"}`. Đặt `MDC toChuc/nguoiDung` cho log.
-- JWT thêm claim `to_chuc_id` (vắng với QTHT). Interceptor so claim với DB, lệch → 401. DB vẫn là nguồn đúng; claim để chặn token cũ khi dữ liệu bị sửa tay.
-- **TenantContext = `NguoiDung.toChucId`** do `AuthInterceptor` gắn vào request attribute đã có (`CURRENT_USER_ATTRIBUTE`, `AuthInterceptor.java:65`). Không thêm ThreadLocal: `NguoiDung` đã được truyền tay tới mọi service, thêm nguồn thứ hai chỉ tạo chỗ lệch.
-- **Đăng nhập** `POST /api/auth/login {dinhDanh, matKhau, toChucId?}`:
-  1. `dinhDanh` có `@` → email (lower), không thì khoá SĐT như hiện nay (`SoDienThoaiKey`).
-  2. Lấy tài khoản ứng viên theo định danh (tối đa 10), kiểm mật khẩu từng cái (không có ứng viên → so với hash giả như `XacThucService.java:43` để thời gian như nhau).
-  3. 0 khớp → 401 chung; 1 khớp → token; ≥2 khớp mà không có `toChucId` → 200 `{canChonToChuc:[{toChucId, tenToChuc, vaiTro}]}`, client gửi lại kèm `toChucId`.
-  4. Khoá sau 5 lần sai giữ nguyên, khoá theo định danh (bảng `THEO_DOI_DANG_NHAP` dùng chuỗi khoá `e:<email>` hoặc SĐT).
-  Danh sách tổ chức chỉ lộ ra sau khi mật khẩu đúng → không dò được ai có tài khoản ở đâu.
-- `GET /api/auth/me` trả thêm `toChuc {id, ten, goi, dungThuDen, trangThai}`.
+- **Hai mức danh tính trong request.** `TaiKhoan` (record mới: id, hoTen, email, trạng thái, phiên bản) = người. `NguoiDung` (record có sẵn) = **thành viên đang chọn**: `id` là `NGUOI_DUNG.id`, thêm `taiKhoanId`, `toChucId`; `vaiTro`, `nguoiThueId` lấy từ thành viên. Giữ một constructor phụ đúng chữ ký cũ để 49 chỗ `new NguoiDung(` không phải sửa. QTHT là thành viên vai `QTHT`, `toChucId = null`.
+- **JWT** thêm claim: `tk` (tai_khoan_id), `tkv` (phiên bản tài khoản), `nd` (nguoi_dung_id của thành viên đang chọn, có thể vắng), `ndv` (phiên bản thành viên), `to_chuc_id`, `vai`. Token cũ (trước V65) không có `tk` → 401, người dùng đăng nhập lại một lần.
+- **`AuthInterceptor`** (đã đọc DB mỗi request, `auth/AuthInterceptor.java:56`): đọc tài khoản (phải `HOAT_DONG`, `tkv` khớp) và, nếu có `nd`, đọc thành viên (phải thuộc `tk`, `HOAT_DONG`, `ndv` khớp, `to_chuc_id`/`vai` khớp claim; lệch → 401) và tổ chức (`BI_KHOA` → 403 `{"ma":"TO_CHUC_BI_KHOA"}`). Gắn `TaiKhoan` vào attribute mới `CURRENT_ACCOUNT_ATTRIBUTE` và `NguoiDung` vào `CURRENT_USER_ATTRIBUTE` có sẵn (`AuthInterceptor.java:65`). MDC `taiKhoan`, `toChuc`, `nguoiDung`.
+- **TenantContext = `NguoiDung.toChucId` của thành viên đang chọn.** Không thêm ThreadLocal: `NguoiDung` đã được truyền tay tới mọi service.
+- **Token không có thành viên** (vừa xác thực email, chưa thuộc tổ chức nào) chỉ gọi được nhóm mức tài khoản: `GET /api/auth/me`, `POST /api/auth/chuyen-to-chuc`, `/api/tai-khoan/**`, `POST /api/to-chuc`, `/api/tham-gia/**`. Mọi endpoint nghiệp vụ → 403 `{"ma":"CHUA_CHON_TO_CHUC"}`.
+- **Đăng nhập** `POST /api/auth/login {dinhDanh, matKhau}` (trường cũ `soDienThoai` giữ làm bí danh tới khi S4 xong):
+  1. `dinhDanh` có `@` → tìm `TAI_KHOAN` theo `lower(email)`; không thì theo SĐT (khoá `SoDienThoaiKey` như nay) **chỉ trong tài khoản cũ** (`email IS NULL`).
+  2. Không có tài khoản → so với hash giả như `XacThucService.java:43` để thời gian như nhau; sai → 401 chung. Khoá sau 5 lần sai giữ nguyên, khoá theo chuỗi định danh (`e:<email>` hoặc SĐT).
+  3. Mật khẩu đúng nhưng tài khoản `CHO_XAC_THUC` → không xảy ra (chưa có mật khẩu, §3); `BI_KHOA` → như hiện nay.
+  4. Chọn thành viên: các thành viên `HOAT_DONG` của tài khoản ở tổ chức `HOAT_DONG` (kể cả thành viên QTHT), xếp `chon_luc DESC NULLS LAST, id` → lấy cái đầu, đặt `chon_luc = now()`. Không có → token không thành viên.
+  5. Trả `{token, dangChon: {nguoiDungId, vaiTro, toChuc:{id,ten}} | null}`.
+- **Chuyển tổ chức** `POST /api/auth/chuyen-to-chuc {nguoiDungId}`: thành viên phải thuộc tài khoản của token, `HOAT_DONG`, tổ chức `HOAT_DONG` (hoặc là thành viên QTHT); sai bất kỳ điều nào → 404. Đặt `chon_luc`, trả token mới. Frontend thay token rồi **nạp lại trang** về trang đầu theo vai, để không còn dữ liệu của tổ chức trước trong bộ nhớ giao diện.
+- `GET /api/auth/me` → `{taiKhoan:{id,hoTen,email,soDienThoai}, dangChon:{nguoiDungId,vaiTro,toChuc:{id,ten}}|null}`.
+- `GET /api/tai-khoan/to-chuc` → mọi thành viên của tài khoản: `{nguoiDungId, toChuc:{id,ten}, vaiTro, trangThai (HOAT_DONG|CHO_NHAN|CHO_DUYET|BI_KHOA), nguoiMoi?}`; tổ chức bị khoá vẫn hiện, ghi "Tạm khoá", không chọn được.
 
 ## 3. Luồng tài khoản
 
@@ -113,80 +169,111 @@ Mọi link có dạng `${ARDO_PUBLIC_URL}/<trang>#ma=<token>`: token nằm sau `
 
 | Luồng | Endpoint | Payload → kết quả | Chống lạm dụng |
 |---|---|---|---|
-| Đăng ký CHU | `POST /api/auth/dang-ky` (công khai) | `{tenToChuc, hoTen, email, matKhau, soDienThoai?, captcha?}` → **luôn 202** "Kiểm tra email". Tạo `TO_CHUC(CHO_XAC_THUC, DUNG_THU)` + CHU `CHO_KICH_HOAT` + mã `XAC_THUC_EMAIL` 24h → gửi thư. Email đã là CHU → gửi thư "bạn đã có tài khoản", không tạo gì | 5/giờ/IP, 3/giờ/email; captcha nếu bật; mật khẩu 8–128 ký tự |
-| Xác thực email | `POST /api/auth/xac-thuc-email {ma}` | → tổ chức `HOAT_DONG`, `dung_thu_den = hôm nay + 30`, CHU `HOAT_DONG`, trả token (vào thẳng onboarding) | mã sai/hết hạn → 400 chung |
-| Dọn đăng ký bỏ dở | job hằng ngày | xoá tổ chức `CHO_XAC_THUC` quá 7 ngày | |
-| Mời nhân sự | `POST /api/nhan-su/loi-moi` (CHU) | `{hoTen, vaiTro: QUAN_LY\|THO, email?, soDienThoai?, toaNhaIds[]}` → tạo tài khoản `CHO_KICH_HOAT` + mã `LOI_MOI` 72h → trả `{lienKet}` **một lần** để copy/Zalo; có email thì gửi thư | giới hạn gói (nhân sự); toà phải cùng tổ chức (FK kép) |
-| Tài khoản người thuê | `POST /api/nguoi-thue/{id}/loi-moi` (CHU/QL có quyền toà của hợp đồng người đó) | Tạo/lấy tài khoản NGUOI_THUE gắn hồ sơ (định danh = SĐT hồ sơ, + email nếu có) → `{lienKet}`. Thay `NguoiOCungService.kichHoatTaiKhoan` (mật khẩu ngẫu nhiên) | trùng định danh trong tổ chức → 409 rõ ràng (chỉ trong tổ chức) |
-| Xem lời mời | `POST /api/auth/loi-moi/xem {ma}` (POST để token không nằm trong URL/log) | → `{hoTen, tenToChuc, vaiTro, dinhDanhChe}` | 30/phút/IP |
-| Nhận tài khoản | `POST /api/auth/nhan-tai-khoan {ma, matKhau}` | → `HOAT_DONG`, tăng `phien_ban_token`, trả token | |
-| Quên mật khẩu | `POST /api/auth/quen-mat-khau {email}` | **luôn 202**. Mỗi tài khoản có email đó (có thể nhiều tổ chức) → 1 thư liệt kê từng tổ chức, mỗi dòng một link `DAT_LAI_MAT_KHAU` 30 phút | 5/giờ/IP, 3/giờ/email, cách nhau ≥60 giây |
-| Đặt lại | `POST /api/auth/dat-lai-mat-khau {ma, matKhau}` | → đổi hash, tăng `phien_ban_token` (đăng xuất mọi nơi) | |
-| Quản lý cấp lại link (người không email) | `POST /api/nhan-su/{id}/cap-lai-lien-ket` (CHU cho nhân sự; CHU/QL cho người thuê trong phạm vi) | → mã `DAT_LAI_MAT_KHAU` 72h, trả `{lienKet}` | ghi nhật ký |
-| Khoá/mở nhân sự | `POST /api/nhan-su/{id}/khoa`, `/mo-khoa` (CHU) | tăng `phien_ban_token` khi khoá | không khoá được chính mình/CHU cuối cùng |
+| Đăng ký | `POST /api/auth/dang-ky` (công khai) | `{hoTen, email, soDienThoai?, captcha?}` → **luôn 202** "Kiểm tra email". Email chưa có → `TAI_KHOAN(CHO_XAC_THUC)` + mã `XAC_THUC_EMAIL` 24h → thư. Email đang `CHO_XAC_THUC` → gửi lại thư (mã mới). Email đã `HOAT_DONG` → thư "bạn đã có tài khoản" | 5/giờ/IP, 3/giờ/email; captcha nếu bật |
+| Xác thực email + đặt mật khẩu | `POST /api/auth/xac-thuc-email {ma, matKhau}` | → `HOAT_DONG`, `email_xac_thuc_luc`, lưu mật khẩu, nhận lời mời bằng email đang chờ cho email này (§4.3), trả token (thường là không thành viên → màn Bắt đầu) | mã sai/hết hạn → 400 chung; mật khẩu 8–128 ký tự. **Mật khẩu đặt ở bước này chứ không ở form đăng ký**: kẻ đăng ký trước bằng email của người khác không biết được mật khẩu |
+| Xem mã xác thực | `POST /api/auth/xac-thuc-email/xem {ma}` | → `{emailChe}` để trang hiện "Đặt mật khẩu cho n***@gmail.com" | 30/phút/IP |
+| Dọn đăng ký bỏ dở | job hằng ngày | xoá `TAI_KHOAN` `CHO_XAC_THUC` quá 7 ngày **và chưa có thành viên nào** (giữ tài khoản QTHT vừa khởi tạo) | |
+| Tạo tổ chức | `POST /api/to-chuc {ten}` (token tài khoản) | → `TO_CHUC(HOAT_DONG)`, `ma` = slug(ten) + 4 ký tự ngẫu nhiên; thành viên `CHU` `HOAT_DONG`; trả token mới cho thành viên đó (vào onboarding) | 3/giờ/tài khoản (chống lạm dụng, không phải giới hạn gói) |
+| Quên mật khẩu | `POST /api/auth/quen-mat-khau {email}` | **luôn 202**. Tài khoản `HOAT_DONG` có email đó → 1 thư, 1 link `DAT_LAI_MAT_KHAU` 30 phút | 5/giờ/IP, 3/giờ/email, cách nhau ≥ 60 giây |
+| Đặt lại | `POST /api/auth/dat-lai-mat-khau {ma, matKhau}` | → đổi hash, tăng `TAI_KHOAN.phien_ban_token` (đăng xuất mọi nơi, mọi tổ chức) | |
+| Cấp link đặt lại cho tài khoản cũ | `POST /api/thanh-vien/{id}/cap-lai-mat-khau` (CHU; QL cho người thuê trong toà được giao) | chỉ khi tài khoản **không có email** và **mọi thành viên của nó ở tổ chức của người cấp** (không thì 404); mã `DAT_LAI_MAT_KHAU` 72h, trả `{lienKet}` để gửi Zalo | ghi nhật ký. Giới hạn này chặn quản lý một tổ chức chiếm tài khoản đang dùng ở tổ chức khác |
 
-Rate limit: một filter bộ nhớ trong (token bucket theo IP + nhóm route), IP lấy từ `X-Forwarded-For` chỉ khi request đến từ Caddy. Ghi rõ trong code `shortcut: chỉ đúng với 1 instance backend, chuyển sang Redis/bảng DB khi chạy ≥2 instance`. Captcha: Cloudflare Turnstile, bật khi có `ARDO_TURNSTILE_SECRET`, mặc định tắt.
+Rate limit: một filter bộ nhớ trong (token bucket theo khoá: IP, email, tài khoản, tổ chức + nhóm route), IP lấy từ `X-Forwarded-For` chỉ khi request đến từ Caddy. Ghi trong code `shortcut: chỉ đúng với 1 instance backend, chuyển sang Redis/bảng DB khi chạy ≥2 instance`. Captcha: Cloudflare Turnstile, bật khi có `ARDO_TURNSTILE_SECRET`, mặc định tắt.
 
-Gỡ bỏ: `POST /api/auth/kich-hoat` (SMS), OTP `quen-mat-khau` theo SĐT, `LocalMaXacThucController`, `KichHoatTaiKhoanDeliveryConfiguration` (thay bằng hộp thư dev ở §8).
+Gỡ bỏ: `POST /api/auth/kich-hoat` (SMS), OTP `quen-mat-khau` theo SĐT, `LocalMaXacThucController`, `KichHoatTaiKhoanDeliveryConfiguration` (thay bằng hộp thư dev ở §8), `POST /api/hop-dong/{id}/nguoi-o-cung/{id}/kich-hoat-tai-khoan` và màn QTHT `/api/nguoi-dung` (thay bằng §4, §6, §7).
 
-## 4. Cơ chế chặn tập trung
+## 4. Vào tổ chức
 
-### 4.1 Ba tầng
+### 4.1 Mã tham gia
 
-1. **DB**: FK kép `PHAN_QUYEN_TOA`, FK kép `NGUOI_DUNG.nguoi_thue_id`, trigger liên kết chéo gốc (§1.3), `to_chuc_id` bất biến.
-2. **Một hàm kiểm toà** `kiemTraToaThuocToChuc(toa, nguoiDung)` (private trong `PhanQuyenToaService`), gọi ở đầu `layToaNhaNeuNguoiDungDuocXem` (`toanha/PhanQuyenToaService.java:23`): `toa.toChucId() != nguoiDung.toChucId()` → 404 (E5). Mọi service đang đi qua hàm này (43 class) tự được tầng này.
-3. **Gốc không có toà**: `PhanQuyenToaService.kiemTraCungToChuc(NguoiDung, Long toChucIdCuaDoiTuong)` (public) → 404, dùng ở: hồ sơ người thuê (H4, H5, H6, H8), danh sách/phân công thợ (H3, H10), nhân sự, ảnh hồ sơ người thuê. Repository lọc theo `to_chuc_id` ở các truy vấn gốc (§6 của 01).
+| Việc | Endpoint | Chi tiết |
+|---|---|---|
+| Tạo mã | `POST /api/ma-tham-gia` | CHU: mọi vai trong §1.1. QL: chỉ `NGUOI_THUE` cho hồ sơ có hợp đồng ở toà được giao. Payload `{vaiTro, toaNhaId?, nguoiThueId?, soLanToiDa? (mặc định 1, tối đa 50), hanNgay? (mặc định 7, tối đa 30), canDuyet?, ghiChu?}` → 201 `{id, ma: "XXXXX-XXXXX", lienKet: "${ARDO_PUBLIC_URL}/tham-gia#ma=…", hetHan}`. **Mã gốc chỉ trả một lần**; mất thì thu hồi và tạo mã mới. Toà/hồ sơ khác tổ chức → 404 (FK kép chặn thêm ở DB) |
+| Danh sách | `GET /api/ma-tham-gia` | CHU: mọi mã; QL: mã mình tạo. Trả `maCuoi`, vai, toà/hồ sơ, `soLanDaDung/soLanToiDa`, hạn, trạng thái (Còn dùng / Hết hạn / Dùng hết / Đã thu hồi), người tạo. Không trả mã gốc |
+| Thu hồi | `POST /api/ma-tham-gia/{id}/thu-hoi` | đặt `thu_hoi_luc`; thành viên đã vào bằng mã đó giữ nguyên |
+| Xem trước | `POST /api/tham-gia/xem {ma}` (token tài khoản) | → `{tenToChuc, vaiTro, tenToa?, phong?, hoTenChe? (vd "Ng*** V** A"), canDuyet}`. Mã sai/hết hạn/thu hồi/dùng hết → **404 chung một câu** |
+| Nhập mã | `POST /api/tham-gia {ma}` | Trong một transaction, `SELECT … FOR UPDATE` hàng mã: còn hạn, chưa thu hồi, `so_lan_da_dung < so_lan_toi_da`; `email_rang_buoc` (nếu có) = email đã xác thực của tài khoản; tài khoản chưa là thành viên tổ chức đó (có rồi → 409 "Bạn đã ở tổ chức này"); với NGUOI_THUE: hồ sơ chưa gắn thành viên nào (có rồi → 409 "Hồ sơ này đã có người nhận, hỏi quản lý"). Tạo thành viên (`ho_ten`, `so_dien_thoai` chép từ tài khoản; `ma_tham_gia_id`; `moi_boi_id` = người tạo mã) với trạng thái `CHO_DUYET` nếu `can_duyet`, không thì `HOAT_DONG`; QL → thêm `PHAN_QUYEN_TOA` cho toà của mã; NGUOI_THUE → `nguoi_thue_id`. Tăng `so_lan_da_dung`. Trả `{trangThai, token?}` (có token khi `HOAT_DONG`, đã chọn sẵn tổ chức mới) |
 
-### 4.2 QTHT
-`PhanQuyenToaService` đã chặn QTHT khỏi mọi toà (`:24`). Bỏ nốt các nhánh QTHT đọc toàn bảng: H11, H12, H13. QTHT chỉ còn `/api/nen-tang/*` (§6).
+Chống đoán mã: 50 bit sinh bằng `SecureRandom`; tra bằng sha256 qua unique index; `xem` và `tham-gia` chung một bucket: **10 lần sai/giờ/tài khoản, 30 lần/giờ/IP**, quá → 429. Với 10.000 mã đang còn hạn trên toàn hệ thống, một kẻ đoán liên tục 30 lần/giờ suốt một năm có xác suất trúng ≈ 30 × 8.760 × 10⁴ / 2⁵⁰ ≈ 2,3·10⁻⁶ (em tính).
 
-### 4.3 Các sửa lỗ đi kèm (S1)
-H1, H2 (kiểm như `ThoDashboardService.layChungTu`), H3, H4, H5, H6, H7 (`DELETE … AND phong_id = ?`), H8, H10, H11, H12, H13 (chặn; màn thay ở S3), H17, H18. Mỗi lỗ có một test đỏ trước khi sửa.
+Chống người thuê tự nhận nhầm hồ sơ: mã NGUOI_THUE luôn gắn **đúng một hồ sơ** (người thuê chính hoặc người ở cùng), dùng một lần; không có mã chung cho cả phòng/hợp đồng. Màn xem trước hiện tên che + toà + phòng để người nhập tự thấy có phải mình không. Ở hồ sơ, quản lý thấy "Đã nhận bởi n***@gmail.com" và gỡ được (khoá thành viên đó rồi tạo mã mới).
 
-### 4.4 Test bảo vệ tự động
+### 4.2 Duyệt
+
+`GET /api/thanh-vien?trangThai=CHO_DUYET`, `POST /api/thanh-vien/{id}/duyet` → `HOAT_DONG`, `POST /api/thanh-vien/{id}/tu-choi` → xoá hàng thành viên (và quyền toà của nó). Chỉ CHU. Người chờ duyệt thấy tổ chức đó trong bộ chuyển với nhãn "Chờ chủ duyệt", không chọn được.
+
+### 4.3 Thêm trực tiếp bằng email
+
+`POST /api/thanh-vien/moi {email, vaiTro, toaNhaId?, nguoiThueId?}` (CHU: QUAN_LY, THO, NGUOI_THUE; QL: NGUOI_THUE trong toà được giao) → **luôn 202 `{daGui:true}`**, cùng thân, cùng thời gian (thư gửi bất đồng bộ):
+- Email đã có tài khoản `HOAT_DONG`: tạo thành viên `CHO_NHAN` (`moi_boi_id`, quyền toà/hồ sơ như §4.1) + thư "X mời bạn làm Y tại Z — mở Ardo để nhận". Đã là thành viên tổ chức → không làm gì (vẫn 202).
+- Email chưa có tài khoản (hoặc đang chờ xác thực): tạo `MA_THAM_GIA` có `email_rang_buoc`, 1 lần, 7 ngày, `can_duyet = false` + thư "Đăng ký Ardo bằng đúng email này để nhận lời mời" (link `/dang-ky`). Khi email đó xác thực (§3), hệ thống tự đổi mã này thành thành viên `CHO_NHAN`.
+- Người được mời: `POST /api/tai-khoan/loi-moi/{nguoiDungId}/nhan` → `HOAT_DONG` (trả token đã chọn tổ chức đó), `/tu-choi` → xoá hàng.
+- Danh sách thành viên hiện lời mời đang chờ là "Đã mời n***@gmail.com · chờ nhận" **như nhau cho cả hai trường hợp**, không hiện họ tên tới khi người kia bấm Nhận.
+- 30 lời mời/giờ/tổ chức.
+
+Mời bằng SĐT (E10): giao diện "Mời qua Zalo" gọi `POST /api/ma-tham-gia` (1 lần, `ghiChu` = SĐT) rồi mở hộp mã + nút Zalo. Không có endpoint riêng.
+
+## 5. Cơ chế chặn tập trung
+
+### 5.1 Ba tầng
+
+1. **DB**: FK kép `PHAN_QUYEN_TOA`, FK kép `NGUOI_DUNG.nguoi_thue_id`, FK kép `MA_THAM_GIA`, trigger liên kết chéo gốc (§1.4), `to_chuc_id`/`tai_khoan_id` bất biến.
+2. **Một hàm kiểm toà** `kiemTraToaThuocToChuc(toa, nguoiDung)` (private trong `PhanQuyenToaService`), gọi ở đầu `layToaNhaNeuNguoiDungDuocXem` (`toanha/PhanQuyenToaService.java:23`): `toa.toChucId() != nguoiDung.toChucId()` → 404 (E5). `nguoiDung` là thành viên đang chọn nên **người thuộc hai tổ chức chỉ vào được toà của tổ chức đang chọn**. Mọi service đi qua hàm này (43 class) tự được tầng này.
+3. **Gốc không có toà**: `PhanQuyenToaService.kiemTraCungToChuc(NguoiDung, Long toChucIdCuaDoiTuong)` (public) → 404, dùng ở: hồ sơ người thuê (H4, H5, H6, H8), danh sách/phân công thợ (H3, H10), thành viên, mã tham gia, ảnh hồ sơ người thuê. Repository lọc theo `to_chuc_id` ở các truy vấn gốc (01 §6).
+
+Vì `nguoi_dung_id` ở mọi bảng là thành viên (E1), danh sách "của tôi" (việc của thợ, thông báo, hoá đơn của người thuê) tự chỉ chứa tổ chức đang chọn. Test ở §5.4 chứng minh điều đó thay vì tin vào lập luận.
+
+### 5.2 QTHT
+`PhanQuyenToaService` đã chặn QTHT khỏi mọi toà (`:24`). Bỏ nốt các nhánh QTHT đọc toàn bảng: H11, H12, H13. QTHT chỉ còn `/api/nen-tang/*` (§7). Một tài khoản QTHT vẫn có thể là thành viên của tổ chức khác; khi đó nó chuyển qua lại như mọi người.
+
+### 5.3 Các sửa lỗ đi kèm (S1)
+H1, H2 (kiểm như `ThoDashboardService.layChungTu`), H3, H4, H5, H6, H7 (`DELETE … AND phong_id = ?`), H8, H10, H11, H12, H13 (chặn; màn thay ở S3/S8), H17, H18. Mỗi lỗ có một test đỏ trước khi sửa. H9 hết vì SĐT không còn là định danh duy nhất và luồng tạo tài khoản bằng SĐT bị gỡ (S2, S3).
+
+### 5.4 Test bảo vệ tự động
 `TachToChucIntegrationTest` (Testcontainers, như `support/TestPostgres.java`):
-- Dựng 2 tổ chức A, B, mỗi bên đủ: toà, phòng, dịch vụ + bảng giá + bậc thang, đơn giá phòng, kỳ, chỉ số, hoá đơn (nháp + phát hành), thanh toán, cọc, khoản phát sinh, hợp đồng + hồ sơ + phụ lục, người ở cùng, người thuê (có và chưa có hợp đồng), sự cố + báo giá + trả thợ, tài sản + biên bản, PCCC, thông báo chung, lịch hẹn, điểm đo + cảnh báo, ảnh, nhật ký. Mọi chuỗi tên của A mang dấu `ORG_A_MARKER`.
-- Lấy **mọi** handler từ `RequestMappingHandlerMapping` (không gõ tay danh sách). Với mỗi vai của B (CHU, QL, THO, NGUOI_THUE) gọi từng endpoint, thay biến đường dẫn/tham số bằng id của A theo tên (`toaNhaId`, `hopDongId`, `hoaDonId`, `phongId`, `nguoiThueId`, `yeuCauId`, `id`…), body tối thiểu hợp lệ lấy từ một bảng mẫu theo endpoint.
-- Khẳng định: (1) không có 2xx; (2) thân phản hồi không chứa `ORG_A_MARKER`; (3) checksum dữ liệu A (đếm + hash từng bảng) không đổi sau cả lượt.
-- `DanhMucEndpointTest`: mỗi handler phải có trong bảng mẫu hoặc danh sách miễn (công khai/auth/health). **Thêm endpoint mới mà không khai báo → test đỏ**, nên không ai quên được.
-- Chiều ngược (A trên dữ liệu B) chạy cùng bộ, và một lượt "cùng tổ chức" khẳng định các endpoint chính vẫn 2xx (chống chặn nhầm).
+- Dựng 2 tổ chức A, B, mỗi bên đủ: toà, phòng, dịch vụ + bảng giá + bậc thang, đơn giá phòng, kỳ, chỉ số, hoá đơn (nháp + phát hành), thanh toán, cọc, khoản phát sinh, hợp đồng + hồ sơ + phụ lục, người ở cùng, người thuê (có và chưa có hợp đồng), sự cố + báo giá + trả thợ, tài sản + biên bản, PCCC, thông báo chung, lịch hẹn, điểm đo + cảnh báo, ảnh, nhật ký, mã tham gia. Mọi chuỗi tên của A mang dấu `ORG_A_MARKER`.
+- **Danh tính thử** (8): CHU_B, QL_B, THO_B, NT_B (chỉ thuộc B), và 4 **tài khoản hai nơi** đang chọn B: M1 (QL ở A + QL ở B), M2 (THO ở A + THO ở B), M3 (NGUOI_THUE ở A + NGUOI_THUE ở B), M4 (NGUOI_THUE ở A + CHU ở B). Dữ liệu của A được gắn cho thành viên A của M1–M4 (thợ được phân công, người nhận thông báo, hợp đồng của người thuê) để chỗ nào lọc theo tài khoản thay vì thành viên là lộ ngay.
+- Lấy **mọi** handler từ `RequestMappingHandlerMapping` (không gõ tay danh sách). Với mỗi danh tính gọi từng endpoint, thay biến đường dẫn/tham số bằng id của A theo tên (`toaNhaId`, `hopDongId`, `hoaDonId`, `phongId`, `nguoiThueId`, `yeuCauId`, `id`…), body tối thiểu hợp lệ lấy từ một bảng mẫu theo endpoint. Endpoint không có id (danh sách, dashboard) cũng gọi: thân phản hồi không được chứa `ORG_A_MARKER`.
+- Khẳng định: (1) không có 2xx trên id của A; (2) không thân phản hồi nào chứa `ORG_A_MARKER`; (3) checksum dữ liệu A (đếm + hash từng bảng) không đổi sau cả lượt.
+- `DanhMucEndpointTest`: mỗi handler phải có trong bảng mẫu hoặc danh sách miễn (công khai/auth/health). **Thêm endpoint mới mà không khai báo → test đỏ.**
+- Chiều ngược (danh tính của A, M1–M4 chọn A, trên dữ liệu B) chạy cùng bộ, và một lượt "cùng tổ chức" khẳng định các endpoint chính vẫn 2xx (chống chặn nhầm).
+- Từ S2: token không thành viên gọi mọi handler nghiệp vụ → 403 `CHUA_CHON_TO_CHUC`; `chuyen-to-chuc` với `nguoiDungId` của tài khoản khác → 404.
 
-## 5. Màn Nhân sự (CHU)
+## 6. Giao diện tài khoản và thành viên
 
-Tuyến `/nhan-su`, vào từ menu CHU. Một bảng: Họ tên · Vai (Quản lý/Thợ) · Toà được giao (QL) · Trạng thái (Đang hoạt động / Chưa nhận lời mời, hết hạn dd/mm / Đã khoá) · thao tác. Nút chính "Mời nhân sự" mở hộp: họ tên, vai, email hoặc SĐT, toà (QL). Sau khi tạo: hộp "Link mời" với nút Sao chép + Gửi qua Zalo (`https://zalo.me/share?…` không có thì chỉ Sao chép) + dòng "Link dùng được 72 giờ, một lần". Thao tác dòng: Đổi toà (`PUT /api/nhan-su/{id}/toa-nha`), Tạo link mới (`POST /api/nhan-su/{id}/lien-ket-moi`), Cấp link đặt lại mật khẩu, Khoá/Mở. Danh sách: `GET /api/nhan-su`. Thanh trên cùng hiện "2/3 nhân sự của gói Dùng thử". Thay màn `/tai-khoan` (QTHT) hiện có (`QuanLyTaiKhoan.tsx`).
+- **Bắt đầu** `/bat-dau` (đăng nhập mà chưa chọn được thành viên nào): hai thẻ "Tạo tổ chức của tôi" (ô tên → tạo → onboarding) và "Nhập mã tham gia" (ô mã → xem trước → Xác nhận); trên cùng là "Lời mời đang chờ" (Nhận / Từ chối) nếu có.
+- **Onboarding** sau khi tạo tổ chức: 3 bước — tạo toà đầu tiên → thêm phòng (màn tạo phòng hàng loạt có sẵn) → mời thành viên (sang `/thanh-vien`, bỏ qua được).
+- **Bộ chuyển tổ chức** ở khung app (`design/shell/TopBar.tsx`): hiện tên tổ chức + vai đang chọn; mở ra danh sách thành viên `HOAT_DONG` (QTHT hiện là "Nền tảng Ardo"), các mục "Chờ chủ duyệt"/"Tạm khoá" mờ, "Lời mời (n)", "Nhập mã tham gia", "Tạo tổ chức mới". Chọn → `chuyen-to-chuc` → nạp lại trang. Chỉ có 1 tổ chức thì vẫn hiện tên, không có mũi tên mở.
+- **Thành viên** `/thanh-vien` (CHU; thay `/tai-khoan` của QTHT, `QuanLyTaiKhoan.tsx`): hai tab.
+  - *Thành viên*: Họ tên · Email (che) · Vai · Toà được giao (QL) · Trạng thái (Hoạt động / Chờ duyệt / Đã mời, chờ nhận / Đã khoá) · thao tác: Duyệt/Từ chối, Đổi toà (`PUT /api/thanh-vien/{id}/toa-nha`), Khoá/Mở (`POST /api/thanh-vien/{id}/khoa`, `/mo-khoa`; không khoá được chính mình), Cấp link đặt lại mật khẩu (chỉ hiện với tài khoản cũ đủ điều kiện §3). Danh sách: `GET /api/thanh-vien`. Nút chính "Thêm thành viên" mở hộp: email + vai + toà (QL) → "Đã gửi lời mời".
+  - *Mã tham gia*: bảng §4.1 + nút "Tạo mã tham gia" (vai, toà, số lần, hạn, cần duyệt) + Thu hồi. Hộp mã vừa tạo: mã chữ lớn `XXXXX-XXXXX`, link, nút Sao chép, Gửi qua Zalo (`https://zalo.me/share?…`; không có thì chỉ Sao chép), dòng "Dùng được đến dd/mm, n lần. Mã chỉ hiện một lần".
+- Ở hồ sơ hợp đồng / người ở cùng: nút "Mời vào Ardo" (thay "Kích hoạt tài khoản") mở hộp hai lựa chọn: "Gửi tới email" (§4.3) hoặc "Tạo mã cho người này" (mã NGUOI_THUE một lần → hộp mã). Hồ sơ đã có người nhận: hiện "Đã nhận bởi …".
+- Màu và logo theo C8; logo từ `docs/brand/ardo/svg/` (S6 chép vào frontend).
 
-Ở hồ sơ hợp đồng / người ở cùng: nút "Tạo link nhận tài khoản" cho người thuê (thay nút "Kích hoạt tài khoản" hiện tại).
-
-## 6. QTHT nền tảng
+## 7. QTHT nền tảng
 
 | Endpoint | Trả |
 |---|---|
-| `GET /api/nen-tang/to-chuc?q=&trangThai=` | id, tên, ngày tạo, trạng thái, gói, dùng thử đến, **số đếm**: toà, phòng, nhân sự, tài khoản người thuê, lần đăng nhập gần nhất. Không có tên toà, người, tiền |
-| `POST /api/nen-tang/to-chuc/{id}/khoa {lyDo}`, `/mo-khoa` | khoá: mọi tài khoản của tổ chức bị 403 ngay request kế (interceptor) |
-| `PUT /api/nen-tang/to-chuc/{id}/goi {goiMa, dungThuDen}` | gia hạn/đổi gói |
-| `GET /api/nen-tang/so-lieu` | tổng tổ chức theo trạng thái, đăng ký 7/30 ngày, tổ chức có đăng nhập 7 ngày |
-| `GET /api/nen-tang/goi`, `PUT /api/nen-tang/goi/{ma}` | sửa giới hạn gói không cần deploy |
+| `GET /api/nen-tang/to-chuc?q=&trangThai=` | id, tên, ngày tạo, trạng thái, **số đếm**: toà, phòng, thành viên theo vai, lần đăng nhập gần nhất. Không có tên toà, người, tiền |
+| `POST /api/nen-tang/to-chuc/{id}/khoa {lyDo}`, `/mo-khoa` | khoá: mọi thành viên của tổ chức bị 403 ngay request kế (interceptor); tài khoản của họ vẫn vào tổ chức khác |
+| `GET /api/nen-tang/so-lieu` | tổng tổ chức theo trạng thái, tài khoản mới 7/30 ngày, tổ chức mới 7/30 ngày, tổ chức có đăng nhập 7 ngày |
 
-Màn `/nen-tang` (QTHT) thay `/tai-khoan`. Mọi thao tác QTHT ghi nhật ký với `to_chuc_id NULL`. QTHT đầu tiên: lệnh `java -jar app.jar --ardo.khoi-tao-qtht=<email>` (hoặc biến `ARDO_QTHT_EMAIL` lúc chạy lần đầu): tạo QTHT nếu chưa có, in **một lần** link đặt mật khẩu ra log.
-
-## 7. Giới hạn gói
-
-`GioiHanGoiService.kiemTra(toChucId, TOA|PHONG|NHAN_SU, soThem)` gọi ở: `DanhMucToaNhaService.tao`, `DanhMucPhongService.taoPhong` + `taoPhongHangLoat`, mời nhân sự. Vượt → 409 `{"ma":"VUOT_GIOI_HAN_GOI","gioiHan":2,"daDung":2}`. Hết hạn dùng thử → cũng chặn 3 thao tác đó (409 `HET_HAN_DUNG_THU`); **mọi việc vận hành khác (hoá đơn, thu tiền, sự cố, cổng người thuê) chạy bình thường** để không làm hỏng tiền của người thuê. Gắn thanh toán sau: chỉ cần đổi `goi_ma`/`dung_thu_den` qua một nơi.
+Màn `/nen-tang` (QTHT) thay `/tai-khoan`. Mọi thao tác QTHT ghi nhật ký với `to_chuc_id NULL`. QTHT đầu tiên: lệnh `java -jar app.jar --ardo.khoi-tao-qtht=<email>` (hoặc biến `ARDO_QTHT_EMAIL` lúc chạy lần đầu): tạo `TAI_KHOAN` (email, `CHO_XAC_THUC`) + thành viên `QTHT` nếu chưa có, in **một lần** link `/xac-thuc-email#ma=…` ra log (mở link là đặt mật khẩu + kích hoạt). Chạy lại lệnh khi chưa dùng link thì cấp link mới, không tạo trùng.
 
 ## 8. Email giao dịch
 
-- `email/EmailGiaoDich` (interface `gui(ThuGiaoDich thu)`; `ThuGiaoDich(den, tieuDe, html, text)`), ba bản: `BrevoEmail` (`POST https://api.brevo.com/v3/smtp/email`, header `api-key`), `ResendEmail` (`POST https://api.resend.com/emails`, Bearer), `HopThuDev` (ghi link ra log + giữ 20 thư gần nhất; chỉ profile `local` mới có `GET /api/dev/hop-thu` để màn local đọc).
+- `email/EmailGiaoDich` (interface `gui(ThuGiaoDich thu)`; `ThuGiaoDich(den, tieuDe, html, text)`), ba bản: `BrevoEmail` (`POST https://api.brevo.com/v3/smtp/email`, header `api-key`), `ResendEmail` (`POST https://api.resend.com/emails`, Bearer), `HopThuDev` (ghi link ra log + giữ 20 thư gần nhất; chỉ profile `local` mới có `GET /api/dev/hop-thu`).
 - Chọn bằng `ARDO_EMAIL_PROVIDER=brevo|resend|log`, `ARDO_EMAIL_API_KEY`, `ARDO_EMAIL_FROM="Ardo <no-reply@<domain>>"`, `ARDO_PUBLIC_URL`. `ProductionConfigurationGuard` không cho prod chạy với `log` hoặc thiếu khoá.
-- Gửi lỗi: ghi log (không ghi link), không lộ ra người gọi; lời mời vẫn trả link cho người mời nên không bị chặn.
-- Mẫu thư (text block tiếng Việt, kèm bản text thuần):
+- Gửi lỗi: ghi log (không ghi link), không lộ ra người gọi.
+- Mẫu thư (text block tiếng Việt, kèm bản text thuần; logo Ardo dạng ảnh PNG từ `ARDO_PUBLIC_URL`):
 
 | Mẫu | Tiêu đề | Thân (rút gọn) |
 |---|---|---|
-| Xác thực email | "Xác nhận email để bắt đầu dùng Ardo" | "Chào {hoTen}, bấm nút dưới để kích hoạt tổ chức {tenToChuc}. Link dùng được 24 giờ. Không phải bạn đăng ký thì bỏ qua thư này." |
-| Đã có tài khoản | "Bạn đã có tài khoản Ardo" | "Email này đã là chủ của {tenToChuc}. Đăng nhập tại {url} hoặc dùng Quên mật khẩu." |
-| Lời mời | "{tenToChuc} mời bạn dùng Ardo" | "{nguoiMoi} mời bạn làm {vaiTro} tại {tenToChuc}. Bấm để đặt mật khẩu. Link dùng được 72 giờ, một lần." |
-| Đặt lại mật khẩu | "Đặt lại mật khẩu Ardo" | "Có yêu cầu đặt lại mật khẩu. Chọn tài khoản: {tenToChuc → link}… Link dùng được 30 phút. Không phải bạn thì bỏ qua, mật khẩu cũ vẫn giữ." |
-| Sắp hết dùng thử (tuỳ chọn, S3) | "Gói dùng thử của {tenToChuc} còn 3 ngày" | "…" |
+| Xác thực email | "Xác nhận email để bắt đầu dùng Ardo" | "Chào {hoTen}, bấm nút dưới để xác nhận email và đặt mật khẩu. Link dùng được 24 giờ. Không phải bạn đăng ký thì bỏ qua thư này." |
+| Đã có tài khoản | "Bạn đã có tài khoản Ardo" | "Email này đã có tài khoản Ardo. Đăng nhập tại {url} hoặc dùng Quên mật khẩu." |
+| Mời (đã có tài khoản) | "{tenToChuc} mời bạn vào Ardo" | "{nguoiMoi} mời bạn làm {vaiTro} tại {tenToChuc}. Mở Ardo để Nhận hoặc Từ chối." |
+| Mời (chưa có tài khoản) | "{tenToChuc} mời bạn dùng Ardo" | "{nguoiMoi} mời bạn làm {vaiTro} tại {tenToChuc}. Đăng ký Ardo bằng đúng email này trong 7 ngày để nhận lời mời." |
+| Đặt lại mật khẩu | "Đặt lại mật khẩu Ardo" | "Có yêu cầu đặt lại mật khẩu. Link dùng được 30 phút. Không phải bạn thì bỏ qua, mật khẩu cũ vẫn giữ." |
 
 - Tên miền gửi cần SPF, DKIM (bản ghi nhà cung cấp đưa) và DMARC — bước tay của Chủ tịch ở S7.
 
@@ -195,29 +282,35 @@ Màn `/nen-tang` (QTHT) thay `/tai-khoan`. Mọi thao tác QTHT ghi nhật ký v
 - `TOA_NHA.dang_cong_khai` (mặc định tắt). Truy vấn công khai chỉ lấy toà `dang_cong_khai AND to_chuc.trang_thai='HOAT_DONG'` và phòng đang trống/đã cọc, không ngừng cho thuê (như hiện nay).
 - Bỏ việc ghi DB trong GET công khai (H14): đồng bộ trạng thái phòng chạy theo lịch mỗi giờ cho các toà đang đăng (`shortcut: quét tuần tự, chuyển sang hàng đợi khi > 500 toà`).
 - Nhập thông tin đăng (CHU/QL có quyền toà): `PUT /api/toa-nha/{id}/dang-cong-khai {bat}`; `PUT /api/phong/{id}/thong-tin-cong-khai {moTa (≤2000), tienIch[] (≤20 mục)}` (cột `mo_ta`, `tien_ich` có sẵn từ V49); `POST /api/phong/{id}/anh` (multipart, JPEG/PNG ≤5 MB, tối đa 8 ảnh/phòng), `DELETE /api/phong/{id}/anh/{anhId}`, `PUT /api/phong/{id}/anh/thu-tu`.
-- Lưu ảnh: đúng chỗ đang lưu ảnh đính kèm — ổ đĩa VPS ở `ANH_STORAGE_ROOT` (volume Docker có sẵn), bảng `ANH_DINH_KEM` loại `PHONG`. Khi nhận ảnh: đọc bằng `ImageIO` và ghi lại (bỏ EXIF/GPS của điện thoại), thu cạnh dài về ≤1600 px.
+- Lưu ảnh: đúng chỗ đang lưu ảnh đính kèm — ổ đĩa VPS ở `ANH_STORAGE_ROOT` (volume Docker có sẵn), bảng `ANH_DINH_KEM` loại `PHONG`. Khi nhận ảnh: đọc bằng `ImageIO` và ghi lại (bỏ EXIF/GPS), thu cạnh dài về ≤1600 px.
 - Phục vụ: `GET /api/public/anh/{id}` chỉ trả ảnh loại `PHONG` của toà đang đăng; `Cache-Control: public, max-age=86400`. Ảnh hồ sơ/giấy tờ vẫn chỉ qua link ký như cũ.
 - `POST /api/public/dat-lich-hen`: 10/giờ/IP + captcha nếu bật; chỉ toà đang đăng.
-- Giao diện: `/` = `congKhai/TrangBanArdo.tsx` (chỗ cắm; Fable thiết kế nội dung sau), giữ hợp đồng: không prop, có CTA "Dùng thử miễn phí" → `/dang-ky`, link "Tìm phòng" → `/tim-phong`, "Đăng nhập". `/tim-phong`, `/phong/:id` giữ màn hiện có, thêm tên toà; trang chủ đón người thuê hiện tại (`TrangChu.tsx`) thôi gắn tuyến `/`. Trong hồ sơ toà: công tắc "Đăng phòng trống lên Ardo"; trong hồ sơ phòng: tab "Đăng phòng" (mô tả, tiện ích, ảnh kéo thả thứ tự).
+- Giao diện: `/` = `congKhai/TrangBanArdo.tsx` (chỗ cắm; Fable thiết kế nội dung sau), giữ hợp đồng: không prop, CTA "Dùng thử miễn phí" → `/dang-ky`, "Tìm phòng" → `/tim-phong`, "Đăng nhập". `/tim-phong`, `/phong/:id` giữ màn hiện có, thêm tên toà; `TrangChu.tsx` thôi gắn tuyến `/`. Trong hồ sơ toà: công tắc "Đăng phòng trống lên Ardo"; trong hồ sơ phòng: tab "Đăng phòng" (mô tả, tiện ích, ảnh kéo thả thứ tự).
 
 ## 10. Quan sát, nhật ký, sao lưu
 
-- Log mỗi request một dòng có `toChuc`, `nguoiDung`, method, path mẫu (không có query), status, ms. Không bao giờ log token, link, mật khẩu, số giấy tờ.
-- Nhật ký thao tác thêm sự kiện: `DANG_KY_TO_CHUC`, `XAC_THUC_EMAIL`, `MOI_NHAN_SU`, `TAO_LIEN_KET_NGUOI_THUE`, `NHAN_TAI_KHOAN`, `DAT_LAI_MAT_KHAU`, `CAP_LAI_LIEN_KET`, `KHOA_NHAN_SU`, `KHOA_TO_CHUC`, `DOI_GOI`, `BAT_DANG_PHONG`.
-- Sao lưu: giữ `deploy/backup.sh` + `restore-check.sh`, chạy cho cả DB prod và thư mục ảnh; giữ 14 bản hằng ngày; thêm một bản sao ra ngoài VM (em đề xuất bucket GCS cùng dự án; chưa tra giá). Không làm sao lưu/khôi phục theo từng tổ chức ở giai đoạn này.
+- Log mỗi request một dòng có `taiKhoan`, `toChuc`, `nguoiDung`, method, path mẫu (không có query), status, ms. Không bao giờ log token, link, mã tham gia, mật khẩu, số giấy tờ.
+- Nhật ký thao tác (bảng gắn người làm là thành viên) thêm: `TAO_TO_CHUC`, `TAO_MA_THAM_GIA`, `THU_HOI_MA_THAM_GIA`, `THAM_GIA_TO_CHUC`, `MOI_THANH_VIEN`, `NHAN_LOI_MOI`, `DUYET_THANH_VIEN`, `TU_CHOI_THANH_VIEN`, `DOI_TOA_THANH_VIEN`, `KHOA_THANH_VIEN`, `CAP_LAI_MAT_KHAU`, `KHOA_TO_CHUC`, `BAT_DANG_PHONG`. Sự kiện mức tài khoản chưa có thành viên (đăng ký, xác thực, đặt lại mật khẩu) chỉ ghi log có cấu trúc.
+- Sao lưu: giữ `deploy/backup.sh` + `restore-check.sh`, chạy cho cả DB prod và thư mục ảnh; giữ 14 bản hằng ngày; thêm một bản sao ra ngoài VM (bucket GCS cùng dự án). Không làm sao lưu/khôi phục theo từng tổ chức ở giai đoạn này.
 
 ## 11. Bảo mật (OWASP)
 
 | Rủi ro | Biện pháp |
 |---|---|
-| IDOR / truy cập chéo (A01) | 3 tầng §4.1 + test quét mọi endpoint §4.4; 404 cho tổ chức khác |
+| IDOR / truy cập chéo (A01) | 3 tầng §5.1 + test quét mọi endpoint §5.4, có tài khoản hai nơi; 404 cho tổ chức khác |
+| Lẫn dữ liệu giữa hai tổ chức của cùng một người | thành viên là đơn vị phân quyền (E1); chuyển tổ chức cấp token mới sau khi kiểm thành viên; giao diện nạp lại trang sau khi chuyển |
 | Dò mật khẩu (A07) | khoá theo định danh sau 5 lần sai (giữ); rate limit IP ở login; PBKDF2 150.000 vòng (giữ) |
-| Dò tài khoản khi đăng ký/quên mật khẩu | luôn 202 cùng một câu, cùng thời gian xử lý (gửi thư bất đồng bộ); "đã có tài khoản" chỉ báo qua email |
+| Dò tài khoản khi đăng ký/quên mật khẩu/thêm bằng email | luôn 202 cùng một câu, cùng thời gian (thư gửi bất đồng bộ); "đã có tài khoản" chỉ báo qua email; danh sách thành viên không hiện tên người được mời trước khi họ nhận |
+| Chiếm trước tài khoản (đăng ký bằng email người khác) | mật khẩu chỉ đặt ở bước xác thực email, bởi người mở được hộp thư |
+| Đoán mã tham gia | 50 bit, sha256, 10 sai/giờ/tài khoản + 30/giờ/IP, có hạn, có số lần, thu hồi được; QUAN_LY luôn cần Chủ duyệt |
+| Người thuê nhận nhầm hồ sơ | mã NGUOI_THUE gắn một hồ sơ, một lần; xem trước tên che; hồ sơ đã có người nhận → 409; quản lý thấy và gỡ được |
+| Quản lý chiếm tài khoản qua "cấp link đặt lại" | chỉ cho tài khoản cũ không email mà mọi thành viên ở tổ chức của người cấp |
+| Định tuyến lời mời theo SĐT không xác thực | không làm (E10); SĐT chỉ ra mã để người mời tự gửi |
 | Token link | 256 bit, lưu sha256, một lần, hạn ngắn, nằm sau `#`, `Referrer-Policy: no-referrer` |
 | Tài khoản mẫu trong prod (H16) | lệnh khởi tạo prod xoá dữ liệu mẫu V2 khi DB còn "trinh nguyên"; guard không cho chạy prod khi còn tài khoản mẫu hoạt động |
 | Tải ảnh (A04/A05) | kiểm định dạng bằng `ImageIO` (có sẵn, `AnhDinhKemService.java:198`), ghi lại ảnh bỏ EXIF, giới hạn kích thước và số ảnh |
 | XSS mô tả phòng | React hiển thị dạng chữ; backend giới hạn độ dài, bỏ ký tự điều khiển |
-| Spam công khai | rate limit + Turnstile tuỳ chọn |
+| Spam công khai / tạo tổ chức hàng loạt | rate limit + Turnstile tuỳ chọn |
 | Lộ khoá | `JWT_SECRET`, `ANH_LINK_SECRET`, `ARDO_EMAIL_API_KEY` chỉ ở `.env.server` (không commit); guard prod kiểm độ dài như hiện có |
 | CSRF | không áp dụng: token Bearer trong header, không dùng cookie |
 
@@ -225,24 +318,29 @@ Màn `/nen-tang` (QTHT) thay `/tai-khoan`. Mọi thao tác QTHT ghi nhật ký v
 
 | Tình huống | Hành động | Kết quả | Không được xảy ra |
 |---|---|---|---|
-| Chủ nhà mới | vào `/`, bấm "Dùng thử miễn phí", điền form | màn "Kiểm tra email"; thư tới trong 1 phút; bấm link → vào màn tạo toà đầu tiên | vào được app trước khi xác thực email |
+| Chủ nhà mới | vào `/`, bấm "Dùng thử miễn phí", nhập họ tên + email | màn "Kiểm tra email"; thư tới trong 1 phút; bấm link → đặt mật khẩu → màn Bắt đầu → "Tạo tổ chức của tôi" → màn tạo toà đầu tiên | vào được app trước khi xác thực email; form đăng ký hỏi mật khẩu |
 | Hai chủ nhà | CHU tổ chức B mở link/ID bất kỳ của A (đổi số trên URL) | "Không tìm thấy" | thấy tên, số tiền, người thuê của A |
-| Mời quản lý | CHU mời QL bằng SĐT, gửi link qua Zalo | QL bấm link, đặt mật khẩu, vào thấy đúng toà được giao | link dùng lần 2 vẫn được |
-| Người thuê không email | QL bấm "Tạo link nhận tài khoản" trong hợp đồng | người thuê đặt mật khẩu, thấy hoá đơn của mình | cần SMS |
-| Quên mật khẩu | nhập email | thư có link; đổi mật khẩu xong các phiên cũ bị đăng xuất | trang báo "email không tồn tại" |
-| Dùng thử đầy | tạo toà thứ 3 | thông báo vượt giới hạn gói, nói rõ 2/2 | hoá đơn/thu tiền bị chặn |
+| Thợ làm cho 2 chủ | thợ có tài khoản, nhập mã THO của A rồi mã THO của B | bộ chuyển có A và B; đang ở B chỉ thấy việc của B; chuyển sang A không phải đăng nhập lại | thấy việc của A khi đang ở B; phải đăng xuất để đổi |
+| Vừa là chủ vừa thuê nhà | CHU của tổ chức mình nhập mã NGUOI_THUE do chủ khác phát | thấy 2 mục trong bộ chuyển; ở mục người thuê thấy hoá đơn của mình | thấy dữ liệu nghiệp vụ của chủ kia ngoài phần của mình |
+| Mã quản lý | CHU tạo mã QUAN_LY cho toà X, gửi Zalo; người kia nhập mã | người kia thấy "Chờ chủ duyệt"; CHU bấm Duyệt → người kia vào đúng toà X | vào được trước khi duyệt; thấy toà khác |
+| Người thuê nhận tài khoản | QL bấm "Mời vào Ardo" ở hồ sơ → "Tạo mã cho người này" → gửi Zalo; người thuê đăng ký, nhập mã | xem trước hiện tên che + phòng; xác nhận → thấy hoá đơn của mình | người khác dùng lại mã đó; nhận được hồ sơ đã có người nhận |
+| Thêm bằng email | CHU "Thêm thành viên" bằng email đã có tài khoản, rồi bằng email chưa có | cả hai lần cùng câu "Đã gửi lời mời"; người có tài khoản bấm Nhận; người chưa có đăng ký bằng email đó → thấy lời mời ở màn Bắt đầu | CHU biết được email nào đã có tài khoản; người kia bị thêm mà không bấm Nhận |
+| Đoán mã | nhập sai mã 11 lần trong một giờ | lần thứ 11 báo "Thử lại sau" | nhận ra mã "gần đúng"; thông báo khác nhau giữa mã sai/hết hạn/thu hồi |
+| Thu hồi mã | CHU thu hồi mã THO còn hạn | người nhập mã đó: "Mã không dùng được" | mã thu hồi vẫn vào được |
+| Khoá ở một nơi | CHU A khoá thợ M | M bị đẩy khỏi A ở request kế, vẫn làm việc bình thường ở B | M mất quyền ở B |
+| Quên mật khẩu | nhập email | thư có link; đổi mật khẩu xong mọi phiên (mọi tổ chức) bị đăng xuất | trang báo "email không tồn tại" |
 | Đăng phòng | bật "Đăng phòng" cho toà, thêm ảnh | phòng trống hiện ở `/tim-phong` | ảnh còn toạ độ GPS; toà chưa bật vẫn hiện |
 | QTHT | khoá tổ chức B | mọi người của B bị đẩy ra với thông báo tổ chức tạm khoá; QTHT thấy số đếm của B | QTHT mở được hợp đồng/hoá đơn của B |
-| Demo | mở demo.&lt;domain&gt; | dữ liệu mẫu như hiện nay, tên Ardo | dữ liệu demo xuất hiện ở prod |
+| Demo | mở demo.&lt;domain&gt;, đăng nhập 5 vai mẫu bằng SĐT như cũ | dữ liệu mẫu như hiện nay, tên và logo Ardo | dữ liệu demo xuất hiện ở prod |
 | Prod mới | deploy prod | DB trống, chỉ 1 QTHT; `/tim-phong` trống | còn tài khoản mẫu của V2 (`0900000001`…) |
 
 ## 13. Ngoài phạm vi
 
-Thu tiền gói / cổng thanh toán; một tài khoản thuộc nhiều tổ chức (bảng thành viên); tên miền/subdomain riêng mỗi tổ chức; Postgres Row Level Security; chuyển dữ liệu giữa tổ chức; xuất/xoá dữ liệu theo yêu cầu của tổ chức; sao lưu/khôi phục theo tổ chức; đăng nhập Google/2FA; SMS; ẩn từng phòng khỏi trang công khai (chỉ bật/tắt theo toà); nội dung và thiết kế landing bán Ardo (Fable làm sau, ở đây chỉ chỗ cắm); logo (nhóm khác); đổi package Java, tên DB, tên role DB (`miniapart_app`), các file migration cũ (đổi là hỏng checksum Flyway).
+Gói cước, giới hạn, dùng thử, thu tiền gói / cổng thanh toán; tên miền/subdomain riêng mỗi tổ chức; Postgres Row Level Security; chuyển dữ liệu giữa tổ chức; xuất/xoá dữ liệu theo yêu cầu của tổ chức; sao lưu/khôi phục theo tổ chức; đăng nhập Google/2FA; SMS; tài khoản mới không có email và đăng nhập SĐT cho tài khoản mới; thêm email cho tài khoản cũ; đổi email; một người hai vai trong cùng tổ chức (E3); đồng chủ / chuyển quyền chủ; tự rời tổ chức (CHU khoá là đủ); mã tham gia chung cho cả phòng/hợp đồng; ẩn từng phòng khỏi trang công khai (chỉ bật/tắt theo toà); nội dung và thiết kế landing bán Ardo (Fable làm sau, ở đây chỉ chỗ cắm); đổi package Java, tên DB, tên role DB (`miniapart_app`), tên bảng `NGUOI_DUNG`, các file migration cũ (đổi là hỏng checksum Flyway).
 
 ## 14. Điểm còn mở
 
-- Số của gói Dùng thử và hành vi khi hết hạn (§7) là em đặt → câu hỏi 2 trong README.
-- Sức chứa e2-small khi chạy cả prod lẫn demo → câu hỏi 3 trong README.
-- `TrangChu.tsx` (trang đón người thuê đã duyệt ở vòng landing) bỏ hay gộp vào `/tim-phong`: để Fable chốt khi thiết kế landing Ardo; S9 chỉ gỡ khỏi tuyến `/`.
+- Thêm bằng email cần người kia bấm Nhận (E7) và một vai mỗi tổ chức (E3) là em đặt → câu 1, 2 trong README.
+- Người thuê không có email không có tài khoản mới (vẫn nhận hoá đơn qua Zalo/in như nay) → câu 3 trong README.
+- `TrangChu.tsx` (trang đón người thuê đã duyệt ở vòng landing) bỏ hay gộp vào `/tim-phong`: để Fable chốt khi thiết kế landing Ardo; S4 chỉ gỡ khỏi tuyến `/`.
 - Mẫu hợp đồng chuẩn (`MauHopDongChuan.java`) có chữ MiniApart: đổi sang Ardo chỉ ảnh hưởng hợp đồng tạo mới, hồ sơ đã chốt giữ nguyên snapshot.

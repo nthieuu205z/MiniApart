@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bắt đầu — Ardo</title>
+<meta name="description" content="Chọn cách bắt đầu với Ardo: tạo tổ chức của bạn hoặc nhập mã tham gia.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/be-vietnam-pro-latin-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/ardo.css">
+<script src="js/ardo.js" defer></script>
+</head>
+<body>
+<header class="dau">
+  <div class="khung dau-trong">
+    <a class="logo" href="index.html" aria-label="Ardo, về trang chủ"><img src="img/ardo-logo-ngang.svg" alt="" width="73" height="26"></a>
+    <p class="tk-ai" style="margin-left:auto"><span>Nguyễn Văn An</span> <a class="lk" href="index.html">Đăng xuất</a></p>
+  </div>
+</header>
+
+<main class="khung bd">
+  <h1 class="t2">Chào An, bạn bắt đầu thế nào?</h1>
+  <p class="dan">Tài khoản của bạn chưa thuộc tổ chức nào. Chọn một trong hai. Sau này bạn vẫn tham gia thêm được tổ chức khác.</p>
+
+  <section class="bd-moi" aria-labelledby="bd-moi-td" data-khi="loi-moi" hidden>
+    <h2 class="t3" id="bd-moi-td">Lời mời đang chờ</h2>
+    <div class="bd-moi-o">
+      <p><strong>Mộc Lan Home</strong> mời bạn làm Thợ. <span class="nho">Người mời: Đỗ Thanh Tâm, quản lý.</span></p>
+      <div class="bd-moi-nut">
+        <button class="nut" type="button">Nhận</button>
+        <button class="nut nut-phu" type="button">Từ chối</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="bd-chon">
+    <section class="bd-o" aria-labelledby="bd-tao">
+      <h2 class="t3" id="bd-tao">Tạo tổ chức của tôi</h2>
+      <p>Dành cho chủ nhà hoặc đơn vị vận hành. Bạn là chủ của tổ chức, thêm toà nhà rồi mời quản lý, thợ, người thuê vào sau.</p>
+      <form id="tao-to-chuc">
+        <div class="o">
+          <label for="bd-ten">Tên tổ chức</label>
+          <input id="bd-ten" type="text" maxlength="80" autocomplete="organization" placeholder="Ví dụ: Nhà trọ Hoa Sữa" data-tu="toChuc" required>
+        </div>
+        <button class="nut nut-lon nut-day" type="submit">Tạo tổ chức</button>
+        <p class="nho" id="da-tao" role="status" hidden>Bản xem trước dừng ở đây. Bước kế trong ứng dụng là thêm toà nhà đầu tiên.</p>
+      </form>
+    </section>
+
+    <section class="bd-o" aria-labelledby="bd-ma">
+      <h2 class="t3" id="bd-ma">Nhập mã tham gia</h2>
+      <p>Dành cho quản lý, thợ và người thuê. Mã gồm 10 ký tự, do chủ nhà hoặc quản lý của bạn gửi qua Zalo, tin nhắn hoặc email.</p>
+      <form id="nhap-ma" novalidate>
+        <div class="o">
+          <label for="bd-ma-o">Mã tham gia</label>
+          <input id="bd-ma-o" name="ma" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="11" placeholder="Ví dụ: 7K2MQ-9XA4T" aria-describedby="loi-ma">
+          <p class="loi" id="loi-ma" role="alert" hidden>Mã này không dùng được. Có thể mã sai, đã hết hạn hoặc đã có người dùng. Hỏi lại người gửi mã cho bạn.</p>
+        </div>
+        <div class="bd-xn" id="xac-nhan-ma" role="status" hidden>
+          <span class="nho">Bạn sắp tham gia</span>
+          <strong>An Nhiên Homes</strong>
+          <span>Vai Người thuê · An Nhiên Residence, phòng 101</span>
+          <span class="nho">Hồ sơ của Ng*** V** A. Không phải bạn thì đừng xác nhận.</span>
+        </div>
+        <button class="nut nut-lon nut-day" type="submit">Tham gia</button>
+      </form>
+    </section>
+  </div>
+
+  <p class="bd-cuoi"><a class="lk" href="../../ui-redesign/landing/prototype/index.html#/tim-phong">Chỉ đang tìm phòng? Xem phòng trống, không cần tham gia tổ chức nào</a></p>
+</main>
+</body>
+</html>

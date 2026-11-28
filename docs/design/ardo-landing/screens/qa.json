@@ -1,0 +1,675 @@
+[
+ {
+  "man": "01-landing",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px a.nut ×1",
+   "15px p.nho ×3",
+   "15px span ×5",
+   "15px label ×2",
+   "15px span.ghi-cu ×2",
+   "15px b ×4",
+   "15px output ×2",
+   "15px dt ×4",
+   "15px dd ×4",
+   "15px dd.ct ×3",
+   "15px p.ui-ghi-chu ×1",
+   "15px a ×1",
+   "15px h3 ×3",
+   "15px p ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 112,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "01-landing",
+  "khung": 1024,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px a.nut ×1",
+   "15px p.nho ×3",
+   "15px span ×5",
+   "15px label ×2",
+   "15px span.ghi-cu ×2",
+   "15px b ×4",
+   "15px output ×2",
+   "15px dt ×4",
+   "15px dd ×4",
+   "15px dd.ct ×3",
+   "15px p.ui-ghi-chu ×1",
+   "15px a ×1",
+   "15px h3 ×3",
+   "15px p ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 112,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "01-landing",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 109,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "01-landing-man-dau",
+  "khung": 1440,
+  "loiConsole": []
+ },
+ {
+  "man": "01-landing-man-dau",
+  "khung": 390,
+  "loiConsole": []
+ },
+ {
+  "man": "01-landing-vai-quan-ly",
+  "khung": 1440,
+  "loiConsole": []
+ },
+ {
+  "man": "01-landing-vai-tho",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px a.nut ×1",
+   "15px p.nho ×3",
+   "15px span ×5",
+   "15px label ×2",
+   "15px span.ghi-cu ×2",
+   "15px b ×4",
+   "15px output ×2",
+   "15px dt ×4",
+   "15px dd ×4",
+   "15px dd.ct ×3",
+   "15px p.ui-ghi-chu ×1",
+   "15px a ×1",
+   "15px h3 ×3",
+   "15px p ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 111,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "01-landing-vai-tho",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 108,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "01-landing-vai-nguoi-thue",
+  "khung": 1440,
+  "loiConsole": []
+ },
+ {
+  "man": "01-landing-ghi-so-sai",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 109,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "01-landing-tat-dang-phong",
+  "khung": 1440,
+  "loiConsole": []
+ },
+ {
+  "man": "05-menu",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro",
+   "IBM Plex Sans"
+  ],
+  "tuongPhan": {
+   "min": 5.09,
+   "soChu": 115,
+   "duoi45": []
+  },
+  "lhMin": 1.06,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px p.nho ×2",
+   "15px a ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 14,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky",
+  "khung": 1024,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px p.nho ×2",
+   "15px a ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 14,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 14,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky-kiem-tra-email",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px p.nho ×3",
+   "15px a ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 15,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky-kiem-tra-email",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 15,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky-dat-mat-khau",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px p.nho ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "02-dang-ky-dat-mat-khau",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "03-dang-nhap",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px p.nho ×3",
+   "15px a ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "03-dang-nhap",
+  "khung": 1024,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px p.nho ×3",
+   "15px a ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "03-dang-nhap",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.72,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau",
+  "khung": 1024,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 13,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau-ma-hop-le",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px span.nho ×2"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 17,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau-ma-hop-le",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 17,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau-loi-moi",
+  "khung": 1440,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [
+   "15px span.nho ×1"
+  ],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 19,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau-loi-moi",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 7.02,
+   "soChu": 19,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ },
+ {
+  "man": "04-bat-dau-ma-sai",
+  "khung": 390,
+  "loiConsole": [],
+  "cuonNgang": 0,
+  "tran": [],
+  "h1": 1,
+  "vungChamNho": [],
+  "chuDuoi16": [],
+  "fonts": [
+   "Be Vietnam Pro"
+  ],
+  "tuongPhan": {
+   "min": 5.6,
+   "soChu": 14,
+   "duoi45": []
+  },
+  "lhMin": 1.1,
+  "tieuDeNhieuDong": [],
+  "anhThieuAlt": 0,
+  "anhHong": [],
+  "conAnDoChuyenDong": 0
+ }
+]
