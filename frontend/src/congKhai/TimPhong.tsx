@@ -17,7 +17,7 @@ export default function TimPhong({ search }: { search: string }) {
   const { toa, phong, dangTai, loi, taiLai } = useDuLieuCongKhai()
   const [loc, setLoc] = useState<Loc>(() => docUrl(search))
   const [soHien, setSoHien] = useState(TRANG)
-  useEffect(() => { document.title = 'Tìm phòng — MiniApart' }, [])
+  useEffect(() => { document.title = 'Tìm phòng — Ardo' }, [])
 
   const dat = (p: Partial<Loc>) => { setSoHien(TRANG); setLoc((l) => ({ ...l, ...p })) }
   const b = sangBoLoc(loc)

@@ -26,7 +26,7 @@ export function kiemForm(v: Record<Truong, string>, bay = new Date()): Partial<R
 export default function ChiTietPhong({ id }: { id: number }) {
   const { phong, dangTai, loi, taiLai } = useDuLieuCongKhai()
   const p = phong.find((x) => x.id === id)
-  useEffect(() => { document.title = `${p ? `Phòng ${p.soPhong} · ${p.tenToaNha}` : dangTai ? 'Đang tải' : 'Không tìm thấy phòng'} — MiniApart` }, [p, dangTai])
+  useEffect(() => { document.title = `${p ? `Phòng ${p.soPhong} · ${p.tenToaNha}` : dangTai ? 'Đang tải' : 'Không tìm thấy phòng'} — Ardo` }, [p, dangTai])
 
   if (dangTai) return <section className="khung trang"><h1 className="tc2">Đang tải phòng…</h1></section>
   if (loi) return <section className="khung trang" role="alert"><h1 className="tc2">Chưa tải được phòng này</h1><p className="le">{loi}</p><button type="button" className="nut nut-muc" onClick={taiLai}>Tải lại</button></section>

@@ -301,11 +301,12 @@ function App() {
 
   if (!nguoiDung && moTroGiupTaiKhoan) return <TaiKhoanTruyCap onLogin={() => { setMoTroGiupTaiKhoan(false); thayTheDuongDan('/dang-nhap') }} />
 
+  if (tuyenCongKhai?.loai === 'trang-chu') return <TrangChu onClick={chanLienKetNoiBo} />
+
   if (tuyenCongKhai && (laCongKhaiMo || !nguoiDung)) {
     return (
       <CongKhaiKhung nguoiDung={nguoiDung} trangDau={trangDauTheoVai} duongDan={duongDanHienTai} search={viTri.search} onClick={chanLienKetNoiBo}>
-        {tuyenCongKhai.loai === 'trang-chu' ? <TrangChu />
-          : tuyenCongKhai.loai === 'tim-phong' ? <TimPhong key={viTri.search} search={viTri.search} />
+        {tuyenCongKhai.loai === 'tim-phong' ? <TimPhong key={viTri.search} search={viTri.search} />
           : tuyenCongKhai.loai === 'phong' ? <ChiTietPhong id={tuyenCongKhai.id} />
           : <CongCuDan form={form} setForm={setForm} onSubmit={handleSubmit} dangDangNhap={dangDangNhap} dangTaiPhien={dangTaiPhien} authError={authError} healthError={healthError} onTroGiup={() => setMoTroGiupTaiKhoan(true)} />}
       </CongKhaiKhung>
