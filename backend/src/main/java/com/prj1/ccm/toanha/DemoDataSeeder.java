@@ -49,10 +49,10 @@ public class DemoDataSeeder implements CommandLineRunner {
     public void seedToaNhaNeuChuaCo() {
         // Đảm bảo toà nhà 1 và toà nhà 2 tồn tại để liên kết
         jdbcTemplate.update("""
-                INSERT INTO TOA_NHA (id, to_chuc_id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang)
+                INSERT INTO TOA_NHA (id, to_chuc_id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang, dang_cong_khai)
                 VALUES 
-                    (1, 1, 'TN-A', 'Toà A — Ngõ Hoà Bình', 'Số 12 ngõ 34 đường Hoà Bình, Phường Mẫu, Hà Nội', 6, 25, 7, '9704000000000101', 150000.00, '970422'),
-                    (2, 1, 'TN-B', 'Toà B — Bến Vân Đồn', 'Số 8 đường Bến Vân Đồn, Phường Mẫu, Thành phố Hồ Chí Minh', 5, 26, 7, '9704000000000202', 175000.00, '970422')
+                    (1, 1, 'TN-A', 'Toà A — Ngõ Hoà Bình', 'Số 12 ngõ 34 đường Hoà Bình, Phường Mẫu, Hà Nội', 6, 25, 7, '9704000000000101', 150000.00, '970422', TRUE),
+                    (2, 1, 'TN-B', 'Toà B — Bến Vân Đồn', 'Số 8 đường Bến Vân Đồn, Phường Mẫu, Thành phố Hồ Chí Minh', 5, 26, 7, '9704000000000202', 175000.00, '970422', TRUE)
                 ON CONFLICT (id) DO NOTHING
                 """);
         jdbcTemplate.execute("SELECT setval('TOA_NHA_id_seq', (SELECT COALESCE(MAX(id), 1) FROM TOA_NHA))");

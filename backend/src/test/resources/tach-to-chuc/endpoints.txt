@@ -179,3 +179,12 @@ PUT /api/toa-nha/{toaNhaId}/pccc/lich-kiem-tra
 PUT /api/toa-nha/{toaNhaId}/pccc/thiet-bi/{id}
 PUT /api/toa-nha/{toaNhaId}/phong/{phongId}/ngung-cho-thue
 PUT /api/yeu-cau-sua-chua/{yeuCauId}/chi-phi
+GET /api/toa-nha/{toaNhaId}/dang-cong-khai
+PUT /api/toa-nha/{toaNhaId}/dang-cong-khai
+GET /api/phong/{phongId}/thong-tin-cong-khai
+PUT /api/phong/{phongId}/thong-tin-cong-khai
+POST /api/phong/{phongId}/anh
+GET /api/phong/{phongId}/anh/{anhId}
+DELETE /api/phong/{phongId}/anh/{anhId}
+PUT /api/phong/{phongId}/anh/thu-tu
+MIEN GET /api/public/anh/{id}

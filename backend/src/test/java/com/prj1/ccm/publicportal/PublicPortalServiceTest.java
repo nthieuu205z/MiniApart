@@ -38,17 +38,29 @@ class PublicPortalServiceTest {
     }
 
     @Test void bookingRejectsRoomFromAnotherBuildingBeforeInsert() {
-        when(repository.toaNhaTonTai(1L)).thenReturn(true);
+        when(repository.toaNhaDangCongKhai(1L)).thenReturn(true);
         when(repository.phongThuocToa(9L, 1L)).thenReturn(false);
         assertThatThrownBy(() -> service.datLichHen(new YeuCauDatLichHen("Khách mới", "0900000009", null, 9L, 1L, LocalDateTime.parse("2026-11-05T10:00:00"), null)))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("không thuộc");
         verify(repository, never()).luuLichHen(any());
     }
 
-    @Test void publicListingSynchronizesDatedContractStatusBeforeReading() {
+    @Test void publicReadsNeverWriteAndHourlyJobSynchronizesOnlyPublishedBuildings() {
+        service.layDanhSachToaNha();
         service.layDanhSachPhong(1L, null, null, null, null, true);
-        var order = inOrder(rooms, repository);
-        order.verify(rooms).dongBoTheoToaNhaId(1L, null);
-        order.verify(repository).layDanhSachPhong(1L, null, null, null, null, true);
+        service.layChiTietPhong(5L);
+        verifyNoInteractions(rooms);
+        when(repository.layIdToaNhaDangDang()).thenReturn(List.of(1L, 3L));
+        service.dongBoPhongToaDangDang();
+        verify(rooms).dongBoTheoToaNhaId(1L, null);
+        verify(rooms).dongBoTheoToaNhaId(3L, null);
+        verifyNoMoreInteractions(rooms);
+    }
+
+    @Test void bookingOnUnpublishedBuildingIs404BeforeInsert() {
+        when(repository.toaNhaDangCongKhai(1L)).thenReturn(false);
+        assertThatThrownBy(() -> service.datLichHen(new YeuCauDatLichHen("Khách mới", "0900000009", null, null, 1L, LocalDateTime.parse("2026-11-05T10:00:00"), null)))
+                .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+        verify(repository, never()).luuLichHen(any());
     }
 }

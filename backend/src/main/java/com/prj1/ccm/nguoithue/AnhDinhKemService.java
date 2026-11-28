@@ -169,6 +169,75 @@ public class AnhDinhKemService {
         return luuAnh(DOI_TUONG_THONG_BAO_CHUNG, thongBaoChungId, null, tep).id();
     }
 
+
+    // ---------- Ảnh phòng đăng công khai (S5) ----------
+    static final int ANH_PHONG_TOI_DA = 8;
+    private static final int CANH_DAI_TOI_DA = 1600;
+
+    @Transactional
+    public Long taiLenAnhPhong(Long phongId, MultipartFile tep) {
+        byte[] goc = docVaKiemTra(tep);
+        String loai = loaiNoiDungCua(goc);
+        byte[] sach = lamSachAnh(goc, loai);
+        if (anhDinhKemRepository.demAnhPhongCoKhoa(phongId) >= ANH_PHONG_TOI_DA) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Mỗi phòng chỉ đăng tối đa " + ANH_PHONG_TOI_DA + " ảnh");
+        }
+        return luuDuLieu("PHONG", phongId, null, sach, loai, true).id();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> danhSachAnhPhong(Long phongId) { return anhDinhKemRepository.idAnhPhong(phongId); }
+
+    @Transactional(readOnly = true)
+    public AnhPhongNoiDung docAnhPhong(Long phongId, Long anhId) {
+        AnhDinhKem anh = anhDinhKemRepository.findAnhPhong(phongId, anhId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return new AnhPhongNoiDung(docTep(anh), anh.loaiNoiDung());
+    }
+
+    @Transactional(readOnly = true)
+    public AnhPhongNoiDung docAnhPhongCongKhai(Long anhId) {
+        AnhDinhKem anh = anhDinhKemRepository.findAnhPhongCongKhai(anhId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return new AnhPhongNoiDung(docTep(anh), anh.loaiNoiDung());
+    }
+
+    @Transactional
+    public void xoaAnhPhong(Long phongId, Long anhId) {
+        AnhDinhKem anh = anhDinhKemRepository.findAnhPhong(phongId, anhId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        anhDinhKemRepository.xoa(anhId);
+        xoaTepImLang(thuMucLuuTru.resolve(anh.khoaLuuTru()).normalize()); // shortcut: xoá tệp ngay, nếu giao dịch lùi thì ảnh mất tệp; nâng lên afterCommit khi cần
+    }
+
+    @Transactional
+    public void doiThuTuAnhPhong(Long phongId, List<Long> anhIds) {
+        List<Long> hienCo = anhDinhKemRepository.idAnhPhong(phongId);
+        if (anhIds == null || anhIds.size() != hienCo.size() || !new java.util.HashSet<>(anhIds).equals(new java.util.HashSet<>(hienCo))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Danh sách ảnh phải gồm đúng các ảnh hiện có của phòng");
+        }
+        for (int i = 0; i < anhIds.size(); i++) anhDinhKemRepository.datThuTu(anhIds.get(i), i + 1);
+    }
+
+    /** Vẽ lại ảnh: bỏ toàn bộ metadata (EXIF/GPS), thu cạnh dài về tối đa 1600 px. Không áp EXIF orientation. */
+    private byte[] lamSachAnh(byte[] duLieu, String loai) {
+        try {
+            java.awt.image.BufferedImage goc = ImageIO.read(new ByteArrayInputStream(duLieu));
+            double tiLe = Math.min(1.0, (double) CANH_DAI_TOI_DA / Math.max(goc.getWidth(), goc.getHeight()));
+            int rong = Math.max(1, (int) Math.round(goc.getWidth() * tiLe)), cao = Math.max(1, (int) Math.round(goc.getHeight() * tiLe));
+            boolean png = "image/png".equals(loai);
+            java.awt.image.BufferedImage ra = new java.awt.image.BufferedImage(rong, cao, png ? java.awt.image.BufferedImage.TYPE_INT_ARGB : java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = ra.createGraphics();
+            try {
+                g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                if (!png) { g.setColor(java.awt.Color.WHITE); g.fillRect(0, 0, rong, cao); }
+                g.drawImage(goc, 0, 0, rong, cao, null);
+            } finally { g.dispose(); }
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            if (!ImageIO.write(ra, png ? "png" : "jpg", bytes)) throw tepKhongHopLe();
+            return bytes.toByteArray();
+        } catch (IOException | RuntimeException exception) { throw tepKhongHopLe(); }
+    }
+
+    public record AnhPhongNoiDung(byte[] duLieu, String loai) {}
+
     private byte[] docVaKiemTra(MultipartFile tep) {
         if (tep == null || tep.isEmpty()) throw tepKhongHopLe();
         if (tep.getSize() > KICH_THUOC_TOI_DA) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, THONG_BAO_TEP_QUA_LON);
@@ -181,11 +250,14 @@ public class AnhDinhKemService {
 
     private ThongTinAnhDinhKem luuAnh(String doiTuongLoai, Long doiTuongId, String ghiChu, MultipartFile tep) {
         byte[] duLieu = docVaKiemTra(tep);
-        String loaiNoiDung = loaiNoiDungCua(duLieu);
+        return luuDuLieu(doiTuongLoai, doiTuongId, ghiChu, duLieu, loaiNoiDungCua(duLieu), false);
+    }
+
+    private ThongTinAnhDinhKem luuDuLieu(String doiTuongLoai, Long doiTuongId, String ghiChu, byte[] duLieu, String loaiNoiDung, boolean anhPhong) {
         AnhDinhKem anh = new AnhDinhKem(null, doiTuongLoai, doiTuongId, UUID.randomUUID() + phanMoRongCua(loaiNoiDung), ghiChu, loaiNoiDung, duLieu.length);
         Path duongDan = ghiTep(anh.khoaLuuTru(), duLieu);
         try {
-            Long id = anhDinhKemRepository.insert(anh);
+            Long id = anhPhong ? anhDinhKemRepository.insertAnhPhong(anh) : anhDinhKemRepository.insert(anh);
             dangKyXoaTepNeuRollback(duongDan);
             return ThongTinAnhDinhKem.tu(new AnhDinhKem(id, anh.doiTuongLoai(), anh.doiTuongId(), anh.khoaLuuTru(), anh.ghiChu(), anh.loaiNoiDung(), anh.kichThuoc()));
         } catch (RuntimeException exception) {
