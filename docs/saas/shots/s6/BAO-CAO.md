@@ -13,7 +13,7 @@ Nhánh `saas/s6-thuong-hieu` (từ `saas/spec` @a162d7b). Không push/merge.
 
 ## Test
 - Frontend `npx tsc -b && npx vitest run && npm run build`: xanh, 79 file / 738 test (có 5 test mới: landing h1 + nút, tính lại hoá đơn, đã đăng nhập vào `/`, logo NavPanel, 3 test `hoaDonMau`).
-- Backend: test mới `HopDongPdfServiceTest.xuatPdf_hopDongMoi_mauChuanVaToaMacDinh_khongConTenMiniApart` + `NhacTien*`, `MauHopDong*`, `HopDongPdfServiceTest` xanh (chạy riêng). Full suite: xem dòng cuối.
+- Backend: test mới `HopDongPdfServiceTest.xuatPdf_hopDongMoi_mauChuanVaToaMacDinh_khongConTenMiniApart` + `NhacTien*`, `MauHopDong*`, `HopDongPdfServiceTest` xanh (chạy riêng). Full suite: BUILD SUCCESSFUL, 0 fail: 792 test, 7 skip (trước: 791 + 7 skip).
 
 ## Nghiệm thu
 1. grep MiniApart (lệnh brief) → 0 dòng.
