@@ -443,7 +443,9 @@ public class BangGiaDichVuService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy phòng"));
         phanQuyenToaService.layToaNhaNeuNhanVienDuocXem(nguoiDung, phong.toaNhaId());
 
-        bangGiaPhongRepository.delete(bangGiaPhongId);
+        if (bangGiaPhongRepository.delete(phongId, bangGiaPhongId) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
 
         if (nhatKy != null && nguoiDung != null) {
             nhatKy.ghi(

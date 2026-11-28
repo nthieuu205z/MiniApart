@@ -70,6 +70,7 @@ class NguoiDungQuanLyIntegrationTest {
         jdbcTemplate.update("DELETE FROM KICH_HOAT_TAI_KHOAN");
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA");
         jdbcTemplate.update("DELETE FROM NGUOI_DUNG");
+        jdbcTemplate.update("DELETE FROM TAI_KHOAN");
         jdbcTemplate.update("DELETE FROM NGUOI_THUE");
         kichHoatTaiKhoanDelivery.xoaTatCa();
         seedNguoiDung();
@@ -78,7 +79,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_taoTaiKhoanThoKhongGanToaNhaVaKhongTraVeMatKhau() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoai = uniquePhone();
 
         mockMvc.perform(post("/api/nguoi-dung")
@@ -123,7 +124,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_taoTaiKhoanKhongNhanMatKhauCuaNguoiTao() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(post("/api/nguoi-dung")
                         .header("Authorization", "Bearer " + adminToken)
@@ -142,7 +143,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_taoTaiKhoanTrungSoDienThoaiBiTuChoi() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(post("/api/nguoi-dung")
                         .header("Authorization", "Bearer " + adminToken)
@@ -161,7 +162,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_CR_001_taoTaiKhoanNguoiThueGanNguoiThueIdVaKhongTraVeMatKhau() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         Long nguoiThueId = seedNguoiThue("Người thuê có tài khoản", uniquePhone(), "001234567891");
         String soDienThoai = uniquePhone();
 
@@ -193,7 +194,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_CR_001_taoTaiKhoanNguoiThueKhongCoNguoiThueIdBiTuChoi() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(post("/api/nguoi-dung")
                         .header("Authorization", "Bearer " + adminToken)
@@ -212,7 +213,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_CR_001_taoTaiKhoanKhongPhaiNguoiThueChoPhepNguoiThueIdRong() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoai = uniquePhone();
 
         mockMvc.perform(post("/api/nguoi-dung")
@@ -239,7 +240,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_CR_001_taoTaiKhoanNguoiThueVoiNguoiThueKhongTonTaiBiTuChoiKhongLoChiTietNoiBo() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(post("/api/nguoi-dung")
                         .header("Authorization", "Bearer " + adminToken)
@@ -259,7 +260,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_CR_001_taoTaiKhoanNguoiThueTrungLienKetBiTuChoiKhongLoChiTietNoiBo() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         Long nguoiThueId = seedNguoiThue("Người thuê dùng một lần", uniquePhone(), "001234567892");
 
         mockMvc.perform(post("/api/nguoi-dung")
@@ -294,7 +295,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_taoTaiKhoanChuanHoaSoDienThoaiDeDangNhapVaKichHoat() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoaiNhapVao = "090 100 0001";
         String soDienThoaiChuan = "0901000001";
         String matKhauNguoiDungTuChon = "MatKhauDoNguoiDungTuChon-" + UUID.randomUUID();
@@ -342,10 +343,10 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_capNhatTaiKhoanCapNhatThongTinVaQuyenToaNha() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String matKhauChoCapNhat = "runtime-" + UUID.randomUUID();
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(matKhauChoCapNhat),
                 3L
         );
@@ -408,7 +409,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_capNhatTaiKhoanTrungSoDienThoaiBiTuChoi() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(put("/api/nguoi-dung/3")
                         .header("Authorization", "Bearer " + adminToken)
@@ -426,7 +427,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_capNhatSoDienThoaiGopTheoDoiDangNhapDichMaKhongXungDot() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoaiMoi = uniquePhone();
         jdbcTemplate.update(
                 "INSERT INTO THEO_DOI_DANG_NHAP(so_dien_thoai_key, so_lan_sai, lan_sai_dau_tien, khoa_den) VALUES (?, ?, CURRENT_TIMESTAMP - INTERVAL '2 minutes', NULL)",
@@ -482,10 +483,10 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_khoaTaiKhoanLamMatHieuLucTokenHienTaiNgayLapTuc() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String matKhau = "runtime-" + UUID.randomUUID();
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(matKhau),
                 3L
         );
@@ -521,7 +522,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_kichHoatTaiKhoanChoNguoiDungTuChonMatKhau() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoai = uniquePhone();
         String matKhauNguoiDungTuChon = "MatKhauDoNguoiDungTuChon-" + UUID.randomUUID();
 
@@ -576,7 +577,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_maKichHoatHetHanKhongChoDatMatKhau() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
         String soDienThoai = uniquePhone();
         mockMvc.perform(post("/api/nguoi-dung")
                         .header("Authorization", "Bearer " + adminToken)
@@ -654,7 +655,7 @@ class NguoiDungQuanLyIntegrationTest {
                 """.formatted(uniquePhone());
 
         for (String token : List.of(
-                tokenCuaNguoiDung(2L, "0900000002"),
+                tokenCuaNguoiDung(1L, "0900000001"),
                 tokenCuaNguoiDung(3L, "0900000003"),
                 tokenCuaNguoiDung(4L, "0900000004"),
                 tokenCuaNguoiDung(5L, "0900000006")
@@ -680,7 +681,7 @@ class NguoiDungQuanLyIntegrationTest {
     @Test
     void FR_AUT_06_chiQuanTriHeThongMoiDuocDocDanhSachVaChiTietTaiKhoan() throws Exception {
         for (String token : List.of(
-                tokenCuaNguoiDung(2L, "0900000002"),
+                tokenCuaNguoiDung(1L, "0900000001"),
                 tokenCuaNguoiDung(3L, "0900000003"),
                 tokenCuaNguoiDung(4L, "0900000004"),
                 tokenCuaNguoiDung(5L, "0900000006")
@@ -701,7 +702,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_traVeThongBaoChoTaiKhoanKhongTonTai() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(get("/api/nguoi-dung/999")
                         .header("Authorization", "Bearer " + adminToken))
@@ -712,18 +713,17 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_traVeNhanVaiTroTuMayChuChoBieuMauTaiKhoan() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(get("/api/nguoi-dung/vai-tro")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].vaiTro").value("QTHT"))
-                .andExpect(jsonPath("$[0].tenVaiTro").value("Quản trị hệ thống"))
-                .andExpect(jsonPath("$[4].vaiTro").value("NGUOI_THUE"))
-                .andExpect(jsonPath("$[4].tenVaiTro").value("Người thuê"));
+                .andExpect(jsonPath("$[0].vaiTro").value("CHU"))
+                .andExpect(jsonPath("$[3].vaiTro").value("NGUOI_THUE"))
+                .andExpect(jsonPath("$[3].tenVaiTro").value("Người thuê"));
 
         for (String token : List.of(
-                tokenCuaNguoiDung(2L, "0900000002"),
+                tokenCuaNguoiDung(1L, "0900000001"),
                 tokenCuaNguoiDung(3L, "0900000003"),
                 tokenCuaNguoiDung(4L, "0900000004"),
                 tokenCuaNguoiDung(5L, "0900000006")
@@ -736,7 +736,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     @Test
     void FR_AUT_06_khongCoEndpointXoaTaiKhoan() throws Exception {
-        String adminToken = tokenCuaNguoiDung(1L, "0900000001");
+        String adminToken = tokenCuaNguoiDung(2L, "0900000002");
 
         mockMvc.perform(delete("/api/nguoi-dung/3")
                         .header("Authorization", "Bearer " + adminToken))
@@ -744,68 +744,23 @@ class NguoiDungQuanLyIntegrationTest {
     }
 
     private void seedNguoiDung() {
-        jdbcTemplate.update(
-                """
-                        INSERT INTO NGUOI_DUNG(
-                            id, ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai,
-                            phien_ban_token, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                1L, "Quản trị hệ thống", "0900000001",
-                "pbkdf2$150000$dBvJksg+uY4X7XPHzZCGJw==$LLEsgCWlkPoD3bBs5dTXSewrPQXhxtLHR8sg99n0QqQ=",
-                "QTHT", "HOAT_DONG", 0, 0, null, null
-        );
-        jdbcTemplate.update(
-                """
-                        INSERT INTO NGUOI_DUNG(
-                            id, ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai,
-                            phien_ban_token, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                2L, "Chủ sở hữu mẫu", "0900000002",
-                "pbkdf2$150000$pc0t5RDv/3OyspI0R4Z3EQ==$biqz2zQLERpxpvAF/n0XaZqXNJCwkn6VQ5vNwgmPiGU=",
-                "CHU", "HOAT_DONG", 0, 0, null, null
-        );
-        jdbcTemplate.update(
-                """
-                        INSERT INTO NGUOI_DUNG(
-                            id, ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai,
-                            phien_ban_token, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                3L, "Quản lý Toà A", "0900000003",
-                "pbkdf2$150000$+aF60RUSKCLImBQfsOY6GA==$aTTa/0C03Kj9hFxepucSCVc+b0XfXl9IoCstDdFjbuQ=",
-                "QUAN_LY", "HOAT_DONG", 0, 0, null, null
-        );
-        jdbcTemplate.update(
-                """
-                        INSERT INTO NGUOI_DUNG(
-                            id, ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai,
-                            phien_ban_token, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                4L, "Thợ sửa chữa mẫu", "0900000004",
-                "pbkdf2$150000$D9RILQhZzX1iGw1zo359Gg==$Mn7bqDlQ+IMcVI2Cz7mVWDys/A/LxSsqWCB2HD3Ljfc=",
-                "THO", "HOAT_DONG", 0, 0, null, null
-        );
-        jdbcTemplate.update(
-                """
-                        INSERT INTO NGUOI_DUNG(
-                            id, ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai,
-                            phien_ban_token, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                5L, "Người thuê mẫu", "0900000006",
-                "pbkdf2$150000$mWjKLFx22XqiFMknpYRNWA==$SlG5dhkkjfyl1JKyRqKlGn8HhBdg0B8vRcw72bXCO7o=",
-                "NGUOI_THUE", "HOAT_DONG", 0, 0, null, null
-        );
+        com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, 1L, "Quản trị hệ thống", "0900000001", "pbkdf2$150000$dBvJksg+uY4X7XPHzZCGJw==$LLEsgCWlkPoD3bBs5dTXSewrPQXhxtLHR8sg99n0QqQ=",
+                "QTHT", "HOAT_DONG", 0, 0, null, null, null);
+        com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, 2L, "Chủ sở hữu mẫu", "0900000002", "pbkdf2$150000$pc0t5RDv/3OyspI0R4Z3EQ==$biqz2zQLERpxpvAF/n0XaZqXNJCwkn6VQ5vNwgmPiGU=",
+                "CHU", "HOAT_DONG", 0, 0, null, null, null);
+        com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, 3L, "Quản lý Toà A", "0900000003", "pbkdf2$150000$+aF60RUSKCLImBQfsOY6GA==$aTTa/0C03Kj9hFxepucSCVc+b0XfXl9IoCstDdFjbuQ=",
+                "QUAN_LY", "HOAT_DONG", 0, 0, null, null, null);
+        com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, 4L, "Thợ sửa chữa mẫu", "0900000004", "pbkdf2$150000$D9RILQhZzX1iGw1zo359Gg==$Mn7bqDlQ+IMcVI2Cz7mVWDys/A/LxSsqWCB2HD3Ljfc=",
+                "THO", "HOAT_DONG", 0, 0, null, null, null);
+        com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, 5L, "Người thuê mẫu", "0900000006", "pbkdf2$150000$mWjKLFx22XqiFMknpYRNWA==$SlG5dhkkjfyl1JKyRqKlGn8HhBdg0B8vRcw72bXCO7o=",
+                "NGUOI_THUE", "HOAT_DONG", 0, 0, null, null, null);
     }
 
     private Long seedNguoiThue(String hoTen, String soDienThoai, String soGiayTo) {
         jdbcTemplate.update(
                 """
-                        INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru)
-                        VALUES (?, DATE '1995-01-01', ?, ?, 'Hà Nội', 'CHUA_KHAI_BAO')
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru)
+                        VALUES (1, ?, DATE '1995-01-01', ?, ?, 'Hà Nội', 'CHUA_KHAI_BAO')
                         """,
                 hoTen,
                 soDienThoai,
@@ -824,7 +779,7 @@ class NguoiDungQuanLyIntegrationTest {
 
     private String tokenCuaNguoiDung(Long nguoiDungId, String soDienThoai, String matKhau) throws Exception {
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(matKhau),
                 nguoiDungId
         );

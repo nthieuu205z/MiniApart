@@ -32,7 +32,7 @@ class XacThucServiceTest {
         String runtimePassword = taoMatKhauRuntime();
         TestNguoiDungRepository repository = new TestNguoiDungRepository(taoNguoiDungDangNhap(passwordHasher, runtimePassword));
         JwtTokenService jwtTokenService = mock(JwtTokenService.class);
-        when(jwtTokenService.createToken(any(), eq(1))).thenReturn("token-sau-khi-mo-khoa");
+        when(jwtTokenService.createToken(any())).thenReturn("token-sau-khi-mo-khoa");
         when(jwtTokenService.tokenTtlSeconds()).thenReturn(1800L);
         XacThucService service = new XacThucService(repository, passwordHasher, jwtTokenService, clock);
 
@@ -131,7 +131,7 @@ class XacThucServiceTest {
         String runtimePassword = taoMatKhauRuntime();
         TestNguoiDungRepository repository = new TestNguoiDungRepository(taoNguoiDungDangNhap(passwordHasher, runtimePassword));
         JwtTokenService jwtTokenService = mock(JwtTokenService.class);
-        when(jwtTokenService.createToken(any(), eq(0))).thenReturn("token-hop-le");
+        when(jwtTokenService.createToken(any())).thenReturn("token-hop-le");
         when(jwtTokenService.tokenTtlSeconds()).thenReturn(1800L);
         XacThucService service = new XacThucService(repository, passwordHasher, jwtTokenService, clock);
 
@@ -266,6 +266,10 @@ class XacThucServiceTest {
         @Override
         public void capNhatDangNhapSai(Long nguoiDungId, int soLanSai, Instant lanSaiDauTien) {
             nguoiDungDangNhap = capNhat(soLanSai, lanSaiDauTien, null, nguoiDungDangNhap.phienBanToken());
+        }
+
+        @Override
+        public void datChonLuc(Long nguoiDungId) {
         }
 
         @Override

@@ -412,7 +412,7 @@ class MigrationUpgradeHistoryIntegrationTest {
 
         // Thử nghiệm tạo phòng, hợp đồng và biên bản bàn giao có chi tiết khấu trừ
         jdbc.update("INSERT INTO PHONG (id, toa_nha_id, so_phong, tang, dien_tich, suc_chua, gia_thue_mac_dinh, loai_phong, trang_thai) VALUES (1010, 1, 'P.888', 8, 30.0, 2, 5000000.00, 'Khép kín', 'TRONG')");
-        jdbc.update("INSERT INTO NGUOI_THUE (id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (88, 'Nguyễn Văn A', '1995-01-01', '0988888888', '123456789012', 'Hà Nội')");
+        jdbc.update("INSERT INTO NGUOI_THUE (to_chuc_id, id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 88, 'Nguyễn Văn A', '1995-01-01', '0988888888', '123456789012', 'Hà Nội')");
         jdbc.update("INSERT INTO HOP_DONG (id, phong_id, nguoi_thue_id, ngay_bat_dau, ngay_ket_thuc, gia_thue, tien_coc, so_ngay_bao_truoc, trang_thai) VALUES (888, 1010, 88, '2026-01-01', '2026-12-31', 5000000.00, 5000000.00, 30, 'HIEU_LUC')");
 
         // Lập biên bản bàn giao
@@ -540,9 +540,9 @@ class MigrationUpgradeHistoryIntegrationTest {
         strategy.migrate(flywayA);
 
         // Chèn dữ liệu biên bản ở Schema A
-        jdbc.update("INSERT INTO " + schemaA + ".toa_nha (id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang) VALUES (1, 'TN-A', 'Toà A', 'HN', 5, 25, 7, '9704000000000001', 100000.00, '970422') ON CONFLICT (id) DO NOTHING");
+        jdbc.update("INSERT INTO " + schemaA + ".toa_nha (to_chuc_id, id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang) VALUES (1, 1, 'TN-A', 'Toà A', 'HN', 5, 25, 7, '9704000000000001', 100000.00, '970422') ON CONFLICT (id) DO NOTHING");
         jdbc.update("INSERT INTO " + schemaA + ".phong (id, toa_nha_id, so_phong, tang, dien_tich, suc_chua, gia_thue_mac_dinh, loai_phong, trang_thai) VALUES (101, 1, 'P.101', 1, 30.0, 2, 5000000.00, 'VIP', 'TRONG') ON CONFLICT (id) DO NOTHING");
-        jdbc.update("INSERT INTO " + schemaA + ".nguoi_thue (id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 'Khách A', '1995-01-01', '0911111111', '123456789001', 'HN') ON CONFLICT (id) DO NOTHING");
+        jdbc.update("INSERT INTO " + schemaA + ".nguoi_thue (to_chuc_id, id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 1, 'Khách A', '1995-01-01', '0911111111', '123456789001', 'HN') ON CONFLICT (id) DO NOTHING");
         jdbc.update("INSERT INTO " + schemaA + ".hop_dong (id, phong_id, nguoi_thue_id, ngay_bat_dau, ngay_ket_thuc, gia_thue, tien_coc, so_ngay_bao_truoc, trang_thai) VALUES (1, 101, 1, '2026-01-01', '2026-12-31', 5000000.00, 5000000.00, 30, 'HIEU_LUC') ON CONFLICT (id) DO NOTHING");
         jdbc.update("INSERT INTO " + schemaA + ".bien_ban_ban_giao_tai_san (id, hop_dong_id, phong_id, loai_bien_ban, ngay_thuc_hien, nguoi_lap_id, tong_tien_khau_tru) VALUES (1, 1, 101, 'TRA_PHONG', '2026-03-01', 1, 500000.00) ON CONFLICT (id) DO NOTHING");
         jdbc.update("INSERT INTO " + schemaA + ".chi_tiet_bien_ban_tai_san (id, bien_ban_id, ten_tai_san, so_luong, tinh_trang_luc_giao, tinh_trang_luc_tra, tien_khau_tru, ly_do_khau_tru) VALUES (1, 1, 'Tủ lạnh', 1, 'Tốt', 'Nứt khay', 500000.00, 'Nứt khay') ON CONFLICT (id) DO NOTHING");
@@ -900,9 +900,9 @@ class MigrationUpgradeHistoryIntegrationTest {
         assertThat(v59Applied).isTrue();
 
         // 4. Kiểm chứng đọc, lưu draft, chốt và ghi nhận ký qua HopDongHoSoRepository thật
-        jdbc.update("INSERT INTO TOA_NHA (id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang) VALUES (1, 'TN-V58', 'Toà V58', 'HN', 5, 25, 7, '9704000000000001', 100000.00, '970422') ON CONFLICT DO NOTHING");
+        jdbc.update("INSERT INTO TOA_NHA (to_chuc_id, id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang) VALUES (1, 1, 'TN-V58', 'Toà V58', 'HN', 5, 25, 7, '9704000000000001', 100000.00, '970422') ON CONFLICT DO NOTHING");
         jdbc.update("INSERT INTO PHONG (id, toa_nha_id, so_phong, tang, dien_tich, suc_chua, gia_thue_mac_dinh, loai_phong, trang_thai) VALUES (101, 1, 'P.101', 1, 30.0, 2, 4500000.00, 'Khép kín', 'TRONG') ON CONFLICT DO NOTHING");
-        jdbc.update("INSERT INTO NGUOI_THUE (id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (10, 'Trần Khách Hàng', '1995-01-01', '0912345678', '001200001111', 'HN') ON CONFLICT DO NOTHING");
+        jdbc.update("INSERT INTO NGUOI_THUE (to_chuc_id, id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 10, 'Trần Khách Hàng', '1995-01-01', '0912345678', '001200001111', 'HN') ON CONFLICT DO NOTHING");
         jdbc.update("INSERT INTO HOP_DONG (id, phong_id, nguoi_thue_id, ngay_bat_dau, ngay_ket_thuc, gia_thue, tien_coc, so_ngay_bao_truoc, trang_thai) VALUES (100, 101, 10, '2026-11-01', '2027-11-01', 4500000.00, 4500000.00, 30, 'CHO_KY') ON CONFLICT DO NOTHING");
 
         HopDongHoSoRepository repo = new HopDongHoSoRepository(jdbc);

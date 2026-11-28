@@ -16,6 +16,13 @@ public class AuthErrorWriter {
         this.objectMapper = objectMapper;
     }
 
+    public void writeMa(HttpServletResponse response, int status, String ma, String message) throws IOException {
+        response.setStatus(status);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        objectMapper.writeValue(response.getWriter(), java.util.Map.of("ma", ma, "thongBao", message));
+    }
+
     public void write(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

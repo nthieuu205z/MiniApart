@@ -62,14 +62,11 @@ class HopDongNghiepVuMoRongIntegrationTest {
     @BeforeEach
     void resetDatabase() {
         jdbcTemplate.update("DELETE FROM NGUOI_DUNG WHERE id > 5");
-        jdbcTemplate.update(
-                """
+        jdbcTemplate.update("DELETE FROM TAI_KHOAN WHERE id NOT IN (SELECT tai_khoan_id FROM NGUOI_DUNG)");
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("""
                 UPDATE NGUOI_DUNG
-                SET phien_ban_token = 0,
-                    so_lan_sai = 0,
-                    lan_sai_dau_tien = NULL,
-                    khoa_den = NULL,
-                    trang_thai = 'HOAT_DONG',
+                SET phien_ban_token = 0, trang_thai = 'HOAT_DONG',
                     nguoi_thue_id = NULL
                 WHERE id IN (1, 2, 3, 4, 5)
                 """
@@ -554,8 +551,8 @@ class HopDongNghiepVuMoRongIntegrationTest {
     private Long themNguoiThue(String hoTen, String sdt, String soGiayTo) {
         return jdbcTemplate.queryForObject(
                 """
-                INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
-                VALUES (?, DATE '1995-01-01', ?, ?, 'Hà Nội')
+                INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
+                VALUES (1, ?, DATE '1995-01-01', ?, ?, 'Hà Nội')
                 RETURNING id
                 """,
                 Long.class,
@@ -598,7 +595,7 @@ class HopDongNghiepVuMoRongIntegrationTest {
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String runtimePassword = "runtime-" + UUID.randomUUID();
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(runtimePassword),
                 nguoiDungId
         );

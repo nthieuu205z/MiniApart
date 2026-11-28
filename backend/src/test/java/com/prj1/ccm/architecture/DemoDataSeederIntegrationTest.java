@@ -214,8 +214,8 @@ class DemoDataSeederIntegrationTest {
         // 1. Tạo toà nhà 1
         jdbc.update(
                 """
-                        INSERT INTO TOA_NHA (id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang)
-                        VALUES (1, 'TN-A', 'Toà Thật Của Khách', 'Hà Nội', 6, 25, 7, '9704000000000101', 150000.00, '970422')
+                        INSERT INTO TOA_NHA (to_chuc_id, id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, tk_ngan_hang, nguong_that_thoat, ma_ngan_hang)
+                        VALUES (1, 1, 'TN-A', 'Toà Thật Của Khách', 'Hà Nội', 6, 25, 7, '9704000000000101', 150000.00, '970422')
                         """);
 
         // 2. Tạo các kịch bản dịch vụ thật trùng tên:

@@ -97,6 +97,7 @@ public class NguoiOCungService {
 
         NguoiThue nt = nguoiThueRepository.findById(yeuCau.nguoiThueId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ người thuê."));
+        nguoiThueRepository.kiemTraThuocToChuc(nt.id(), nguoiDung != null ? nguoiDung.toChucId() : null);
 
         boolean laNguoiThue = nguoiDung != null && nguoiDung.vaiTro() == VaiTro.NGUOI_THUE;
         String trangThai = laNguoiThue ? "CHO_DUYET" : "DA_DUYET";
@@ -309,7 +310,9 @@ public class NguoiOCungService {
                     VaiTro.NGUOI_THUE,
                     TrangThaiNguoiDung.HOAT_DONG,
                     1,
-                    nt.id()
+                    nt.id(),
+                    null,
+                    nguoiDung.toChucId()
             );
             nguoiDungRepository.insert(account);
 

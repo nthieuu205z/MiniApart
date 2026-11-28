@@ -18,7 +18,8 @@ public class DanhSachThoController {
     @GetMapping("/api/yeu-cau-sua-chua/tho")
     public List<Tho> danhSach(@RequestParam Long toaNhaId, HttpServletRequest request) {
         phanQuyen.layToaNhaNeuNhanVienDuocXem((NguoiDung) request.getAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE), toaNhaId);
-        return jdbc.query("SELECT id,ho_ten,so_dien_thoai FROM NGUOI_DUNG WHERE vai_tro='THO' AND trang_thai='HOAT_DONG' ORDER BY ho_ten,id",
-                (rs, n) -> new Tho(rs.getLong(1), rs.getString(2), rs.getString(3)));
+        NguoiDung nguoiDung = (NguoiDung) request.getAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE);
+        return jdbc.query("SELECT id,ho_ten,so_dien_thoai FROM NGUOI_DUNG WHERE vai_tro='THO' AND trang_thai='HOAT_DONG' AND to_chuc_id=? ORDER BY ho_ten,id",
+                (rs, n) -> new Tho(rs.getLong(1), rs.getString(2), rs.getString(3)), nguoiDung.toChucId());
     }
 }

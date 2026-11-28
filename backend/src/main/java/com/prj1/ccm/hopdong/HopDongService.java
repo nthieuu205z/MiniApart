@@ -456,6 +456,7 @@ public class HopDongService {
         phanQuyenToaService.layToaNhaNeuNhanVienDuocXem(nguoiDung, phong.toaNhaId());
         NguoiThue nguoiThue = nguoiThueRepository.findById(yeuCau.nguoiThueId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        nguoiThueRepository.kiemTraThuocToChuc(nguoiThue.id(), nguoiDung.toChucId());
 
         BigDecimal giaThue = chuanHoaSoKhongAm(yeuCau.giaThue());
         BigDecimal tienCoc = chuanHoaSoKhongAm(yeuCau.tienCoc());

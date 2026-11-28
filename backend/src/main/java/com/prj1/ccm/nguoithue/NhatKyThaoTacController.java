@@ -37,6 +37,12 @@ public class NhatKyThaoTacController {
         }
         StringBuilder where = new StringBuilder(" WHERE 1=1");
         List<Object> args = new ArrayList<>();
+        if (user.vaiTro() == VaiTro.QTHT) {
+            where.append(" AND n.to_chuc_id IS NULL"); // H11: QTHT chỉ thấy nhật ký nền tảng
+        } else {
+            where.append(" AND n.to_chuc_id = ?");
+            args.add(user.toChucId());
+        }
         if (user.vaiTro() == VaiTro.CHU) {
             if (toaNhaId != null && !Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id=? AND toa_nha_id=?)", Boolean.class, user.id(), toaNhaId))) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN);

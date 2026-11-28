@@ -45,7 +45,7 @@ public class QuanLyNguoiDungService {
     @Transactional(readOnly = true)
     public List<ThongTinQuanLyNguoiDung> danhSach(NguoiDung nguoiDung) {
         kiemTraQuanTriHeThong(nguoiDung);
-        return nguoiDungRepository.findAll().stream()
+        return nguoiDungRepository.findAllTrongToChuc(nguoiDung.toChucId()).stream()
                 .map(this::toThongTinQuanLyNguoiDung)
                 .toList();
     }
@@ -53,13 +53,14 @@ public class QuanLyNguoiDungService {
     @Transactional(readOnly = true)
     public ThongTinQuanLyNguoiDung chiTiet(Long nguoiDungId, NguoiDung nguoiDung) {
         kiemTraQuanTriHeThong(nguoiDung);
-        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId));
+        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId, nguoiDung));
     }
 
     @Transactional(readOnly = true)
     public List<ThongTinVaiTro> danhSachVaiTro(NguoiDung nguoiDung) {
         kiemTraQuanTriHeThong(nguoiDung);
         return Arrays.stream(VaiTro.values())
+                .filter(vaiTro -> vaiTro != VaiTro.QTHT)
                 .map(ThongTinVaiTro::tuVaiTro)
                 .toList();
     }
@@ -73,9 +74,9 @@ public class QuanLyNguoiDungService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại đã được sử dụng");
         }
 
-        List<Long> toaNhaIds = chuanHoaToaNhaIds(yeuCau.toaNhaIds());
+        List<Long> toaNhaIds = chuanHoaToaNhaIds(yeuCau.toaNhaIds(), nguoiDung);
         kiemTraPhanQuyenToaTheoVaiTro(yeuCau.vaiTro(), toaNhaIds);
-        Long nguoiThueId = chuanHoaNguoiThueId(yeuCau, null);
+        Long nguoiThueId = chuanHoaNguoiThueId(yeuCau, null, nguoiDung);
         NguoiDung moi = new NguoiDung(
                 null,
                 yeuCau.hoTen(),
@@ -84,7 +85,9 @@ public class QuanLyNguoiDungService {
                 yeuCau.vaiTro(),
                 TrangThaiNguoiDung.HOAT_DONG,
                 0,
-                nguoiThueId
+                nguoiThueId,
+                null,
+                nguoiDung.toChucId()
         );
         Long nguoiDungId;
         try {
@@ -93,7 +96,7 @@ public class QuanLyNguoiDungService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_NGUOI_THUE_DA_GAN, exception);
         }
         nguoiDungRepository.capNhatQuyenToa(nguoiDungId, toaNhaIds);
-        NguoiDung nguoiDungMoi = layNguoiDung(nguoiDungId);
+        NguoiDung nguoiDungMoi = layNguoiDung(nguoiDungId, nguoiDung);
         kichHoatTaiKhoanService.taoMaKichHoat(nguoiDungMoi);
         return toThongTinQuanLyNguoiDung(nguoiDungMoi);
     }
@@ -102,7 +105,7 @@ public class QuanLyNguoiDungService {
     public ThongTinQuanLyNguoiDung capNhat(Long nguoiDungId, YeuCauQuanLyNguoiDung yeuCau, NguoiDung nguoiDung) {
         kiemTraQuanTriHeThong(nguoiDung);
         xacThucYeuCau(yeuCau);
-        NguoiDung hienTai = layNguoiDung(nguoiDungId);
+        NguoiDung hienTai = layNguoiDung(nguoiDungId, nguoiDung);
         List<Long> toaNhaIdsCu = nguoiDungRepository.findPhanQuyenToaIds(nguoiDungId);
         String soDienThoai = SoDienThoaiKey.tu(yeuCau.soDienThoai());
 
@@ -111,9 +114,9 @@ public class QuanLyNguoiDungService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Số điện thoại đã được sử dụng");
         }
 
-        List<Long> toaNhaIds = chuanHoaToaNhaIds(yeuCau.toaNhaIds());
+        List<Long> toaNhaIds = chuanHoaToaNhaIds(yeuCau.toaNhaIds(), nguoiDung);
         kiemTraPhanQuyenToaTheoVaiTro(yeuCau.vaiTro(), toaNhaIds);
-        Long nguoiThueId = chuanHoaNguoiThueId(yeuCau, nguoiDungId);
+        Long nguoiThueId = chuanHoaNguoiThueId(yeuCau, nguoiDungId, nguoiDung);
         if (!hienTai.soDienThoai().equals(soDienThoai)) {
             nguoiDungRepository.capNhatSoDienThoaiDangNhap(
                     SoDienThoaiKey.tu(hienTai.soDienThoai()),
@@ -132,19 +135,20 @@ public class QuanLyNguoiDungService {
                     "vaiTro=" + hienTai.vaiTro() + ";toaNhaIds=" + toaNhaIdsCu + ";nguoiThueId=" + hienTai.nguoiThueId(),
                     "vaiTro=" + yeuCau.vaiTro() + ";toaNhaIds=" + toaNhaIds + ";nguoiThueId=" + nguoiThueId);
         }
-        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId));
+        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId, nguoiDung));
     }
 
     @Transactional
     public ThongTinQuanLyNguoiDung khoa(Long nguoiDungId, NguoiDung nguoiDung) {
         kiemTraQuanTriHeThong(nguoiDung);
-        layNguoiDung(nguoiDungId);
+        layNguoiDung(nguoiDungId, nguoiDung);
         nguoiDungRepository.khoaNguoiDung(nguoiDungId);
-        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId));
+        return toThongTinQuanLyNguoiDung(layNguoiDung(nguoiDungId, nguoiDung));
     }
 
+    /** H13: QTHT không còn quản lý người dùng nghiệp vụ; Chủ làm trong tổ chức của mình tới khi S3 thay bằng màn Thành viên. */
     private void kiemTraQuanTriHeThong(NguoiDung nguoiDung) {
-        if (nguoiDung == null || nguoiDung.vaiTro() != VaiTro.QTHT) {
+        if (nguoiDung == null || nguoiDung.vaiTro() != VaiTro.CHU) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
     }
@@ -153,17 +157,19 @@ public class QuanLyNguoiDungService {
         if (yeuCau == null
                 || yeuCau.hoTen() == null || yeuCau.hoTen().isBlank()
                 || yeuCau.soDienThoai() == null || yeuCau.soDienThoai().isBlank()
-                || yeuCau.vaiTro() == null) {
+                || yeuCau.vaiTro() == null
+                || yeuCau.vaiTro() == VaiTro.QTHT) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Yêu cầu không hợp lệ");
         }
     }
 
-    private NguoiDung layNguoiDung(Long nguoiDungId) {
+    private NguoiDung layNguoiDung(Long nguoiDungId, NguoiDung nguoiGoi) {
         return nguoiDungRepository.findById(nguoiDungId)
+                .filter(thanhVien -> java.util.Objects.equals(thanhVien.toChucId(), nguoiGoi.toChucId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private List<Long> chuanHoaToaNhaIds(List<Long> toaNhaIds) {
+    private List<Long> chuanHoaToaNhaIds(List<Long> toaNhaIds, NguoiDung nguoiGoi) {
         if (toaNhaIds == null || toaNhaIds.isEmpty()) {
             return List.of();
         }
@@ -173,7 +179,8 @@ public class QuanLyNguoiDungService {
             if (toaNhaId == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Yêu cầu không hợp lệ");
             }
-            if (toaNhaRepository.findById(toaNhaId).isEmpty()) {
+            if (toaNhaRepository.findById(toaNhaId)
+                    .filter(toa -> java.util.Objects.equals(toa.toChucId(), nguoiGoi.toChucId())).isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             }
             uniqueIds.add(toaNhaId);
@@ -181,14 +188,14 @@ public class QuanLyNguoiDungService {
         return List.copyOf(uniqueIds);
     }
 
-    private Long chuanHoaNguoiThueId(YeuCauQuanLyNguoiDung yeuCau, Long nguoiDungId) {
+    private Long chuanHoaNguoiThueId(YeuCauQuanLyNguoiDung yeuCau, Long nguoiDungId, NguoiDung nguoiGoi) {
         if (yeuCau.vaiTro() != VaiTro.NGUOI_THUE) {
             return null;
         }
         if (yeuCau.nguoiThueId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, THONG_BAO_NGUOI_THUE_BAT_BUOC);
         }
-        if (!nguoiDungRepository.existsNguoiThueById(yeuCau.nguoiThueId())) {
+        if (!nguoiDungRepository.existsNguoiThueById(yeuCau.nguoiThueId(), nguoiGoi.toChucId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         if (nguoiDungRepository.existsNguoiDungByNguoiThueIdExceptId(yeuCau.nguoiThueId(), nguoiDungId)) {

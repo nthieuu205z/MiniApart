@@ -30,12 +30,14 @@ public class QuanLyBaoGiaController {
     }
 
     @GetMapping("/{id}/bao-gia")
-    public List<BaoGiaSuaChua> layDanhSachBaoGia(@PathVariable Long id) {
+    public List<BaoGiaSuaChua> layDanhSachBaoGia(@PathVariable Long id, HttpServletRequest request) {
+        thoDashboardService.kiemTraQuyenXemYeuCau(layNguoiDung(request), id);
         return baoGiaSuaChuaRepository.findByYeuCauId(id);
     }
 
     @GetMapping("/{id}/thanh-toan-tho")
-    public List<ThanhToanTho> layDanhSachThanhToan(@PathVariable Long id) {
+    public List<ThanhToanTho> layDanhSachThanhToan(@PathVariable Long id, HttpServletRequest request) {
+        thoDashboardService.kiemTraQuyenXemYeuCau(layNguoiDung(request), id);
         return thanhToanThoRepository.findByYeuCauId(id);
     }
 

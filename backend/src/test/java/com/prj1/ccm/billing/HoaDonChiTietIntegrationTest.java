@@ -101,15 +101,16 @@ class HoaDonChiTietIntegrationTest {
         jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP");
         jdbcTemplate.update("UPDATE NGUOI_DUNG SET nguoi_thue_id = NULL WHERE id = 5");
         jdbcTemplate.update("UPDATE NGUOI_DUNG SET vai_tro = CASE id WHEN 1 THEN 'QTHT' WHEN 2 THEN 'CHU' WHEN 3 THEN 'QUAN_LY' WHEN 4 THEN 'THO' WHEN 5 THEN 'NGUOI_THUE' END WHERE id IN (1, 2, 3, 4, 5)");
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("UPDATE NGUOI_DUNG SET phien_ban_token = 0, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
         jdbcTemplate.update("UPDATE TOA_NHA SET so_ngay_han_tt = 7 WHERE id = 1");
 
         nguoiThueId = jdbcTemplate.queryForObject(
-                "INSERT INTO NGUOI_THUE (ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES ('Người thuê Nguyễn Ánh', DATE '1990-01-01', '0901000101', 'CC101', 'Hà Nội') RETURNING id",
+                "INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 'Người thuê Nguyễn Ánh', DATE '1990-01-01', '0901000101', 'CC101', 'Hà Nội') RETURNING id",
                 Long.class
         );
         otherNguoiThueId = jdbcTemplate.queryForObject(
-                "INSERT INTO NGUOI_THUE (ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES ('Nguoi thue 202', DATE '1991-02-02', '0901000202', 'CC202', 'Da Nang') RETURNING id",
+                "INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) VALUES (1, 'Nguoi thue 202', DATE '1991-02-02', '0901000202', 'CC202', 'Da Nang') RETURNING id",
                 Long.class
         );
         jdbcTemplate.update("UPDATE NGUOI_DUNG SET nguoi_thue_id = ? WHERE id = 5", nguoiThueId);
@@ -377,7 +378,7 @@ class HoaDonChiTietIntegrationTest {
 
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String runtimePassword = "runtime-" + UUID.randomUUID();
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?", passwordHasher.hash(runtimePassword), nguoiDungId);
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", passwordHasher.hash(runtimePassword), nguoiDungId);
         String body = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"soDienThoai\":\"%s\",\"matKhau\":\"%s\"}".formatted(soDienThoai, runtimePassword)))

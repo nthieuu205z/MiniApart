@@ -110,8 +110,8 @@ class MaQrChuyenKhoanIntegrationTest {
         );
         Long nguoiThueId = jdbcTemplate.queryForObject(
                 """
-                        INSERT INTO NGUOI_THUE (ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
-                        VALUES ('Nguoi thue ma QR', DATE '1990-01-01', '0906000101', 'CC600101', 'Da Nang')
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan)
+                        VALUES (1, 'Nguoi thue ma QR', DATE '1990-01-01', '0906000101', 'CC600101', 'Da Nang')
                         RETURNING id
                         """,
                 Long.class
@@ -353,7 +353,7 @@ class MaQrChuyenKhoanIntegrationTest {
 
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String runtimePassword = "runtime-" + UUID.randomUUID();
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?", passwordHasher.hash(runtimePassword), nguoiDungId);
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", passwordHasher.hash(runtimePassword), nguoiDungId);
         String body = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"soDienThoai\":\"%s\",\"matKhau\":\"%s\"}".formatted(soDienThoai, runtimePassword)))

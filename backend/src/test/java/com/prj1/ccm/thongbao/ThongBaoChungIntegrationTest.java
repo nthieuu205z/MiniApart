@@ -105,6 +105,7 @@ class ThongBaoChungIntegrationTest {
         jdbcTemplate.update("DELETE FROM NGUOI_THUE");
         jdbcTemplate.update("DELETE FROM PHONG");
         jdbcTemplate.update("DELETE FROM NGUOI_DUNG WHERE id > 5");
+        jdbcTemplate.update("DELETE FROM TAI_KHOAN WHERE id NOT IN (SELECT tai_khoan_id FROM NGUOI_DUNG)");
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id IN (2, 3, 4, 5)");
         jdbcTemplate.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id, toa_nha_id) VALUES (2, 1), (2, 2), (3, 1)");
         jdbcTemplate.update("UPDATE NGUOI_DUNG SET trang_thai = 'HOAT_DONG', phien_ban_token = 0 WHERE id IN (1, 2, 3, 4, 5)");
@@ -557,18 +558,7 @@ class ThongBaoChungIntegrationTest {
             String ngayBatDau
     ) {
         Long tenant = taoNguoiThue(ten);
-        Long account = jdbcTemplate.queryForObject(
-                """
-                        INSERT INTO NGUOI_DUNG(ho_ten, so_dien_thoai, mat_khau_hash, vai_tro, trang_thai, nguoi_thue_id)
-                        VALUES (?, ?, 'placeholder', 'NGUOI_THUE', ?, ?)
-                        RETURNING id
-                        """,
-                Long.class,
-                ten,
-                phone,
-                trangThaiTaiKhoan,
-                tenant
-        );
+        Long account = com.prj1.ccm.support.TaiKhoanThu.tao(jdbcTemplate, ten, phone, "placeholder", "NGUOI_THUE", trangThaiTaiKhoan, tenant);
         taoHopDong(tenant, toaNhaId, soPhong, tang, ngayBatDau);
         return account;
     }
@@ -581,8 +571,8 @@ class ThongBaoChungIntegrationTest {
         String suffix = Integer.toUnsignedString(UUID.randomUUID().hashCode());
         return jdbcTemplate.queryForObject(
                 """
-                        INSERT INTO NGUOI_THUE(ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru)
-                        VALUES (?, DATE '1995-01-01', ?, ?, 'Hà Nội', 'CHUA_KHAI_BAO')
+                        INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan, trang_thai_luu_tru)
+                        VALUES (1, ?, DATE '1995-01-01', ?, ?, 'Hà Nội', 'CHUA_KHAI_BAO')
                         RETURNING id
                         """,
                 Long.class,
@@ -617,7 +607,7 @@ class ThongBaoChungIntegrationTest {
 
     private String login(Long id, String phone) throws Exception {
         String password = "runtime-" + UUID.randomUUID();
-        jdbcTemplate.update("UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?", passwordHasher.hash(password), id);
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)", passwordHasher.hash(password), id);
         String body = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"soDienThoai\":\"%s\",\"matKhau\":\"%s\"}".formatted(phone, password)))

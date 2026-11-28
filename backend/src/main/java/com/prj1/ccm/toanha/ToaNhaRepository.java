@@ -18,15 +18,13 @@ public class ToaNhaRepository {
 
     public List<ToaNha> findAllVisibleByNguoiDung(NguoiDung nguoiDung) {
         if (nguoiDung.vaiTro() == VaiTro.QTHT) {
-            return jdbcTemplate.query(
-                    cauLenhToaNhaCoBan() + " ORDER BY id",
-                    (resultSet, rowNum) -> mapToaNha(resultSet)
-            );
+            return List.of(); // H12: QTHT không đọc dữ liệu nghiệp vụ của tổ chức nào
         }
 
         return jdbcTemplate.query(
                 cauLenhToaNhaCoBan()
                         + """
+                           AND to_chuc_id = ?
                            AND EXISTS (
                                SELECT 1
                                FROM PHAN_QUYEN_TOA p
@@ -36,6 +34,7 @@ public class ToaNhaRepository {
                            ORDER BY id
                            """,
                 (resultSet, rowNum) -> mapToaNha(resultSet),
+                nguoiDung.toChucId(),
                 nguoiDung.id()
         );
     }
@@ -50,14 +49,15 @@ public class ToaNhaRepository {
                 .findFirst();
     }
 
-    public boolean existsByMaToa(String maToa) {
+    public boolean existsByMaToa(Long toChucId, String maToa) {
         Integer dem = jdbcTemplate.queryForObject(
                 """
                         SELECT COUNT(*)
                         FROM TOA_NHA
-                        WHERE ma_toa = ?
+                        WHERE to_chuc_id = ? AND ma_toa = ?
                         """,
                 Integer.class,
+                toChucId,
                 maToa
         );
         return dem != null && dem > 0;
@@ -70,9 +70,11 @@ public class ToaNhaRepository {
                         FROM TOA_NHA
                         WHERE ma_toa = ?
                           AND id <> ?
+                          AND to_chuc_id = (SELECT to_chuc_id FROM TOA_NHA WHERE id = ?)
                         """,
                 Integer.class,
                 maToa,
+                toaNhaId,
                 toaNhaId
         );
         return dem != null && dem > 0;
@@ -82,12 +84,13 @@ public class ToaNhaRepository {
         return jdbcTemplate.queryForObject(
                 """
                         INSERT INTO TOA_NHA (
-                            ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, ma_ngan_hang, tk_ngan_hang, nguong_that_thoat, bat_buoc_anh_cong_to
+                            to_chuc_id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, ma_ngan_hang, tk_ngan_hang, nguong_that_thoat, bat_buoc_anh_cong_to
                         )
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         RETURNING id
                         """,
                 Long.class,
+                toaNha.toChucId(),
                 toaNha.maToa(),
                 toaNha.ten(),
                 toaNha.diaChi(),
@@ -158,7 +161,7 @@ public class ToaNhaRepository {
 
     private String cauLenhToaNhaCoBan() {
         return """
-                SELECT id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, ma_ngan_hang, tk_ngan_hang, nguong_that_thoat, bat_buoc_anh_cong_to
+                SELECT id, ma_toa, ten, dia_chi, so_tang, ngay_chot_so, so_ngay_han_tt, ma_ngan_hang, tk_ngan_hang, nguong_that_thoat, bat_buoc_anh_cong_to, to_chuc_id
                 FROM TOA_NHA
                 WHERE 1 = 1
                 """;
@@ -176,7 +179,8 @@ public class ToaNhaRepository {
                 resultSet.getString("ma_ngan_hang"),
                 resultSet.getString("tk_ngan_hang"),
                 resultSet.getBigDecimal("nguong_that_thoat"),
-                resultSet.getBoolean("bat_buoc_anh_cong_to")
+                resultSet.getBoolean("bat_buoc_anh_cong_to"),
+                resultSet.getLong("to_chuc_id")
         );
     }
 }

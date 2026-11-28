@@ -60,14 +60,10 @@ class DanhMucToaNhaIntegrationTest {
         jdbcTemplate.update("DELETE FROM LAN_DANG_NHAP_SAI");
         jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP");
         jdbcTemplate.update("DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id IN (2, 4, 5)");
-        jdbcTemplate.update(
-                """
+        jdbcTemplate.update("UPDATE TAI_KHOAN SET phien_ban_token = 0, so_lan_sai = 0, lan_sai_dau_tien = NULL, khoa_den = NULL, trang_thai = 'HOAT_DONG' WHERE id IN (1, 2, 3, 4, 5)");
+        jdbcTemplate.update("""
                         UPDATE NGUOI_DUNG
-                        SET phien_ban_token = 0,
-                            so_lan_sai = 0,
-                            lan_sai_dau_tien = NULL,
-                            khoa_den = NULL,
-                            trang_thai = 'HOAT_DONG'
+                        SET phien_ban_token = 0, trang_thai = 'HOAT_DONG'
                         WHERE id IN (1, 2, 3, 4, 5)
                         """
         );
@@ -365,7 +361,7 @@ class DanhMucToaNhaIntegrationTest {
     private String login(Long nguoiDungId, String soDienThoai) throws Exception {
         String runtimePassword = "runtime-" + UUID.randomUUID();
         jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET mat_khau_hash = ? WHERE id = ?",
+                "UPDATE TAI_KHOAN SET mat_khau_hash = ? WHERE id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)",
                 passwordHasher.hash(runtimePassword), nguoiDungId
         );
 
