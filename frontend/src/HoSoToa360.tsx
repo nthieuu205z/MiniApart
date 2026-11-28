@@ -19,6 +19,7 @@ import { Card } from './design/layout/Card'
 import type { TrangProps } from './dinhTuyen'
 import { Ngan } from './HoSoHopDong360'
 import { managementRequest } from './managementApi'
+import { CongTacDangToa } from './DangPhong'
 
 type KhoanNo = { hopDongId: number; conLai: number; han: string; khoa?: string }
 type DuLieu = {
@@ -244,7 +245,7 @@ export default function HoSoToa360({ token, vaiTro, mobile, thamSo, dieuHuong }:
           ]} />
           <div className="cols" style={{ alignItems: 'start' }}>
             <div className="side">{mobile ? canChuY : soDo}{mobile ? soDo : <KhoiGiaDichVu token={token} toaId={toa.id} />}{mobile ? <KhoiGiaDichVu token={token} toaId={toa.id} /> : null}</div>
-            <div className="side">{mobile ? null : canChuY}{antoan}</div>
+            <div className="side">{mobile ? null : canChuY}{antoan}<CongTacDangToa token={token} toaId={toa.id} /></div>
           </div>
           {mobile && nutViec ? <ChanDinh>{nutViec}</ChanDinh> : null}
         </>

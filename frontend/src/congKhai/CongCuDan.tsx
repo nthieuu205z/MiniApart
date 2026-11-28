@@ -14,7 +14,7 @@ export type CongCuDanProps = {
 
 /** Cổng cư dân `/dang-nhap`: giữ nguyên logic đăng nhập và trợ giúp tài khoản của App, chỉ đổi khung ngoài. */
 export default function CongCuDan({ form, setForm, onSubmit, dangDangNhap, dangTaiPhien, authError, healthError, onTroGiup }: CongCuDanProps) {
-  useEffect(() => { document.title = 'Đăng nhập — MiniApart' }, [])
+  useEffect(() => { document.title = 'Đăng nhập — Ardo' }, [])
   const troGiup = (e: { preventDefault: () => void }) => { e.preventDefault(); onTroGiup() }
   return (
     <section className="dn">

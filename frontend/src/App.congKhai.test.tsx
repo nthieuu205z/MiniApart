@@ -24,7 +24,7 @@ const dichVu = [
 const phong = (id: number, o: Record<string, unknown> = {}) => ({ id, soPhong: String(100 + id), toaNhaId: 1, tenToaNha: 'Toà An Nhiên', diaChiToaNha: 'Số 1, Hà Nội', tang: 1, dienTich: 22, sucChua: 2, giaThue: 3600000, loaiPhong: 'Studio', trangThai: 'TRONG', nhanTrangThai: '', tienIch: ['Điều hòa'], moTa: 'Phòng thoáng.', anhDaiDien: '/rooms/annhien_co_ban.webp', bangGiaDichVu: dichVu, ...o })
 const PHONG = [
   phong(1),
-  phong(2, { giaThue: 5600000, tienIch: ['Điều hoà', 'Ban công'], loaiPhong: 'Studio ban công' }),
+  phong(2, { giaThue: 5600000, tienIch: ['Điều hoà', 'Ban công'], loaiPhong: 'Studio ban công', anhDaiDien: '/api/public/anh/5', dsAnh: ['/api/public/anh/5', '/api/public/anh/6'] }),
   phong(3, { toaNhaId: 2, tenToaNha: 'Toà Bình Minh', diaChiToaNha: 'Số 2, Đà Nẵng', trangThai: 'DANG_THUE', giaThue: 3000000 }),
 ]
 const NGUOI: Record<VaiTro, { id: number; hoTen: string; soDienThoai: string; vaiTro: VaiTro; tenVaiTro: string }> = {
@@ -37,7 +37,7 @@ const NGUOI: Record<VaiTro, { id: number; hoTen: string; soDienThoai: string; va
 
 let posts: Array<{ url: string; body: Record<string, unknown> }> = []
 let vaiTroDangNhap: VaiTro = 'CHU'
-function mockFetch(opts: { me?: VaiTro; datLichLoi?: boolean } = {}) {
+function mockFetch(opts: { me?: VaiTro; datLichLoi?: boolean; chuaDangPhongNao?: boolean } = {}) {
   posts = []
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
@@ -45,8 +45,8 @@ function mockFetch(opts: { me?: VaiTro; datLichLoi?: boolean } = {}) {
     if (url === '/api/health') return json({ status: 'UP', database: 'UP' })
     if (url === '/api/auth/me') return opts.me ? json(NGUOI[opts.me]) : json({ thongBao: 'Chưa đăng nhập' }, 401)
     if (url === '/api/auth/login') return json({ token: 't', nguoiDung: NGUOI[vaiTroDangNhap] })
-    if (url === '/api/public/toa-nha') return json(TOA)
-    if (url.startsWith('/api/public/phong')) return json(PHONG)
+    if (url === '/api/public/toa-nha') return json(opts.chuaDangPhongNao ? [] : TOA)
+    if (url.startsWith('/api/public/phong')) return json(opts.chuaDangPhongNao ? [] : PHONG)
     if (url === '/api/public/dat-lich-hen') return opts.datLichLoi ? json({ thongBao: 'Phòng này vừa có người đặt.' }, 409) : json({ thanhCong: true, lichHenId: 99, thongBao: 'ok' }, 201)
     if (url === '/api/thong-bao') return json({ thongBao: [], soChuaDoc: 0 })
     return json({ thongBao: 'không có trong mock' }, 404)
@@ -122,6 +122,22 @@ describe('Phần công khai trong App', () => {
     await act(async () => { window.history.pushState({}, '', '/phong-trong/1'); window.dispatchEvent(new PopStateEvent('popstate')) })
     await cho(() => expect(container.querySelector('h1')?.textContent).toBe('Phòng 101'))
     expect(window.location.pathname).toBe('/phong-trong/1')
+  })
+
+  it('chưa tổ chức nào đăng phòng: /tim-phong hiện "Chưa có phòng nào đang đăng"', async () => {
+    await mount('/tim-phong', { chuaDangPhongNao: true })
+    await cho(() => expect(container.textContent).toContain('Chưa có phòng nào đang đăng'))
+    expect(container.textContent).not.toContain('Không có phòng nào khớp')
+  })
+
+  it('phòng có ảnh tải lên: thẻ dùng ảnh đầu, chi tiết có dải ảnh đổi được; toà chưa có ảnh hiện "Chưa có ảnh"', async () => {
+    await mount('/tim-phong?tatca=1')
+    await cho(() => expect(container.querySelector('[data-testid="card-phong-102"] img')?.getAttribute('src')).toBe('/api/public/anh/5'))
+    await act(async () => { window.history.pushState({}, '', '/phong-trong/2'); window.dispatchEvent(new PopStateEvent('popstate')) })
+    await cho(() => expect(container.querySelectorAll('.ct-dai button').length).toBe(2))
+    expect(container.querySelector('.ct-anh > img')?.getAttribute('src')).toBe('/api/public/anh/5')
+    await act(async () => (container.querySelector('.ct-dai button[aria-label="Xem ảnh 2"]') as HTMLElement).click())
+    expect(container.querySelector('.ct-anh > img')?.getAttribute('src')).toBe('/api/public/anh/6')
   })
 
   it('/kham-pha chuyển sang /tim-phong và giữ query', async () => {
