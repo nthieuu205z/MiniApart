@@ -1209,7 +1209,7 @@ export default function HopDongThaoTac({
                         <input
                           style={fieldStyle}
                           disabled={hoSo?.daCoHoSoChot}
-                          placeholder="Ví dụ: Nguyễn Văn Chủ / Công ty TNHH MiniApart"
+                          placeholder="Ví dụ: Nguyễn Văn Chủ / Công ty TNHH Ardo"
                           value={dossierForm.benATenChuThe || ''}
                           onChange={(e) => setDossierForm({ ...dossierForm, benATenChuThe: e.target.value })}
                         />
@@ -1629,8 +1629,8 @@ export default function HopDongThaoTac({
 
                           if (dossierForm.dieuKhoanTuyBien) {
                             setConfirmDialog({
-                              title: 'Nạp điều khoản mẫu chuẩn MiniApart',
-                              message: 'Hành động này sẽ thay thế nội dung điều khoản hiện tại bằng mẫu chuẩn MiniApart (12 điều khoản). Bạn có chắc muốn nạp lại?',
+                              title: 'Nạp điều khoản mẫu chuẩn Ardo',
+                              message: 'Hành động này sẽ thay thế nội dung điều khoản hiện tại bằng mẫu chuẩn Ardo (12 điều khoản). Bạn có chắc muốn nạp lại?',
                               confirmLabel: 'Nạp mẫu chuẩn',
                               onConfirm: () => {
                                 void napMau()
@@ -1642,7 +1642,7 @@ export default function HopDongThaoTac({
                           void napMau()
                         }}
                       >
-                        ⚡ Nạp điều khoản mẫu chuẩn MiniApart (12 điều khoản)
+                        ⚡ Nạp điều khoản mẫu chuẩn Ardo (12 điều khoản)
                       </button>
                     </div>
                   ) : null}

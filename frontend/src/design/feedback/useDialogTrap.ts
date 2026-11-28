@@ -7,7 +7,7 @@ export interface UseDialogTrapOptions {
 }
 
 /**
- * Hook chuẩn hóa accessibility cho mọi dialog / modal trong hệ thống MiniApart:
+ * Hook chuẩn hóa accessibility cho mọi dialog / modal trong hệ thống Ardo:
  * 1. Focus ban đầu vào phần tử tương tác đầu tiên hoặc hộp thoại
  * 2. Bẫy focus Tab / Shift+Tab tuần hoàn bên trong hộp thoại
  * 3. Phím Escape đóng dialog

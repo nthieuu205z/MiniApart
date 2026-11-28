@@ -86,30 +86,44 @@ describe('Phần công khai trong App', () => {
     window.history.replaceState({}, '', '/')
   })
 
-  it('"/" là trang chủ cho khách: một h1, số liệu từ API, không có khối chủ nhà, Cổng cư dân dẫn tới /dang-nhap', async () => {
+  it('"/" là landing Ardo cho khách: một h1, nút "Dùng thử miễn phí", lối sang /tim-phong và /dang-nhap, không còn tên cũ', async () => {
     await mount('/')
-    await cho(() => expect(container.textContent).toContain('2 phòng đang trống ở 2 toà'))
+    await cho(() => expect(container.querySelector('h1')?.textContent).toContain('Nhà cho thuê, hoá đơn tự tính'))
     expect(container.querySelectorAll('h1').length).toBe(1)
-    expect(container.querySelector('h1')?.textContent).toContain('Chỗ ở tử tế')
-    expect(container.textContent).not.toMatch(/chủ nhà|Zalo/i)
-    expect(container.textContent).not.toContain('Toà thử nghiệm')
-    expect(container.querySelector('header a.dau-cong')?.getAttribute('href')).toBe('/dang-nhap')
-    expect(container.querySelector('header a.dau-cong')?.textContent).toBe('Cổng cư dân')
+    expect(container.textContent).not.toMatch(new RegExp('Mini' + 'Apart'))
+    expect(container.querySelector('header a.nut[href="/dang-ky"]')?.textContent).toBe('Dùng thử miễn phí')
+    expect(container.querySelector('header a.dau-dn')?.getAttribute('href')).toBe('/dang-nhap')
     expect(container.querySelector('header nav a[href="/tim-phong"]')).not.toBeNull()
-    expect(document.querySelector('em.n, [style*="Newsreader"]')).toBeNull()
+    expect(container.querySelector('header img[src="/brand/ardo-logo-ngang.svg"]')).not.toBeNull()
   })
 
-  it.each(['CHU', 'QUAN_LY', 'QTHT', 'THO', 'NGUOI_THUE'] as VaiTro[])('đã đăng nhập vai %s vào "/": vẫn thấy trang chủ, nút "Vào trang của tôi" dẫn tới trang đầu theo vai', async (vai) => {
-    await mount('/', { me: vai })
-    await cho(() => expect(container.querySelector('header a.dau-cong')?.textContent).toContain('Vào trang của tôi'))
+  it('landing: đổi chỉ số điện thì hoá đơn tính lại, số lùi bị chặn', async () => {
+    await mount('/')
+    const dien = await vi.waitFor(() => { const i = container.querySelector('#so-dien') as HTMLInputElement; expect(i).not.toBeNull(); return i })
+    expect(container.querySelector('.to')?.textContent).toContain('3.736.000')
+    await act(async () => setValue(dien, '300'))
+    expect(container.querySelector('.to')?.textContent).toContain('3.461.000')
+    await act(async () => setValue(dien, '100'))
+    expect(container.querySelector('#loi-ghi')?.textContent).toContain('từ 288 trở lên')
+    expect(container.querySelector('.to')?.textContent).toContain('3.461.000') // giữ lần tính hợp lệ gần nhất
+  })
+
+  it('đã đăng nhập vào "/": vẫn thấy landing, không bị chuyển đi', async () => {
+    await mount('/', { me: 'CHU' })
+    await cho(() => expect(container.querySelector('h1')?.textContent).toContain('Nhà cho thuê'))
     expect(window.location.pathname).toBe('/')
-    expect(container.querySelector('h1')?.textContent).toContain('Chỗ ở tử tế')
+  })
+
+  it.each(['CHU', 'QUAN_LY', 'QTHT', 'THO', 'NGUOI_THUE'] as VaiTro[])('đã đăng nhập vai %s vào /tim-phong: nút "Vào trang của tôi" dẫn tới trang đầu theo vai', async (vai) => {
+    await mount('/tim-phong', { me: vai })
+    await cho(() => expect(container.querySelector('header a.dau-cong')?.textContent).toContain('Vào trang của tôi'))
+    expect(window.location.pathname).toBe('/tim-phong')
     expect(container.querySelector('header a.dau-cong')?.getAttribute('href')).toBe(TRANG_DAU[vai])
-    expect(container.querySelector('a[href="/dang-nhap"]')).toBeNull() // không còn lối vào cổng cư dân khi đã có phiên
+    expect(container.querySelector('header img[alt="Ardo"]')).not.toBeNull()
   })
 
   it('bấm "Vào trang của tôi" sang trang đầu của Chủ', async () => {
-    await mount('/', { me: 'CHU' })
+    await mount('/tim-phong', { me: 'CHU' })
     const nut = await vi.waitFor(() => { const a = container.querySelector('header a.dau-cong') as HTMLAnchorElement; expect(a?.textContent).toContain('Vào trang'); return a })
     await act(async () => nut.click())
     expect(window.location.pathname).toBe('/hom-nay')
@@ -172,8 +186,8 @@ describe('Phần công khai trong App', () => {
     const dangXuat = await vi.waitFor(() => { const b = container.querySelector('[data-testid="topbar-logout"], [data-testid="nav-logout"]') as HTMLElement; expect(b).not.toBeNull(); return b })
     await act(async () => dangXuat.click())
     await cho(() => expect(window.location.pathname).toBe('/'))
-    await cho(() => expect(container.querySelector('h1')?.textContent).toContain('Chỗ ở tử tế'))
-    expect(container.querySelector('header a.dau-cong')?.getAttribute('href')).toBe('/dang-nhap')
+    await cho(() => expect(container.querySelector('h1')?.textContent).toContain('Nhà cho thuê'))
+    expect(container.querySelector('header a.dau-dn')?.getAttribute('href')).toBe('/dang-nhap')
   })
 
   it('khung đăng nhập: 360px xếp một cột (CSS), form nằm trong hộp tối đa 420px', async () => {

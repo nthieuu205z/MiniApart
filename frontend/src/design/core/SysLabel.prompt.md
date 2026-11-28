@@ -1,4 +1,4 @@
-Nhãn hệ thống — mọi tiêu đề cột và nhãn số liệu trong MiniApart đều dùng cái này.
+Nhãn hệ thống — mọi tiêu đề cột và nhãn số liệu trong Ardo đều dùng cái này.
 
 ```jsx
 <SysLabel>Ghi chỉ số kỳ 08</SysLabel>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MiniApart — token V3 "Sổ cái" (thay giá trị overlay v1/v2, GIỮ NGUYÊN mọi tên --ma-*)
+   Ardo — token V3 "Sổ cái" (thay giá trị overlay v1/v2, GIỮ NGUYÊN mọi tên --ma-*)
    Nguồn giá trị: docs/design/ui-redesign/v3/03-he-thiet-ke.md + prototype/v3.css.
    Ánh xạ tên V3 → tên app: xem bảng ở đầu brief 05-y0-nen.md. Không thêm biến ngắn kiểu --nen/--muc.
    Mật độ: mặc định :root = "làm việc" (Quản lý, Chủ, Quản trị trên máy tính);
@@ -43,6 +43,7 @@
   --ma-gradient-brand: #14181D;
 
   /* ---------- "Thương hiệu" = mực: nút chính đen, không còn teal ---------- */
+  --dong: #B98D4F;                    /* Đồng: chỉ làm điểm nhấn, không dùng cho chữ/nút trên nền sáng */
   --ma-brand-primary: #14181D;        /* --muc: nút chính */
   --ma-brand-primary-hover: #2A313A;
   --ma-brand-accent: #14181D;         /* chip đang chọn: viền mực (V3 .chip.on) */

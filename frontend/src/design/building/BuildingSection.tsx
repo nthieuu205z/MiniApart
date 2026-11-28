@@ -9,7 +9,7 @@ export interface Floor {
 }
 
 /**
- * Mặt cắt toà nhà — cách MiniApart trình bày trạng thái cả toà trong một hình.
+ * Mặt cắt toà nhà — cách Ardo trình bày trạng thái cả toà trong một hình.
  * Thay cho bảng danh sách phòng ở mọi màn tổng quan.
  * @startingPoint section="Building" subtitle="Mặt cắt 4 tầng, việc neo vào đúng phòng" viewport="700x360"
  */
