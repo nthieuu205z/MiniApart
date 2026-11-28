@@ -16,6 +16,11 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.UUID;
+import com.prj1.ccm.auth.JwtTokenService;
+import com.prj1.ccm.auth.NguoiDungDangNhap;
+import com.prj1.ccm.auth.NguoiDungRepository;
+import org.springframework.dao.DataAccessException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -38,6 +43,8 @@ class LoHongToChucIntegrationTest {
     @Autowired MockMvc mockMvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordHasher hasher;
+    @Autowired JwtTokenService tokens;
+    @Autowired NguoiDungRepository thanhVien;
 
     @DynamicPropertySource
     static void ds(DynamicPropertyRegistry r) {
@@ -150,6 +157,74 @@ class LoHongToChucIntegrationTest {
                                 """.formatted(soGiayTo)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.canhBao").isEmpty());
+    }
+
+    // ---- nền DB + token (spec §1.4, §2) ----
+
+    @Test
+    void db_phanQuyenToaCheoToChucBiTuChoi() throws Exception {
+        B b = toChucB();
+        assertThatThrownBy(() -> jdbc.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id, toa_nha_id) VALUES (3, ?)", b.toaId()))
+                .isInstanceOf(DataAccessException.class);
+    }
+
+    @Test
+    void db_hopDongVoiNguoiThueKhacToChucBiTuChoi() throws Exception {
+        B b = toChucB();
+        long hoSoA = themNguoiThue(1L, "DB" + UUID.randomUUID().toString().substring(0, 8));
+        assertThatThrownBy(() -> themHopDong(b.phongId(), hoSoA)).isInstanceOf(DataAccessException.class);
+    }
+
+    @Test
+    void db_khongDoiDuocToChucHoacTaiKhoanCuaThanhVien_vaMotTaiKhoanMotThanhVienMoiToChuc() throws Exception {
+        B b = toChucB();
+        assertThatThrownBy(() -> jdbc.update("UPDATE NGUOI_DUNG SET to_chuc_id = ? WHERE id = 3", b.toChucId()))
+                .isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> jdbc.update("UPDATE NGUOI_DUNG SET tai_khoan_id = 2 WHERE id = 3"))
+                .isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> jdbc.update(
+                "INSERT INTO NGUOI_DUNG(tai_khoan_id, to_chuc_id, ho_ten, so_dien_thoai, vai_tro, trang_thai) "
+                        + "VALUES (3, 1, 'Trung', '0900000003', 'THO', 'HOAT_DONG')"))
+                .isInstanceOf(DataAccessException.class);
+    }
+
+    @Test
+    void db_nhatKyVanBatBienSauV65() {
+        Integer bat = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM pg_trigger WHERE tgrelid = 'nhat_ky_thao_tac'::regclass AND tgname = 'trg_nhat_ky_bat_bien' AND tgenabled = 'O'",
+                Integer.class);
+        assertThat(bat).isEqualTo(1);
+    }
+
+    @Test
+    void token_claimThanhVienCuaTaiKhoanKhacBi401_vaToChucBiKhoaBi403() throws Exception {
+        NguoiDungDangNhap nd3 = thanhVien.findThanhVienChoXacThuc(3L).orElseThrow();
+        NguoiDungDangNhap gia = new NguoiDungDangNhap(nd3.id(), nd3.hoTen(), nd3.soDienThoai(), nd3.matKhauHash(), nd3.vaiTro(),
+                nd3.trangThai(), nd3.phienBanToken(), nd3.nguoiThueId(), 0, null, null, 2L, nd3.toChucId(),
+                nd3.phienBanTaiKhoan(), nd3.email(), false);
+        mockMvc.perform(get("/api/toa-nha").header("Authorization", "Bearer " + tokens.createToken(gia)))
+                .andExpect(status().isUnauthorized());
+
+        String token = tokens.createToken(nd3);
+        mockMvc.perform(get("/api/toa-nha").header("Authorization", "Bearer " + token)).andExpect(status().isOk());
+        jdbc.update("UPDATE TO_CHUC SET trang_thai = 'BI_KHOA' WHERE id = 1");
+        try {
+            mockMvc.perform(get("/api/toa-nha").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.ma").value("TO_CHUC_BI_KHOA"));
+        } finally {
+            jdbc.update("UPDATE TO_CHUC SET trang_thai = 'HOAT_DONG' WHERE id = 1");
+        }
+    }
+
+    @Test
+    void dangNhapSdtNamTaiKhoanMauRaTokenDungVai() throws Exception {
+        String[] vai = {null, "QTHT", "CHU", "QUAN_LY", "THO", "NGUOI_THUE"};
+        for (int id = 1; id <= 5; id++) {
+            String[] claims = dangNhapMau(id).split("\\.");
+            String payload = new String(java.util.Base64.getUrlDecoder().decode(claims[1]));
+            assertThat(payload).contains("\"vai\":\"" + vai[id] + "\"").contains("\"tk\":" + id);
+        }
     }
 
     // ---- fixture ----
