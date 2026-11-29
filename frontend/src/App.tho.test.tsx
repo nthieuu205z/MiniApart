@@ -4,6 +4,9 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { meMau } from './phienMau'
+
+const NGUOI_THO_ME = meMau({ id: 4, hoTen: 'Lê Quốc Huy', soDienThoai: '0999000031', vaiTro: 'THO' })
 import { clearStoredToken, storeToken } from './authSession'
 
 declare global {
@@ -96,13 +99,7 @@ describe('App worker entry point (V2)', () => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
       if (url === '/api/health') return jsonResponse({ status: 'UP', database: 'UP' })
       if (url === '/api/auth/me') {
-        return jsonResponse({
-          id: 4,
-          hoTen: 'Lê Quốc Huy',
-          soDienThoai: '0999000031',
-          vaiTro: 'THO',
-          tenVaiTro: 'Thợ sửa chữa',
-        })
+        return jsonResponse(NGUOI_THO_ME)
       }
       if (url.startsWith('/api/tho/tong-quan')) return jsonResponse(mockTongQuanData)
       if (url.startsWith('/api/tho/cong-viec')) return jsonResponse(mockTongQuanData.viecCanXuLy)
@@ -139,13 +136,7 @@ describe('App worker entry point (V2)', () => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
       if (url === '/api/health') return jsonResponse({ status: 'UP', database: 'UP' })
       if (url === '/api/auth/me') {
-        return jsonResponse({
-          id: 4,
-          hoTen: 'Lê Quốc Huy',
-          soDienThoai: '0999000031',
-          vaiTro: 'THO',
-          tenVaiTro: 'Thợ sửa chữa',
-        })
+        return jsonResponse(NGUOI_THO_ME)
       }
       if (url.startsWith('/api/tho/tong-quan')) return jsonResponse(mockTongQuanData)
       if (url.startsWith('/api/tho/cong-viec')) return jsonResponse([])
@@ -186,7 +177,7 @@ describe('App worker entry point (V2)', () => {
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
       if (url === '/api/health') return jsonResponse({ status: 'UP', database: 'UP' })
-      if (url === '/api/auth/me') return jsonResponse({ id: 4, hoTen: 'Lê Quốc Huy', soDienThoai: '0999000031', vaiTro: 'THO', tenVaiTro: 'Thợ sửa chữa' })
+      if (url === '/api/auth/me') return jsonResponse(NGUOI_THO_ME)
       if (url.startsWith('/api/tho/')) return jsonResponse(url.includes('tong-quan') ? mockTongQuanData : [])
       if (url === '/api/thong-bao') return jsonResponse({ thongBao: [], soChuaDoc: 0 })
       throw new Error(`Unexpected request ${url}`)

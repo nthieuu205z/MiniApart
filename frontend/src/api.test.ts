@@ -4,6 +4,7 @@ import {
   capNhatNguoiDungQuanLy,
   chotKyThanhToan,
   fetchCurrentUser,
+  fetchPhien,
   fetchHoaDonCuaNguoiThue,
   fetchLichSuHoaDonCuaNguoiThue,
   fetchTieuThuCuaNguoiThue,
@@ -44,89 +45,38 @@ describe('fetchHealth', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/health')
   })
 
-  it('FR-AUT-01 posts phone and password to the login endpoint', async () => {
+  it('FR-AUT-01 posts the identifier (email or legacy phone) and password to the login endpoint', async () => {
     const runtimePassword = createRuntimePassword()
+    const dangChon = { nguoiDungId: 3, vaiTro: 'QUAN_LY', toChuc: { id: 1, ten: 'Ardo Demo' } }
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          token: 'header.payload.signature',
-          thoiHanGiay: 1800,
-          nguoiDung: {
-            id: 3,
-            hoTen: 'Quản lý Toà A',
-            soDienThoai: '0900000003',
-            vaiTro: 'QUAN_LY',
-            tenVaiTro: 'Quản lý toà nhà',
-          },
-        }),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      ),
+      new Response(JSON.stringify({ token: 'header.payload.signature', thoiHanGiay: 1800, dangChon }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
     )
     vi.stubGlobal('fetch', fetchMock)
 
-    await expect(login({ soDienThoai: '0900000003', matKhau: runtimePassword })).resolves.toEqual({
-      token: 'header.payload.signature',
-      thoiHanGiay: 1800,
-      nguoiDung: {
-        id: 3,
-        hoTen: 'Quản lý Toà A',
-        soDienThoai: '0900000003',
-        vaiTro: 'QUAN_LY',
-        tenVaiTro: 'Quản lý toà nhà',
-      },
-    })
+    await expect(login({ dinhDanh: '0900000003', matKhau: runtimePassword })).resolves.toEqual({ token: 'header.payload.signature', thoiHanGiay: 1800, dangChon })
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ soDienThoai: '0900000003', matKhau: runtimePassword }),
+      body: JSON.stringify({ dinhDanh: '0900000003', matKhau: runtimePassword }),
     })
   })
 
-  it('FR-AUT-01 requests the current user with the bearer token and surfaces 401 responses', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            id: 3,
-            hoTen: 'Quản lý Toà A',
-            soDienThoai: '0900000003',
-            vaiTro: 'QUAN_LY',
-            tenVaiTro: 'Quản lý toà nhà',
-          }),
-          {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ thongBao: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn' }), {
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      )
+  it('FR-AUT-01 requests the session with the bearer token, flattens it for old screens and surfaces 401 responses', async () => {
+    const me = { taiKhoan: { id: 9, hoTen: 'Quản lý Toà A', email: null, soDienThoai: '0900000003' }, dangChon: { nguoiDungId: 3, vaiTro: 'QUAN_LY', toChuc: { id: 1, ten: 'Ardo Demo' } } }
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(json(me))
+      .mockResolvedValueOnce(json({ ...me, dangChon: null }))
+      .mockResolvedValueOnce(json({ thongBao: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn' }, 401))
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(fetchCurrentUser('header.payload.signature')).resolves.toEqual({
-      id: 3,
-      hoTen: 'Quản lý Toà A',
-      soDienThoai: '0900000003',
-      vaiTro: 'QUAN_LY',
-      tenVaiTro: 'Quản lý toà nhà',
+      id: 3, hoTen: 'Quản lý Toà A', soDienThoai: '0900000003', vaiTro: 'QUAN_LY', tenVaiTro: 'Quản lý toà nhà', tenToChuc: 'Ardo Demo',
     })
-    await expect(fetchCurrentUser('expired-token')).rejects.toEqual(
-      new ApiError(401, 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn'),
-    )
-    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/auth/me', {
-      headers: { Authorization: 'Bearer header.payload.signature' },
-    })
-    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/auth/me', {
-      headers: { Authorization: 'Bearer expired-token' },
-    })
+    await expect(fetchCurrentUser('chua-chon')).rejects.toMatchObject({ status: 403, ma: 'CHUA_CHON_TO_CHUC' })
+    await expect(fetchPhien('expired-token')).rejects.toEqual(new ApiError(401, 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn'))
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/auth/me', { headers: { Authorization: 'Bearer header.payload.signature' } })
+    expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/auth/me', { headers: { Authorization: 'Bearer expired-token' } })
   })
 
   it('FR-POR-01 fetches the tenant latest-invoice portal envelope', async () => {

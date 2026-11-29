@@ -1,3 +1,5 @@
+import { taoLoiApi } from './api'
+
 export type TrangThaiBaoGia = 'NHAP' | 'CHO_DUYET' | 'DA_DUYET' | 'TU_CHOI' | 'BI_THAY_THE'
 export type PhuongThucThanhToanTho = 'TIEN_MAT' | 'CHUYEN_KHOAN' | 'KHONG_THU_PHI'
 
@@ -218,14 +220,8 @@ async function request<T>(token: string, path: string, options: RequestInit = {}
 
   const response = await fetch(path, { ...options, headers })
   if (!response.ok) {
-    let message = `Yêu cầu thất bại (${response.status})`
-    try {
-      const err = await response.json()
-      if (err.message) message = err.message
-    } catch {
-      // keep fallback
-    }
-    throw new Error(message)
+    const err = await response.json().catch(() => ({})) as { message?: string; thongBao?: string }
+    throw taoLoiApi(response.status, { ...err, thongBao: err.message ?? err.thongBao }, `Yêu cầu thất bại (${response.status})`, response.headers.get('Retry-After'))
   }
 
   if (response.status === 204) {

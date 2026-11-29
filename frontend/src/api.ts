@@ -1,3 +1,4 @@
+import { nap } from './diaChi'
 export type HealthStatus = {
   status: string
   database: string
@@ -9,6 +10,8 @@ export type ThongTinNguoiDung = {
   soDienThoai: string
   vaiTro: string
   tenVaiTro: string
+  /** Tổ chức đang chọn (tên); null/thiếu với thành viên QTHT. */
+  tenToChuc?: string | null
 }
 
 export type ThongTinQuanLyNguoiDung = {
@@ -626,24 +629,62 @@ export type YeuCauQuanLyNguoiDung = {
 }
 
 export type DangNhapRequest = {
-  soDienThoai: string
+  dinhDanh: string
   matKhau: string
 }
+
+export type DangChon = { nguoiDungId: number; vaiTro: string; toChuc: { id: number; ten: string } | null }
 
 export type DangNhapResponse = {
   token: string
   thoiHanGiay: number
-  nguoiDung: ThongTinNguoiDung
+  dangChon: DangChon | null
+}
+
+/** GET /api/auth/me: tài khoản + thành viên đang chọn (null khi chưa chọn tổ chức). */
+export type ThongTinMe = {
+  taiKhoan: { id: number; hoTen: string; email: string | null; soDienThoai: string | null }
+  dangChon: DangChon | null
+}
+
+export const TEN_VAI_TRO: Record<string, string> = {
+  QTHT: 'Quản trị hệ thống',
+  CHU: 'Chủ sở hữu',
+  QUAN_LY: 'Quản lý toà nhà',
+  THO: 'Thợ sửa chữa',
+  NGUOI_THUE: 'Người thuê',
+}
+
+/** Người dùng của khung app = tài khoản + vai đang chọn; null khi chưa chọn tổ chức. */
+export function nguoiDungTuPhien({ taiKhoan, dangChon }: ThongTinMe): ThongTinNguoiDung | null {
+  if (!dangChon) return null
+  return { id: dangChon.nguoiDungId, hoTen: taiKhoan.hoTen, soDienThoai: taiKhoan.soDienThoai ?? '', vaiTro: dangChon.vaiTro, tenVaiTro: TEN_VAI_TRO[dangChon.vaiTro] ?? dangChon.vaiTro, tenToChuc: dangChon.toChuc?.ten ?? null }
 }
 
 export class ApiError extends Error {
   status: number
+  /** Mã máy đọc được của lỗi 403 (TO_CHUC_BI_KHOA, CHUA_CHON_TO_CHUC), nếu có. */
+  ma?: string
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, ma?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.ma = ma
   }
+}
+
+export const SU_KIEN_TO_CHUC_BI_KHOA = 'ardo:to-chuc-bi-khoa'
+
+/** Lỗi dùng chung mọi lời gọi API: 429 → "Thử lại sau N phút"; CHUA_CHON_TO_CHUC → /bat-dau; TO_CHUC_BI_KHOA → báo App hiện màn tạm khoá. */
+export function taoLoiApi(status: number, body: unknown, fallbackMessage: string, retryAfter?: string | null): ApiError {
+  const b = (typeof body === 'object' && body !== null ? body : {}) as { thongBao?: unknown; ma?: unknown }
+  let message = typeof b.thongBao === 'string' ? b.thongBao : fallbackMessage
+  const ma = typeof b.ma === 'string' ? b.ma : undefined
+  if (status === 429) message = `Thử lại sau ${Math.max(1, Math.ceil((Number(retryAfter) || 60) / 60))} phút.`
+  if (status === 403 && ma === 'CHUA_CHON_TO_CHUC' && typeof window !== 'undefined') nap('/bat-dau')
+  if (status === 403 && ma === 'TO_CHUC_BI_KHOA' && typeof window !== 'undefined') window.dispatchEvent(new Event(SU_KIEN_TO_CHUC_BI_KHOA))
+  return new ApiError(status, message, ma)
 }
 
 export async function fetchHealth(): Promise<HealthStatus> {
@@ -670,7 +711,7 @@ export async function login(payload: DangNhapRequest): Promise<DangNhapResponse>
   return response.json() as Promise<DangNhapResponse>
 }
 
-export async function fetchCurrentUser(token: string): Promise<ThongTinNguoiDung> {
+export async function fetchPhien(token: string): Promise<ThongTinMe> {
   const response = await fetch('/api/auth/me', {
     headers: { Authorization: `Bearer ${token}` },
   })
@@ -679,7 +720,14 @@ export async function fetchCurrentUser(token: string): Promise<ThongTinNguoiDung
     throw await toApiError(response, 'Không thể tải thông tin người dùng.')
   }
 
-  return response.json() as Promise<ThongTinNguoiDung>
+  return response.json() as Promise<ThongTinMe>
+}
+
+/** Dạng phẳng cho các màn cũ chỉ cần tên/id; ném lỗi khi chưa chọn tổ chức. */
+export async function fetchCurrentUser(token: string): Promise<ThongTinNguoiDung> {
+  const nguoiDung = nguoiDungTuPhien(await fetchPhien(token))
+  if (!nguoiDung) throw new ApiError(403, 'Chưa chọn tổ chức', 'CHUA_CHON_TO_CHUC')
+  return nguoiDung
 }
 
 export async function fetchNguoiDungQuanLy(token: string): Promise<ThongTinQuanLyNguoiDung[]> {
@@ -1285,7 +1333,7 @@ export async function chotKyThanhToan(
     if (laDanhSachPhongChuaGhiChiSo(body)) {
       return { phongThieuChiSo: body }
     }
-    throw taoApiErrorTuBody(response.status, body, 'Không thể chốt kỳ thanh toán.')
+    throw taoLoiApi(response.status, body, 'Không thể chốt kỳ thanh toán.', response.headers.get('Retry-After'))
   }
 
   throw await toApiError(response, 'Không thể chốt kỳ thanh toán.')
@@ -1430,20 +1478,13 @@ function jsonAuthorizationHeaders(token: string) {
 }
 
 async function toApiError(response: Response, fallbackMessage: string) {
-  return taoApiErrorTuBody(response.status, await docJsonNeuCo(response), fallbackMessage)
+  return taoLoiApi(response.status, await docJsonNeuCo(response), fallbackMessage, response.headers.get('Retry-After'))
 }
 
 async function docJsonNeuCo(response: Response): Promise<unknown> {
   const contentType = response.headers.get('Content-Type') ?? ''
   if (!contentType.includes('application/json')) return null
   return response.json()
-}
-
-function taoApiErrorTuBody(status: number, body: unknown, fallbackMessage: string) {
-  const message = typeof body === 'object' && body !== null && 'thongBao' in body && typeof body.thongBao === 'string'
-    ? body.thongBao
-    : fallbackMessage
-  return new ApiError(status, message)
 }
 
 function laDanhSachPhongChuaGhiChiSo(body: unknown): body is ThongTinPhongChuaGhiChiSo[] {

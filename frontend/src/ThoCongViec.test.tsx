@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { meMau } from './phienMau'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -167,7 +168,7 @@ describe('ThoCongViec Component', () => {
       if (u === '/api/tho/cong-viec/101/bao-gia/77/gui-duyet') return new Response(JSON.stringify({ id: 77 }), { status: 200 })
       if (u === '/api/tho/cong-viec/101') return new Response(JSON.stringify(detail), { status: 200 })
       if (u.startsWith('/api/tho/cong-viec')) return new Response(JSON.stringify(ds), { status: 200 })
-      if (u.includes('/api/auth/me') || u.includes('/me')) return new Response(JSON.stringify({ hoTen: 'Lê Quốc Huy' }), { status: 200 })
+      if (u.includes('/api/auth/me') || u.includes('/me')) return new Response(JSON.stringify(meMau({ id: 4, hoTen: 'Lê Quốc Huy', soDienThoai: '0999000031', vaiTro: 'THO' })), { status: 200 })
       throw new Error(`Unexpected ${u}`)
     }))
     root = createRoot(container)

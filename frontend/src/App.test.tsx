@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App, { layDinhDanhHoaDonTuUrl } from './App'
 import { clearStoredToken } from './authSession'
+import { dangNhapMau, meMau } from './phienMau'
 import type { ThongTinNguoiDung, ThongTinPhong, ThongTinQuanLyNguoiDung, ThongTinToaNha } from './api'
 
 declare global {
@@ -102,7 +103,6 @@ describe('App role navigation', () => {
     'FR-AUT-04 shows the exact menu for server role $nguoiDung.vaiTro',
     async ({ nguoiDung, menuLabels }) => {
       mountedApp = await mountAppAndLogin(nguoiDung)
-
       await vi.waitFor(() => {
         expect(readMenuLabels(mountedApp!.container)).toEqual(menuLabels)
       })
@@ -207,7 +207,7 @@ describe('App role navigation', () => {
     const root = createRoot(container)
     mountedApp = { container, root }
     await act(async () => { root.render(<App />) })
-    await vi.waitFor(() => expect(container.querySelector('.dn-hop form')).not.toBeNull())
+    await vi.waitFor(() => expect(container.querySelector('.tk-than form')).not.toBeNull())
   })
 
   it('NFR-USA-01 hides the manager sidebar at 360px behind a ☰ drawer that traps focus, closes on Esc and returns focus', async () => {
@@ -854,6 +854,7 @@ describe('App role navigation', () => {
   })
 })
 async function mountAppAndLogin(nguoiDung: ThongTinNguoiDung, path = '/', fetchMock = buildFetchMock(nguoiDung)) {
+  clearStoredToken() // lần mount trước (cùng test) đã lưu token; /api/auth/me giờ có mock nên sẽ khôi phục phiên cũ
   window.history.replaceState({}, '', '/dang-nhap') // đăng nhập nằm ở /dang-nhap; '/' giờ là trang chủ công khai
   vi.stubGlobal('fetch', fetchMock)
 
@@ -1045,17 +1046,10 @@ function buildFetchMock(
     }
 
     if (url === '/api/auth/login') {
-      return new Response(
-        JSON.stringify({
-          token: 'header.payload.signature',
-          thoiHanGiay: 1800,
-          nguoiDung,
-        }),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      )
+      return new Response(JSON.stringify(dangNhapMau(nguoiDung)), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    }
+    if (url === '/api/auth/me') {
+      return new Response(JSON.stringify(meMau(nguoiDung)), { status: 200, headers: { 'Content-Type': 'application/json' } })
     }
 
     if (url === '/api/cong/hoa-don-moi-nhat' && method === 'GET') {

@@ -1,12 +1,13 @@
-import { FormEvent, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import {
   ApiError,
-  fetchCurrentUser,
+  SU_KIEN_TO_CHUC_BI_KHOA,
   fetchHealth,
+  fetchPhien,
   fetchThongBao,
-  login,
-  type DangNhapRequest,
+  nguoiDungTuPhien,
   type HealthStatus,
+  type ThongTinMe,
   type ThongTinNguoiDung,
 } from './api'
 import { clearStoredToken, readStoredToken, storeToken } from './authSession'
@@ -39,7 +40,6 @@ import HopDongThaoTac from './HopDongThaoTac'
 import DichVuVaKy from './DichVuVaKy'
 import QuanLySuaChua from './QuanLySuaChua'
 import BaoHongKhach from './BaoHongKhach'
-import TaiKhoanTruyCap from './TaiKhoanTruyCap'
 import ThuTien from './ThuTien'
 import { AnToanVanHanh, CuTruVanHanh, NhatKyVanHanh } from './TuanThuVanHanh'
 import { BlockedNotice } from './design/building/BlockedNotice'
@@ -55,11 +55,16 @@ import { TRANG_DAU, laVaiTro, timTuyen, type KetQuaTuyen, type KhoaTrang, type T
 import { useSoDemDieuHuong } from './soDemDieuHuong'
 import { matDoTheoVaiTro } from './matDo'
 import CongKhaiKhung from './congKhai/CongKhaiKhung'
-import TrangChu from './congKhai/TrangChu'
+import TrangBanArdo from './congKhai/TrangBanArdo'
 import TimPhong from './congKhai/TimPhong'
 import ChiTietPhong from './congKhai/ChiTietPhong'
-import CongCuDan from './congKhai/CongCuDan'
-import { layTuyenCongKhai } from './congKhai/tuyen'
+import { canToken, laTrangKhach, layTuyenCongKhai } from './congKhai/tuyen'
+import { ManDangKy, ManDangNhap, ManDatLaiMatKhau, ManQuenMatKhau, ManXacThucEmail } from './taiKhoan/ManDangNhap'
+import { ManBatDau, ManThamGia, type PhienMoi } from './taiKhoan/BatDau'
+import { ManThietLap } from './taiKhoan/ThietLap'
+import { ManToChucBiKhoa } from './taiKhoan/ToChucBiKhoa'
+import { BoChuyenToChuc } from './taiKhoan/BoChuyenToChuc'
+import { diemDenSauDangNhap } from './taiKhoan/phien'
 import ChuongThongBao from './ChuongThongBao'
 import HomNay from './HomNay'
 import ChuKyThang from './ChuKyThang'
@@ -121,11 +126,10 @@ const styleVungNoiDung: CSSProperties = {
 function App() {
   const [health, setHealth] = useState<HealthStatus | null>(null)
   const [healthError, setHealthError] = useState<string | null>(null)
-  const [authError, setAuthError] = useState<string | null>(null)
   const [dangTaiPhien, setDangTaiPhien] = useState(true)
-  const [dangDangNhap, setDangDangNhap] = useState(false)
-  const [moTroGiupTaiKhoan, setMoTroGiupTaiKhoan] = useState(false)
   const [nguoiDung, setNguoiDung] = useState<ThongTinNguoiDung | null>(null)
+  const [hoTenTaiKhoan, setHoTenTaiKhoan] = useState('')
+  const [toChucBiKhoa, setToChucBiKhoa] = useState(false)
   const [token, setToken] = useState<string | null>(null)
   const [soThongBaoChuaDoc, setSoThongBaoChuaDoc] = useState<number | null>(null)
   const phienBanTaiThongBao = useRef(0)
@@ -133,10 +137,28 @@ function App() {
   const duongDanHienTai = viTri.duongDan
   const [laManHinhHep, setLaManHinhHep] = useState(() => kiemTraManHinhHep())
   const [laManHinhThuGon, setLaManHinhThuGon] = useState(() => kiemTraManHinhThuGon())
-  const [form, setForm] = useState<DangNhapRequest>({
-    soDienThoai: '',
-    matKhau: '',
-  })
+
+  // Phiên = token + /api/auth/me. nguoiDung = null khi đã đăng nhập nhưng chưa chọn tổ chức (đi /bat-dau).
+  function ganPhien(tokenMoi: string, me: ThongTinMe) {
+    setToken(tokenMoi)
+    setHoTenTaiKhoan(me.taiKhoan.hoTen)
+    setNguoiDung(nguoiDungTuPhien(me))
+    setToChucBiKhoa(false)
+  }
+
+  /** Mọi lời gọi cấp token mới (đăng nhập, xác thực email, tạo tổ chức, nhập mã, nhận lời mời) đi qua đây. */
+  async function vaoPhien(res: PhienMoi, den?: string) {
+    const me = await fetchPhien(res.token)
+    storeToken(res.token)
+    ganPhien(res.token, me)
+    thayTheDuongDan(den ?? diemDenSauDangNhap(res.dangChon))
+  }
+
+  useEffect(() => {
+    const khoa = () => setToChucBiKhoa(true)
+    window.addEventListener(SU_KIEN_TO_CHUC_BI_KHOA, khoa)
+    return () => window.removeEventListener(SU_KIEN_TO_CHUC_BI_KHOA, khoa)
+  }, [])
 
   useEffect(() => {
     let mounted = true
@@ -167,18 +189,12 @@ function App() {
       }
     }
 
-    fetchCurrentUser(storedToken)
-      .then((currentUser) => {
-        if (!mounted) return
-        setToken(storedToken)
-        setNguoiDung(currentUser)
+    fetchPhien(storedToken)
+      .then((me) => {
+        if (mounted) ganPhien(storedToken, me)
       })
       .catch((reason: unknown) => {
-        if (!mounted) return
-        if (reason instanceof ApiError && reason.status === 401) {
-          clearStoredToken()
-        }
-        setAuthError(reason instanceof Error ? reason.message : 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.')
+        if (mounted && reason instanceof ApiError && reason.status === 401) clearStoredToken()
       })
       .finally(() => {
         if (mounted) setDangTaiPhien(false)
@@ -236,23 +252,24 @@ function App() {
   }, [duongDanHienTai, nguoiDung?.vaiTro, token])
 
   // Bảng định tuyến quyết định; đường dẫn cũ đã gộp thì thay thế (không thêm mục lịch sử) rồi đọc lại.
-  // Trang công khai (/, /tim-phong, /phong-trong/:id) ai cũng xem được, kể cả người đã đăng nhập: không chuyển hướng họ đi.
+  // Trang công khai (/tim-phong, /phong-trong/:id) ai cũng xem được. Trang khách (/, /dang-nhap, /dang-ky…) thì người đã có phiên đi tiếp.
   const tuyenCongKhai = layTuyenCongKhai(duongDanHienTai)
-  const laCongKhaiMo = tuyenCongKhai !== null && tuyenCongKhai.loai !== 'dang-nhap'
   const ketQuaTuyen = nguoiDung && !tuyenCongKhai ? timTuyen(nguoiDung.vaiTro, viTri.duongDan, viTri.search) : null
   const toiChuyen = ketQuaTuyen?.loai === 'chuyen' ? ketQuaTuyen.toi : null
   useEffect(() => {
     if (toiChuyen) thayTheDuongDan(toiChuyen)
   }, [toiChuyen])
 
-  // Đường dẫn cũ /kham-pha → /tim-phong (giữ query); đã đăng nhập mà vào /dang-nhap → trang đầu theo vai;
-  // chưa có phiên mà vào trang của app → /dang-nhap (chờ kiểm tra phiên xong để không đá nhầm người đã đăng nhập).
+  // Có phiên: trang khách → trang đầu theo vai (chưa chọn tổ chức → /bat-dau); không có phiên mà vào trang cần đăng nhập → /dang-nhap
+  // (chờ kiểm tra phiên xong để không đá nhầm người đã đăng nhập). /tham-gia tự lo việc cất mã rồi sang /dang-nhap.
   const trangDauTheoVai = nguoiDung && laVaiTro(nguoiDung.vaiTro) ? TRANG_DAU[nguoiDung.vaiTro] : null
   useEffect(() => {
     if (duongDanHienTai === '/kham-pha') thayTheDuongDan(`/tim-phong${viTri.search}`)
-    else if (nguoiDung && duongDanHienTai === '/dang-nhap') thayTheDuongDan(trangDauTheoVai ?? '/')
-    else if (!nguoiDung && !dangTaiPhien && !tuyenCongKhai && duongDanHienTai !== '/kham-pha') thayTheDuongDan('/dang-nhap')
-  }, [duongDanHienTai, viTri.search, nguoiDung, dangTaiPhien, tuyenCongKhai, trangDauTheoVai])
+    else if (dangTaiPhien) return
+    else if (token && laTrangKhach(tuyenCongKhai)) thayTheDuongDan(trangDauTheoVai ?? '/bat-dau')
+    else if (token && !nguoiDung && !tuyenCongKhai) thayTheDuongDan('/bat-dau')
+    else if (!token && (canToken(tuyenCongKhai) || !tuyenCongKhai)) thayTheDuongDan('/dang-nhap')
+  }, [duongDanHienTai, viTri.search, token, nguoiDung, dangTaiPhien, tuyenCongKhai, trangDauTheoVai])
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -270,47 +287,40 @@ function App() {
     }
   }, [])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setDangDangNhap(true)
-    setAuthError(null)
-
-    try {
-      const response = await login(form)
-      storeToken(response.token)
-      setToken(response.token)
-      setNguoiDung(response.nguoiDung)
-      thayTheDuongDan(laVaiTro(response.nguoiDung.vaiTro) ? TRANG_DAU[response.nguoiDung.vaiTro] : '/')
-      setForm({ soDienThoai: '', matKhau: '' })
-    } catch (reason) {
-      setAuthError(reason instanceof Error ? reason.message : 'Đăng nhập không thành công.')
-    } finally {
-      setDangDangNhap(false)
-      setDangTaiPhien(false)
-    }
-  }
-
   function handleLogout() {
     clearStoredToken()
     setToken(null)
     setNguoiDung(null)
-    setAuthError(null)
+    setHoTenTaiKhoan('')
     dieuHuongToi('/')
   }
 
 
-  if (!nguoiDung && moTroGiupTaiKhoan) return <TaiKhoanTruyCap onLogin={() => { setMoTroGiupTaiKhoan(false); thayTheDuongDan('/dang-nhap') }} />
+  const onClick = chanLienKetNoiBo
+  if (toChucBiKhoa && token) return <ManToChucBiKhoa token={token} onLogout={handleLogout} />
 
-  if (tuyenCongKhai?.loai === 'trang-chu') return <TrangChu onClick={chanLienKetNoiBo} />
-
-  if (tuyenCongKhai && (laCongKhaiMo || !nguoiDung)) {
+  const loai = tuyenCongKhai?.loai
+  if (loai === 'tim-phong' || loai === 'phong') {
     return (
-      <CongKhaiKhung nguoiDung={nguoiDung} trangDau={trangDauTheoVai} duongDan={duongDanHienTai} search={viTri.search} onClick={chanLienKetNoiBo}>
-        {tuyenCongKhai.loai === 'tim-phong' ? <TimPhong key={viTri.search} search={viTri.search} />
-          : tuyenCongKhai.loai === 'phong' ? <ChiTietPhong id={tuyenCongKhai.id} />
-          : <CongCuDan form={form} setForm={setForm} onSubmit={handleSubmit} dangDangNhap={dangDangNhap} dangTaiPhien={dangTaiPhien} authError={authError} healthError={healthError} onTroGiup={() => setMoTroGiupTaiKhoan(true)} />}
+      <CongKhaiKhung nguoiDung={nguoiDung} trangDau={trangDauTheoVai} duongDan={duongDanHienTai} search={viTri.search} onClick={onClick}>
+        {tuyenCongKhai?.loai === 'phong' ? <ChiTietPhong id={tuyenCongKhai.id} /> : <TimPhong key={viTri.search} search={viTri.search} />}
       </CongKhaiKhung>
     )
+  }
+  if (loai === 'xac-thuc-email') return <ManXacThucEmail onClick={onClick} vaoPhien={vaoPhien} />
+  // Người đã có phiên vào trang khách: render rỗng một nhịp trong lúc effect ở trên chuyển hướng.
+  if (laTrangKhach(tuyenCongKhai) && token) return null
+  if (loai === 'trang-ban') return <TrangBanArdo onClick={onClick} />
+  if (loai === 'dang-nhap') return <ManDangNhap onClick={onClick} vaoPhien={vaoPhien} dangTaiPhien={dangTaiPhien} healthError={healthError} />
+  if (loai === 'dang-ky') return <ManDangKy onClick={onClick} />
+  if (loai === 'quen-mat-khau') return <ManQuenMatKhau onClick={onClick} />
+  if (loai === 'dat-lai-mat-khau') return <ManDatLaiMatKhau onClick={onClick} />
+  if (loai === 'tham-gia' || canToken(tuyenCongKhai)) {
+    if (dangTaiPhien) return null
+    if (loai === 'tham-gia') return <ManThamGia token={token} hoTen={hoTenTaiKhoan} vaoPhien={vaoPhien} onLogout={handleLogout} onClick={onClick} chuyenToi={thayTheDuongDan} />
+    if (!token) return null
+    if (loai === 'bat-dau') return <ManBatDau token={token} hoTen={hoTenTaiKhoan} vaoPhien={vaoPhien} onLogout={handleLogout} onClick={onClick} />
+    return <ManThietLap token={token} mobile={laManHinhHep} dieuHuong={dieuHuongToi} onClick={onClick} />
   }
   if (!nguoiDung) return null
 
@@ -414,6 +424,7 @@ function KhungUngDung({ nguoiDung, token, viTri, ketQuaTuyen, laManHinhHep, laMa
         <TopBar
           className="ma-no-print"
           tieuDe={laManHinhHep && !quanLy && vaiTro !== 'QTHT' ? tieuDeTrang : undefined}
+          toChuc={nguoiDung.tenToChuc ? <BoChuyenToChuc token={token ?? ''} dangChon={{ nguoiDungId: nguoiDung.id, ten: nguoiDung.tenToChuc }} /> : undefined}
           onMoMenu={coNgan ? () => setMoNgan(true) : undefined}
           menuDangMo={moNgan}
           onTim={quanLy ? () => setDangMoTim(true) : undefined}
