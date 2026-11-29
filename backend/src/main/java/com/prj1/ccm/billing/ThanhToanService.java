@@ -164,6 +164,8 @@ public class ThanhToanService {
         if (nguoiDung.vaiTro() == VaiTro.QUAN_LY) {
             phanQuyenToaService.layToaNhaNeuNhanVienDuocXem(nguoiDung, thanhToanGoc.toaNhaId());
         }
+        // H19: chủ trọ không có dòng PHAN_QUYEN_TOA nên kiểm theo tổ chức; trước đây chủ tổ chức khác lọt.
+        phanQuyenToaService.kiemTraCungToChuc(nguoiDung, thanhToanGoc.toChucId());
         if ("DOI_UNG".equals(thanhToanGoc.loai())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_DOI_UNG_CUA_DOI_UNG);
         }

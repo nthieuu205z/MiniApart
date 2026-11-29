@@ -17,9 +17,15 @@ public final class HaiToChucFixture {
     /** Một tổ chức. {@code thanhVien}: CHU, QL, THO, NT (chỉ thuộc tổ chức này), M1..M4 (thành viên của tài khoản hai nơi). */
     public record ToChuc(String nhan, long id, long toaNhaId, long phongId, long phong2Id, long dichVuId, long kyId,
                          long nguoiThueId, long hopDongId, long hoaDonId, long yeuCauId, long thongBaoChungId,
-                         String maThongBao, long thongBaoId, Map<String, Long> thanhVien) {
+                         String maThongBao, long thongBaoId, Map<String, Long> thanhVien, Map<String, Long> phu) {
         public String marker() {
             return "ORG_" + nhan + "_MARKER";
+        }
+
+        /** Id các thực thể phụ (taiSanId, anhNguoiThueId, anhPhongId, anhYeuCauId, thanhToanId, baoGiaId, canhBaoId, lichHenId, nguoiOCungId,
+         *  pcccThietBiId, pcccHoSoId, bangGiaPhongId, diemDoId, maThamGiaId). */
+        public long phu(String ten) {
+            return phu.get(ten);
         }
     }
 
@@ -111,7 +117,40 @@ public final class HaiToChucFixture {
                 Long.class, UUID.randomUUID().toString(), tv.get("QL"), toa, "Chung " + mk, "Noi dung " + mk, "k-" + mk);
         jdbc.update("INSERT INTO GHI_CHU_LIEN_HE(nguoi_thue_id, nguoi_tao_id, kenh, noi_dung) VALUES (?, ?, 'GOI', ?)",
                 ntRieng, tv.get("QL"), "Ghi chu " + mk);
-        return new ToChuc(nhan, toChuc, toa, phong, phong2, dichVu, ky, ntRieng, hopDong, hoaDon, yeuCau, chung, ma, thongBao, tv);
+        Map<String, Long> phu = new LinkedHashMap<>();
+        phu.put("taiSanId", jdbc.queryForObject("INSERT INTO TAI_SAN_PHONG(phong_id, ten_tai_san, ghi_chu) VALUES (?, ?, ?) RETURNING id", Long.class,
+                phong, "Tai san " + mk, "Ghi chu " + mk));
+        phu.put("anhNguoiThueId", anh("NGUOI_THUE", ntRieng, mk));
+        phu.put("anhPhongId", anh("PHONG", phong, mk));
+        phu.put("anhYeuCauId", anh("YEU_CAU_SUA_CHUA", yeuCau, mk));
+        phu.put("thanhToanId", jdbc.queryForObject("INSERT INTO THANH_TOAN(hoa_don_id, so_tien, loai, hinh_thuc, ngay_thu, nguoi_thu_id) "
+                + "VALUES (?, 1000000, 'THU', 'TIEN_MAT', DATE '2040-01-06', ?) RETURNING id", Long.class, hoaDon, tv.get("QL")));
+        phu.put("baoGiaId", jdbc.queryForObject("INSERT INTO BAO_GIA_SUA_CHUA(ma_bao_gia, yeu_cau_id, trang_thai, tong_tien, mo_ta, nguoi_tao_id) "
+                + "VALUES (?, ?, 'CHO_DUYET', 500000, ?, ?) RETURNING id", Long.class, "BG-" + UUID.randomUUID().toString().substring(0, 12), yeuCau, "Bao gia " + mk, tv.get("M2")));
+        phu.put("canhBaoId", jdbc.queryForObject("INSERT INTO CANH_BAO_TIEU_THU(toa_nha_id, phong_id, ky_id, loai_dich_vu, loai_canh_bao, ly_do) "
+                + "VALUES (?, ?, ?, 'DIEN', 'TIEU_THU_TANG_CAO', ?) RETURNING id", Long.class, toa, phong, ky, "Canh bao " + mk));
+        phu.put("lichHenId", jdbc.queryForObject("INSERT INTO LICH_HEN_XEM_PHONG(ho_ten, so_dien_thoai, phong_id, toa_nha_id, thoi_gian_hen, ghi_chu) "
+                + "VALUES (?, '0911000000', ?, ?, TIMESTAMP '2040-02-01 09:00', ?) RETURNING id", Long.class, "Khach hen " + mk, phong, toa, "Ghi chu hen " + mk));
+        long ntO = nguoiThue(toChuc, mk + " o cung");
+        phu.put("nguoiOCungId", jdbc.queryForObject("INSERT INTO NGUOI_O_CUNG(hop_dong_id, nguoi_thue_id, quan_he, tu_ngay, trang_thai) "
+                + "VALUES (?, ?, ?, DATE '2040-01-02', 'CHO_DUYET') RETURNING id", Long.class, hopDong, ntO, "Ban be " + mk));
+        phu.put("pcccThietBiId", jdbc.queryForObject("INSERT INTO PCCC_THIET_BI(toa_nha_id, ten, vi_tri, han_kiem_dinh) VALUES (?, ?, ?, DATE '2041-01-01') RETURNING id",
+                Long.class, toa, "Binh chua chay " + mk, "Tang 1 " + mk));
+        phu.put("pcccHoSoId", jdbc.queryForObject("INSERT INTO PCCC_HO_SO(toa_nha_id, phan_loai, ten, ten_tep, loai_noi_dung, du_lieu, nguoi_tao_id) "
+                + "VALUES (?, 'BAO_HIEM', ?, 'bao-hiem.pdf', 'application/pdf', ?, ?) RETURNING id", Long.class, toa, "Ho so " + mk, "%PDF-1.4 ".getBytes(), tv.get("CHU")));
+        phu.put("bangGiaPhongId", jdbc.queryForObject("INSERT INTO BANG_GIA_PHONG(phong_id, dich_vu_id, don_gia, ngay_hieu_luc, nguoi_tao_id) "
+                + "VALUES (?, ?, 1000, DATE '2040-01-01', ?) RETURNING id", Long.class, phong, dichVu, tv.get("QL")));
+        phu.put("diemDoId", jdbc.queryForObject("INSERT INTO DIEM_DO_DUNG_CHUNG(toa_nha_id, ma_cong_to, ten_cong_to, loai_dich_vu, don_vi, loai_diem_do, khu_vuc) "
+                + "VALUES (?, ?, ?, 'DIEN', 'kWh', 'TONG', 'TONG_TOA_NHA') RETURNING id", Long.class, toa, "CT-" + nhan, "Cong to " + mk));
+        phu.put("maThamGiaId", jdbc.queryForObject("INSERT INTO MA_THAM_GIA(to_chuc_id, ma_hash, ma_cuoi, vai_tro, can_duyet, so_lan_toi_da, het_han, ghi_chu, tao_boi_id) "
+                + "VALUES (?, ?, 'ABCD', 'THO', FALSE, 1, now() + interval '7 days', ?, ?) RETURNING id", Long.class, toChuc,
+                UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", ""), "Ma " + mk, tv.get("CHU")));
+        return new ToChuc(nhan, toChuc, toa, phong, phong2, dichVu, ky, ntRieng, hopDong, hoaDon, yeuCau, chung, ma, thongBao, tv, phu);
+    }
+
+    private long anh(String loai, long doiTuongId, String mk) {
+        return jdbc.queryForObject("INSERT INTO ANH_DINH_KEM(doi_tuong_loai, doi_tuong_id, khoa_luu_tru, ghi_chu, loai_noi_dung, kich_thuoc) "
+                + "VALUES (?, ?, ?, ?, 'image/png', 10) RETURNING id", Long.class, loai, doiTuongId, "fixture/" + UUID.randomUUID(), "Anh " + mk);
     }
 
     private String sdt() {

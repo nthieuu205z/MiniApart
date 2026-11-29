@@ -44,4 +44,15 @@ class DanhMucEndpointTest {
         assertThat(chuaKhaiBao).as("endpoint chưa khai báo trong tach-to-chuc/endpoints.txt").isEmpty();
         assertThat(thua).as("dòng khai báo không còn handler").isEmpty();
     }
+
+    @Test
+    void moiEndpointGhiCoThanMau_vaKhongConDongThua() {
+        var bodies = EndpointDanhMuc.bodies();
+        TreeSet<String> thieu = new TreeSet<>(EndpointDanhMuc.ghi());
+        thieu.removeAll(bodies.keySet());
+        TreeSet<String> thua = new TreeSet<>(bodies.keySet());
+        thua.removeAll(EndpointDanhMuc.ghi());
+        assertThat(thieu).as("endpoint ghi chưa có dòng trong tach-to-chuc/bodies.txt").isEmpty();
+        assertThat(thua).as("dòng bodies.txt không còn endpoint ghi").isEmpty();
+    }
 }

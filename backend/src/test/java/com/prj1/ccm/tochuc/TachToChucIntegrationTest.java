@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -22,18 +23,22 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 /**
  * Quét mọi endpoint nghiệp vụ (tach-to-chuc/endpoints.txt) bằng 8 danh tính của tổ chức này trên id của tổ chức kia,
- * cả hai chiều (spec §5.4). Giới hạn đã biết: thân POST/PUT là {} nên nhiều endpoint ghi dừng ở 400 (validate) trước
- * tầng quyền; id của tài sản, ảnh, thanh toán, báo giá, cảnh báo, lịch hẹn… chưa có fixture nên là id không tồn tại
- * (404 tầm thường) - H-test riêng bù từng chỗ.
+ * cả hai chiều (spec §5.4). Endpoint ghi gọi với thân HỢP LỆ theo bảng mẫu tach-to-chuc/bodies.txt (kể cả multipart) trên fixture
+ * thật của mọi thực thể, nên phải vượt qua validate và bị chặn ở tầng quyền (403/404); endpoint còn dừng ở 400/409/5xx được đánh dấu
+ * "?" trong bodies.txt và test khẳng định danh sách đó khớp đúng.
  */
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -60,9 +65,11 @@ class TachToChucIntegrationTest {
     void khongDanhTinhNaoCuaToChucNayChamDuocDuLieuToChucKia_haiChieu() throws Exception {
         HaiToChucFixture f = new HaiToChucFixture(jdbc, tokens, thanhVienRepo);
         List<String> endpoints = EndpointDanhMuc.nghiepVu();
+        var bodies = EndpointDanhMuc.bodies();
         Map<String, String> truoc = checksum();
-        int soRequest = 0, soHai = 0, soNgoaiLe = 0;
+        int soRequest = 0, soHai = 0;
         List<String> loi = new ArrayList<>();
+        Map<String, Set<String>> chamQuyen = new TreeMap<>(); // endpoint ghi -> các kết quả khác 403/404 (kèm đoạn thân)
         for (ToChuc[] cap : new ToChuc[][]{{f.a, f.b}, {f.b, f.a}}) {
             ToChuc nan = cap[0], tanCong = cap[1];
             Map<String, String> danhTinh = f.danhTinh(tanCong);
@@ -72,27 +79,89 @@ class TachToChucIntegrationTest {
                 String url = thayBien(p[1], nan);
                 boolean coId = !url.equals(p[1]);
                 for (var dt : danhTinh.entrySet()) {
-                    var rb = request(HttpMethod.valueOf(p[0]), url).header("Authorization", "Bearer " + dt.getValue());
-                    if (!p[0].equals("GET") && !p[0].equals("DELETE")) rb = rb.contentType(MediaType.APPLICATION_JSON).content("{}");
                     soRequest++;
-                    org.springframework.mock.web.MockHttpServletResponse res;
+                    int status;
+                    String thanPhanHoi;
                     try {
-                        res = mockMvc.perform(rb).andReturn().getResponse();
-                    } catch (Exception ex) { // vd endpoint multipart nhận thân JSON: bị từ chối, không có phản hồi 2xx
-                        soNgoaiLe++;
-                        continue;
+                        var res = mockMvc.perform(yeuCau(p[0], url, bodies.get(e), nan, dt.getValue())).andReturn().getResponse();
+                        status = res.getStatus();
+                        thanPhanHoi = res.getContentAsString();
+                    } catch (Exception ex) {
+                        status = -1;
+                        thanPhanHoi = ex.getClass().getSimpleName() + ": " + ex.getMessage();
                     }
-                    String ghi = tanCong.nhan() + "->" + nan.nhan() + " " + dt.getKey() + " " + e + " = " + res.getStatus();
-                    if (coId && res.getStatus() / 100 == 2) { soHai++; loi.add("2xx tren id kia: " + ghi); }
-                    if (res.getContentAsString().contains(nan.marker())) loi.add("lo marker: " + ghi);
+                    String ghi = tanCong.nhan() + "->" + nan.nhan() + " " + dt.getKey() + " " + e + " = " + status;
+                    if (coId && status / 100 == 2) { soHai++; loi.add("2xx tren id kia: " + ghi); }
+                    if (thanPhanHoi.contains(nan.marker())) loi.add("lo marker: " + ghi);
+                    var than = bodies.get(e);
+                    if (than != null && !than.spec().equals("SELF") && status != 403 && status != 404) {
+                        chamQuyen.computeIfAbsent(e, k -> new TreeSet<>()).add(dt.getKey().replaceAll("_[AB]$", "") + "=" + status + " "
+                                + thanPhanHoi.substring(0, Math.min(90, thanPhanHoi.length())).replace('\n', ' '));
+                    }
                 }
             }
         }
-        System.out.println("TACH_TO_CHUC: " + soRequest + " request, " + endpoints.size() + " handler x 8 danh tinh x 2 chieu, "
-                + soHai + " phan hoi 2xx tren id to chuc kia, " + soNgoaiLe + " bi tu choi bang ngoai le (multipart)");
+        Set<String> chuaPhuThuc = chamQuyen.keySet();
+        Set<String> chuaPhuKhaiBao = new TreeSet<>();
+        bodies.forEach((k, v) -> { if (v.chuaPhu()) chuaPhuKhaiBao.add(k); });
+        int ghi = EndpointDanhMuc.ghi().size();
+        System.out.println("TACH_TO_CHUC: " + soRequest + " request, " + endpoints.size() + " handler x 8 danh tinh x 2 chieu, " + soHai
+                + " phan hoi 2xx tren id to chuc kia; " + (ghi - chuaPhuThuc.size()) + "/" + ghi + " endpoint ghi bi chan o tang quyen (403/404), "
+                + chuaPhuThuc.size() + " chua phu");
+        chamQuyen.forEach((k, v) -> System.out.println("  CHUA_PHU " + k + " <- " + v.stream().limit(3).toList()));
         assertThat(soRequest).isEqualTo(endpoints.size() * 8 * 2);
         assertThat(loi).as("vi pham tach to chuc").isEmpty();
+        assertThat(chuaPhuThuc).as("endpoint ghi chua toi tang quyen (bodies.txt danh dau '?')").isEqualTo(chuaPhuKhaiBao);
         assertThat(checksum()).as("du lieu khong doi sau luot quet").isEqualTo(truoc);
+    }
+
+    /** H19: chủ trọ tổ chức B không lập được bút toán đối ứng lên thanh toán của tổ chức A. */
+    @Test
+    void h19_chuToChucKhacKhongLapDuocButToanDoiUng() throws Exception {
+        HaiToChucFixture f = new HaiToChucFixture(jdbc, tokens, thanhVienRepo);
+        long tt = f.a.phu("thanhToanId");
+        Integer truoc = jdbc.queryForObject("SELECT COUNT(*) FROM THANH_TOAN", Integer.class);
+        mockMvc.perform(request(HttpMethod.POST, "/api/thanh-toan/" + tt + "/doi-ung").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"soTien\":1000,\"lyDo\":\"H19\"}")
+                        .header("Authorization", "Bearer " + f.danhTinh(f.b).get("CHU_B")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM THANH_TOAN", Integer.class)).isEqualTo(truoc);
+    }
+
+    /** Thân hợp lệ theo bảng mẫu: JSON, "-" (không thân), "SELF" ({}), "FILE k=tên:loại; p=v" / "FORM p=v" (multipart). */
+    private org.springframework.test.web.servlet.RequestBuilder yeuCau(String method, String url, EndpointDanhMuc.Than than, ToChuc t, String token) {
+        HttpMethod m = HttpMethod.valueOf(method);
+        String spec = than == null ? "SELF" : than.spec();
+        if (spec.startsWith("FILE ") || spec.startsWith("FORM ")) {
+            var mp = multipart(m, url);
+            for (String phan : spec.substring(5).split(";")) {
+                String[] kv = phan.strip().split("=", 2);
+                if (spec.startsWith("FILE ") && kv[1].contains(":") && !kv[1].contains("$")) {
+                    String[] tepLoai = kv[1].split(":", 2);
+                    mp.file(new MockMultipartFile(kv[0], tepLoai[0], tepLoai[1], tepLoai[1].equals("image/png") ? PNG : "%PDF-1.4 thu".getBytes()));
+                } else {
+                    mp.param(kv[0], thayBienThan(kv[1], t));
+                }
+            }
+            return mp.header("Authorization", "Bearer " + token);
+        } else {
+            var rb = request(m, url);
+            if (spec.equals("SELF")) rb = rb.contentType(MediaType.APPLICATION_JSON).content("{}");
+            else if (!spec.equals("-")) rb = rb.contentType(MediaType.APPLICATION_JSON).content(thayBienThan(spec, t));
+            return rb.header("Authorization", "Bearer " + token).header("Idempotency-Key", java.util.UUID.randomUUID().toString());
+        }
+    }
+
+    private static final byte[] PNG = java.util.Base64.getDecoder()
+            .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
+    private static final Pattern BIEN_THAN = Pattern.compile("\\$\\{([A-Za-z0-9]+)}");
+
+    private String thayBienThan(String thanMau, ToChuc t) {
+        Matcher m = BIEN_THAN.matcher(thanMau);
+        StringBuilder sb = new StringBuilder();
+        while (m.find()) m.appendReplacement(sb, Matcher.quoteReplacement(String.valueOf(giaTri(m.group(1), "", "", t))));
+        m.appendTail(sb);
+        return sb.toString();
     }
 
     /** Chống chặn nhầm: cùng tổ chức, CHU/QL có quyền toà vẫn 2xx; QL không có quyền toà vẫn 403 (không phải 404). */
@@ -134,24 +203,16 @@ class TachToChucIntegrationTest {
         String token = tokens.createTokenTaiKhoan(taiKhoan, 0);
         int soKiemTra = 0, ngoaiLe = 0;
         List<String> loi = new ArrayList<>();
+        var bodies = EndpointDanhMuc.bodies();
         for (String e : EndpointDanhMuc.nghiepVu()) {
             String[] p = e.split(" ", 2);
-            var rb = request(HttpMethod.valueOf(p[0]), thayBien(p[1], f.a)).header("Authorization", "Bearer " + token);
-            if (!p[0].equals("GET") && !p[0].equals("DELETE")) rb = rb.contentType(MediaType.APPLICATION_JSON).content("{}");
-            org.springframework.mock.web.MockHttpServletResponse res;
-            try {
-                res = mockMvc.perform(rb).andReturn().getResponse();
-            } catch (Exception ex) { // multipart nhận thân JSON: bị từ chối trước handler
-                ngoaiLe++;
-                continue;
-            }
+            var res = mockMvc.perform(yeuCau(p[0], thayBien(p[1], f.a), bodies.get(e), f.a, token)).andReturn().getResponse();
             soKiemTra++;
-            if (res.getStatus() == 415) { ngoaiLe++; continue; }
             if (res.getStatus() != 403 || !res.getContentAsString().contains("CHUA_CHON_TO_CHUC")) loi.add(e + " = " + res.getStatus());
         }
-        System.out.println("KHONG_TO_CHUC: " + soKiemTra + " handler duoc kiem, " + ngoaiLe + " bi tu choi truoc handler (multipart/415)");
+        System.out.println("KHONG_TO_CHUC: " + soKiemTra + " handler duoc kiem, " + ngoaiLe + " bi tu choi truoc handler");
         assertThat(loi).as("handler nghiep vu khong chan token chua chon to chuc").isEmpty();
-        assertThat(soKiemTra - ngoaiLe).isGreaterThan(EndpointDanhMuc.nghiepVu().size() - 15);
+        assertThat(soKiemTra).isEqualTo(EndpointDanhMuc.nghiepVu().size());
         for (String e : EndpointDanhMuc.taiKhoan()) {
             String[] p = e.split(" ", 2);
             var rb = request(HttpMethod.valueOf(p[0]), p[1].replaceAll("\\{[^}]+}", "1")).header("Authorization", "Bearer " + token);
@@ -167,29 +228,43 @@ class TachToChucIntegrationTest {
         while (m.find()) {
             String truocBien = mau.substring(0, m.start());
             String doan = truocBien.substring(truocBien.lastIndexOf('/', truocBien.length() - 2) + 1).replace("/", "");
-            m.appendReplacement(sb, Matcher.quoteReplacement(String.valueOf(giaTri(m.group(1), doan, t))));
+            m.appendReplacement(sb, Matcher.quoteReplacement(String.valueOf(giaTri(m.group(1), doan, mau, t))));
         }
         m.appendTail(sb);
         return sb.toString();
     }
 
-    private Object giaTri(String ten, String doanTruoc, ToChuc t) {
+    /** Id của tổ chức bị tấn công theo tên biến đường dẫn / thân; {@code doanTruoc} = đoạn đường dẫn đứng trước biến {id}. */
+    private Object giaTri(String ten, String doanTruoc, String mauDuongDan, ToChuc t) {
         return switch (ten) {
             case "toaNhaId" -> t.toaNhaId();
             case "phongId" -> t.phongId();
+            case "phong2Id" -> t.phong2Id();
             case "dichVuId" -> t.dichVuId();
             case "kyId" -> t.kyId();
             case "nguoiThueId" -> t.nguoiThueId();
             case "hopDongId" -> t.hopDongId();
             case "hoaDonId" -> t.hoaDonId();
             case "yeuCauId" -> t.yeuCauId();
-            case "nguoiDungId" -> t.thanhVien().get("THO");
+            case "nguoiDungId", "thoId" -> t.thanhVien().get("THO");
             case "thongBaoThamChieu" -> t.maThongBao();
+            case "thanhToanId", "baoGiaId", "bangGiaPhongId", "diemDoId" -> t.phu(ten);
+            case "anhPhongId", "anhNguoiThueId" -> t.phu(ten);
+            case "anhId" -> t.phu(mauDuongDan.contains("/phong/") ? "anhPhongId" : "anhNguoiThueId");
             case "id" -> switch (doanTruoc) {
                 case "toa-nha" -> t.toaNhaId();
                 case "yeu-cau-sua-chua", "cong-viec" -> t.yeuCauId();
                 case "thong-bao" -> t.thongBaoId();
-                case "nguoi-dung" -> t.thanhVien().get("THO");
+                case "tai-san" -> t.phu("taiSanId");
+                case "lich-hen" -> t.phu("lichHenId");
+                case "canh-bao-tieu-thu" -> t.phu("canhBaoId");
+                case "nguoi-o-cung" -> t.phu("nguoiOCungId");
+                case "thiet-bi" -> t.phu("pcccThietBiId");
+                case "ho-so" -> t.phu("pcccHoSoId");
+                case "chung-tu" -> t.phu("anhYeuCauId");
+                case "thanh-vien" -> t.thanhVien().get("THO");
+                case "ma-tham-gia" -> t.phu("maThamGiaId");
+                case "to-chuc" -> t.id();
                 default -> KHONG_CO;
             };
             default -> KHONG_CO;
