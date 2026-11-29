@@ -63,6 +63,13 @@ cat /etc/cron.d/miniapart-backup           # cron cũ của demo: để nguyên,
 ```
 (Tên volume nếu khác: `docker volume ls | grep demo`.)
 
+Lấy ngày seed của demo (backend so với ngày hôm nay mỗi lần khởi động; lệch thì **không lên**) rồi ghi vào `.env.server`:
+```sh
+D=$(docker exec miniapart-prj1demo-postgres-1 psql -U miniapart -d miniapart_demo_prj1 -tAc "select gia_tri_sau from nhat_ky_thao_tac where hanh_dong='DEMO_DATASET_READY'")
+echo "ngày seed = $D"                       # đúng 1 dòng dạng 2026-11-xx
+grep -q '^DEMO_REFERENCE_DATE=' .env.server && sed -i "s|^DEMO_REFERENCE_DATE=.*|DEMO_REFERENCE_DATE=$D|" .env.server || echo "DEMO_REFERENCE_DATE=$D" >> .env.server
+```
+
 ### 3.2 (Khuyến nghị) swap 1 GB cho máy 2 GB
 ```sh
 swapon --show | grep -q . || { fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; }

@@ -2,7 +2,8 @@
 #   docker compose --env-file .env.server -f docker-compose.demo.yml -f docker-compose.server.yml up -d --build
 # .env.server (không commit) cần: JWT_SECRET, ANH_LINK_SECRET, DB_PASSWORD, DEMO_PASSWORD, SITE_ADDRESS (xem .env.server.example)
 # Caddy không còn ở đây: deploy/docker-compose.edge.yml phục vụ cả prod lẫn demo.
-# Không ghim reference-date: seeder lấy ngày lúc nạp lần đầu, nên khởi động lại không còn lỗi "thời gian hẹn".
+# DEMO_REFERENCE_DATE (.env.server): ngày seeder đã nạp DB demo (xem README-ardo §3.1). Để trống chỉ đúng khi DB seed lần đầu ngay hôm nay:
+# seeder so ngày này với ngày đã lưu, lệch thì backend không lên ("Dataset already exists with another reference date").
 services:
   postgres:
     restart: unless-stopped
@@ -23,7 +24,7 @@ services:
       ARDO_EMAIL_FROM: ${ARDO_EMAIL_FROM:-Ardo <no-reply@localhost>}
       JAVA_TOOL_OPTIONS: "-Xmx384m -XX:+UseSerialGC"
       SPRING_APPLICATION_JSON: >-
-        {"app":{"presentation-demo":{"enabled":true,"expected-database":"miniapart_demo_prj1","password":"${DEMO_PASSWORD:?}"}}}
+        {"app":{"presentation-demo":{"enabled":true,"expected-database":"miniapart_demo_prj1","reference-date":"${DEMO_REFERENCE_DATE:-}","password":"${DEMO_PASSWORD:?}"}}}
     mem_limit: 600m
   frontend:
     restart: unless-stopped
