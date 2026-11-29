@@ -41,11 +41,11 @@ class EmailAdaptersTest {
 
     @Test
     void brevo_headerApiKey_vaThanDungMau() throws Exception {
-        new BrevoEmail(chay(201), "khoa-brevo", "Ardo <no-reply@ardo.vn>", json).gui(thu);
+        new BrevoEmail(chay(201), "khoa-brevo", "Lumor <no-reply@ardo.vn>", json).gui(thu);
         JsonNode b = json.readTree(body.get());
         assertThat(headers.get().getFirst("api-key")).isEqualTo("khoa-brevo");
         assertThat(b.path("sender").path("email").asString()).isEqualTo("no-reply@ardo.vn");
-        assertThat(b.path("sender").path("name").asString()).isEqualTo("Ardo");
+        assertThat(b.path("sender").path("name").asString()).isEqualTo("Lumor");
         assertThat(b.path("to").get(0).path("email").asString()).isEqualTo("a@x.vn");
         assertThat(b.path("subject").asString()).isEqualTo("Tiêu đề");
         assertThat(b.path("htmlContent").asString()).isEqualTo("<p>html</p>");
@@ -54,17 +54,17 @@ class EmailAdaptersTest {
 
     @Test
     void resend_bearer_vaThanDungMau() throws Exception {
-        new ResendEmail(chay(200), "khoa-resend", "Ardo <no-reply@ardo.vn>", json).gui(thu);
+        new ResendEmail(chay(200), "khoa-resend", "Lumor <no-reply@ardo.vn>", json).gui(thu);
         JsonNode b = json.readTree(body.get());
         assertThat(headers.get().getFirst("Authorization")).isEqualTo("Bearer khoa-resend");
-        assertThat(b.path("from").asString()).isEqualTo("Ardo <no-reply@ardo.vn>");
+        assertThat(b.path("from").asString()).isEqualTo("Lumor <no-reply@ardo.vn>");
         assertThat(b.path("to").get(0).asString()).isEqualTo("a@x.vn");
         assertThat(b.path("html").asString()).isEqualTo("<p>html</p>");
     }
 
     @Test
     void nhaCungCapTraLoi_baoLoiKhongKemNoiDungThu() throws Exception {
-        BrevoEmail loi = new BrevoEmail(chay(401), "k", "Ardo <a@b.vn>", json);
+        BrevoEmail loi = new BrevoEmail(chay(401), "k", "Lumor <a@b.vn>", json);
         assertThatThrownBy(() -> loi.gui(thu)).isInstanceOf(IllegalStateException.class).hasMessageContaining("401")
                 .message().doesNotContain("abc");
     }
@@ -84,9 +84,9 @@ class EmailAdaptersTest {
         ThuGiaoDich t = mau.xacThucEmail("a@x.vn", "<script>alert(1)</script>", "TOKEN123");
         assertThat(t.html()).doesNotContain("<script>").contains("&lt;script&gt;");
         assertThat(t.text()).contains("https://ardo.vn/xac-thuc-email#ma=TOKEN123");
-        assertThat(mau.datLaiMatKhau("a@x.vn", "T").tieuDe()).isEqualTo("Đặt lại mật khẩu Ardo");
-        assertThat(mau.daCoTaiKhoan("a@x.vn").tieuDe()).isEqualTo("Bạn đã có tài khoản Ardo");
-        assertThat(mau.moiDaCoTaiKhoan("a@x.vn", "An", "Thợ", "Nhà A").tieuDe()).isEqualTo("Nhà A mời bạn vào Ardo");
-        assertThat(mau.moiChuaCoTaiKhoan("a@x.vn", "An", "Thợ", "Nhà A").tieuDe()).isEqualTo("Nhà A mời bạn dùng Ardo");
+        assertThat(mau.datLaiMatKhau("a@x.vn", "T").tieuDe()).isEqualTo("Đặt lại mật khẩu Lumor");
+        assertThat(mau.daCoTaiKhoan("a@x.vn").tieuDe()).isEqualTo("Bạn đã có tài khoản Lumor");
+        assertThat(mau.moiDaCoTaiKhoan("a@x.vn", "An", "Thợ", "Nhà A").tieuDe()).isEqualTo("Nhà A mời bạn vào Lumor");
+        assertThat(mau.moiChuaCoTaiKhoan("a@x.vn", "An", "Thợ", "Nhà A").tieuDe()).isEqualTo("Nhà A mời bạn dùng Lumor");
     }
 }

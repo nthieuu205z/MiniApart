@@ -43,7 +43,7 @@ void buttonWithDisabledProp
 let container: HTMLDivElement
 let root: Root
 
-describe('Ardo design components', () => {
+describe('Lumor design components', () => {
   beforeEach(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     container = document.createElement('div')
@@ -387,8 +387,8 @@ describe('Khung UX v2: ô chọn toà, tab trang, breadcrumb, sidebar', () => {
     expect(nav.querySelector('a[href="/lich-hen"] .count')?.className).not.toContain('hot')
     expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Sự cố2', 'Lịch hẹn3', 'Dịch vụ & đơn giá'])
     const logo = nav.querySelector('.sb-brand img') as HTMLImageElement
-    expect(logo.getAttribute('alt')).toBe('Ardo')
-    expect(logo.getAttribute('src')).toBe('/brand/ardo-logo-ngang.svg')
+    expect(logo.getAttribute('alt')).toBe('Lumor')
+    expect(logo.getAttribute('src')).toBe('/brand/lumor-logo-nho.svg')
   })
 
   // ---- y0: component chung V3 ----

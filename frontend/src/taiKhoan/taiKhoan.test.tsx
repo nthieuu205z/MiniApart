@@ -314,7 +314,7 @@ describe('bộ chuyển tổ chức', () => {
   it('chỉ một tổ chức: hiện tên, không có nút mở', async () => {
     storeToken('t')
     await mount('/hom-nay', chung(dsToChuc().slice(0, 1)))
-    await cho(() => expect(container.querySelector('.ux-toc')?.textContent).toContain('Ardo Demo'))
+    await cho(() => expect(container.querySelector('.ux-toc')?.textContent).toContain('Lumor Demo'))
     await cho(() => expect(goiDen('/api/tai-khoan/to-chuc').length).toBeGreaterThan(0))
     expect(container.querySelector('.ux-toc button')).toBeNull()
   })
@@ -340,7 +340,7 @@ describe('lỗi 403 dùng chung', () => {
   })
 })
 
-describe('trang bán Ardo ở "/"', () => {
+describe('trang bán Lumor ở "/"', () => {
   it('khách thấy 3 CTA đúng đích; người đã đăng nhập đi trang đầu theo vai', async () => {
     await mount('/')
     await cho(() => expect(container.querySelector('a[href="/dang-ky"]')?.textContent).toBe('Dùng thử miễn phí'))

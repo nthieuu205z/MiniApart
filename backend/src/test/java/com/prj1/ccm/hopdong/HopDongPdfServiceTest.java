@@ -126,7 +126,7 @@ public class HopDongPdfServiceTest {
         assertThat(pdfBytes).isNotEmpty();
 
         String text = trichXuatVanBanPdf(pdfBytes);
-        assertThat(text).contains("Ardo").doesNotContain("MiniApart");
+        assertThat(text).contains("Lumor").doesNotContain("MiniApart");
     }
 
     @Test

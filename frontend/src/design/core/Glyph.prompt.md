@@ -1,4 +1,4 @@
-Ký hiệu trạng thái/điều hướng của Ardo — dùng thay cho mọi bộ icon có sẵn và mọi emoji.
+Ký hiệu trạng thái/điều hướng của Lumor — dùng thay cho mọi bộ icon có sẵn và mọi emoji.
 
 ```jsx
 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>

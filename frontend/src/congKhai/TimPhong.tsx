@@ -17,7 +17,7 @@ export default function TimPhong({ search }: { search: string }) {
   const { toa, phong, dangTai, loi, taiLai } = useDuLieuCongKhai()
   const [loc, setLoc] = useState<Loc>(() => docUrl(search))
   const [soHien, setSoHien] = useState(TRANG)
-  useEffect(() => { document.title = 'Tìm phòng — Ardo' }, [])
+  useEffect(() => { document.title = 'Tìm phòng — Lumor' }, [])
 
   const dat = (p: Partial<Loc>) => { setSoHien(TRANG); setLoc((l) => ({ ...l, ...p })) }
   const b = sangBoLoc(loc)
@@ -100,7 +100,7 @@ export default function TimPhong({ search }: { search: string }) {
         <div className="luoi-phong" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className="xuong" key={i}><i /><b /><b /><b /></div>)}</div>
       ) : loi ? (
         <div className="trong-kq" role="alert"><p>{loi} Bộ lọc của bạn vẫn được giữ.</p><button type="button" className="nut nut-muc" onClick={taiLai}>Tải lại</button></div>
-      ) : !phong.length ? <div className="trong-kq"><p>Các chủ nhà dùng Ardo sẽ đăng phòng trống ở đây. Bạn quay lại sau nhé.</p></div>
+      ) : !phong.length ? <div className="trong-kq"><p>Các chủ nhà dùng Lumor sẽ đăng phòng trống ở đây. Bạn quay lại sau nhé.</p></div>
       : !ketQua.length ? <KhongKhop loc={loc} phong={phong} dat={dat} datLai={datLai} /> : (
         <>
           <div className="luoi-phong">{ketQua.slice(0, soHien).map((p) => <ThePhong key={p.id} p={p} />)}</div>

@@ -1,4 +1,4 @@
-/* Ardo — landing công khai (/). Chép từ docs/design/ardo-landing/prototype/css/ardo.css, mọi luật nằm dưới .ardo để không đụng app và trang tìm phòng (.cong). Chữ: Be Vietnam Pro nạp ở congKhai.css, IBM Plex Sans ở tokens/fonts.css. */
+/* Lumor — landing công khai (/). Chép từ docs/design/ardo-landing/prototype/css/ardo.css, mọi luật nằm dưới .ardo để không đụng app và trang tìm phòng (.cong). Chữ: Be Vietnam Pro nạp ở congKhai.css, IBM Plex Sans ở tokens/fonts.css. */
 .ardo {
   --giay: #faf8f4;      /* nền trang (Giấy) */
   --giay-2: #f1ede5;    /* nền bậc hai: sân đặt ảnh sản phẩm, ô câu hỏi */

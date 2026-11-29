@@ -21,13 +21,13 @@ function usePhatLoi() {
 const Loi = ({ loi, id = 'tk-loi' }: { loi: string | null; id?: string }) => (loi ? <p className="loi" id={id} role="alert">{loi}</p> : null)
 
 export function ManDangNhap({ onClick, vaoPhien, dangTaiPhien, healthError }: TrangTaiKhoanProps & { vaoPhien: VaoPhien; dangTaiPhien: boolean; healthError: string | null }) {
-  useEffect(() => { document.title = 'Đăng nhập — Ardo' }, [])
+  useEffect(() => { document.title = 'Đăng nhập — Lumor' }, [])
   const [dinhDanh, setDinhDanh] = useState('')
   const [matKhau, setMatKhau] = useState('')
   const { loi, dang, chay } = usePhatLoi()
   return (
     <KhungTaiKhoan onClick={onClick} nav={<a className="lk" href="/dang-ky">Tạo tài khoản</a>}
-      phai={<><h2 className="t2">Một tài khoản cho mọi nơi bạn tham gia.</h2><p>Chủ nhà, quản lý, thợ và người thuê dùng chung một cổng đăng nhập. Thuộc nhiều tổ chức thì Ardo mở nơi bạn dùng gần nhất, đổi sang nơi khác ngay trong ứng dụng.</p><LinkTimPhong chu="Chỉ đang tìm phòng? Không cần đăng nhập" /></>}>
+      phai={<><h2 className="t2">Một tài khoản cho mọi nơi bạn tham gia.</h2><p>Chủ nhà, quản lý, thợ và người thuê dùng chung một cổng đăng nhập. Thuộc nhiều tổ chức thì Lumor mở nơi bạn dùng gần nhất, đổi sang nơi khác ngay trong ứng dụng.</p><LinkTimPhong chu="Chỉ đang tìm phòng? Không cần đăng nhập" /></>}>
       <div className="tk-than">
         <h1 id="auth-title">Đăng nhập</h1>
         {healthError ? <p className="loi" role="alert">Mất kết nối máy chủ: {healthError}</p> : null}
@@ -53,7 +53,7 @@ export function ManDangNhap({ onClick, vaoPhien, dangTaiPhien, healthError }: Tr
 }
 
 export function ManDangKy({ onClick }: TrangTaiKhoanProps) {
-  useEffect(() => { document.title = 'Tạo tài khoản — Ardo' }, [])
+  useEffect(() => { document.title = 'Tạo tài khoản — Lumor' }, [])
   const [f, setF] = useState({ hoTen: '', email: '', soDienThoai: '' })
   const [daGui, setDaGui] = useState(false)
   const { loi, dang, chay } = usePhatLoi()
@@ -65,7 +65,7 @@ export function ManDangKy({ onClick }: TrangTaiKhoanProps) {
         // Cùng một màn cho mọi email: không lộ email đã có tài khoản hay chưa.
         <div className="tk-than" role="status">
           <h1>Kiểm tra email của bạn</h1>
-          <p>Nếu email hợp lệ, Ardo vừa gửi link xác nhận tới hộp thư của bạn. Bấm link trong thư để đặt mật khẩu. Link dùng được 24 giờ.</p>
+          <p>Nếu email hợp lệ, Lumor vừa gửi link xác nhận tới hộp thư của bạn. Bấm link trong thư để đặt mật khẩu. Link dùng được 24 giờ.</p>
           <p className="nho">Không thấy thư? Xem mục Thư rác, hoặc <a href="/dang-ky" onClick={() => setDaGui(false)}>nhập lại email</a>.</p>
         </div>
       ) : (
@@ -77,7 +77,7 @@ export function ManDangKy({ onClick }: TrangTaiKhoanProps) {
             <div className="o">
               <label htmlFor="dk-email">Email</label>
               <input id="dk-email" type="email" autoComplete="email" inputMode="email" required aria-describedby="dk-email-gy" {...o('email')} />
-              <p className="nho" id="dk-email-gy">Ardo gửi link xác nhận tới email này. Bạn đặt mật khẩu sau khi bấm link.</p>
+              <p className="nho" id="dk-email-gy">Lumor gửi link xác nhận tới email này. Bạn đặt mật khẩu sau khi bấm link.</p>
             </div>
             <div className="o"><label htmlFor="dk-sdt">Số điện thoại (không bắt buộc)</label><input id="dk-sdt" type="tel" autoComplete="tel" inputMode="tel" {...o('soDienThoai')} /></div>
             <Loi loi={loi} />
@@ -105,10 +105,10 @@ function FormMatKhauMoi({ nhanNut, onGui, dang, loi }: { nhanNut: string; onGui:
   )
 }
 
-const phaiNgan = <><h2 className="t2">Một tài khoản cho mọi nơi bạn tham gia.</h2><p>Mật khẩu chỉ có bạn biết. Ardo không bao giờ hỏi mật khẩu qua email hay tin nhắn.</p></>
+const phaiNgan = <><h2 className="t2">Một tài khoản cho mọi nơi bạn tham gia.</h2><p>Mật khẩu chỉ có bạn biết. Lumor không bao giờ hỏi mật khẩu qua email hay tin nhắn.</p></>
 
 export function ManXacThucEmail({ onClick, vaoPhien }: TrangTaiKhoanProps & { vaoPhien: VaoPhien }) {
-  useEffect(() => { document.title = 'Đặt mật khẩu — Ardo' }, [])
+  useEffect(() => { document.title = 'Đặt mật khẩu — Lumor' }, [])
   const [ma, setMa] = useState<string | null>(null)
   const [emailChe, setEmailChe] = useState<string | null>(null)
   const [tt, setTt] = useState<'cho' | 'hong'>('cho')
@@ -140,7 +140,7 @@ export function ManXacThucEmail({ onClick, vaoPhien }: TrangTaiKhoanProps & { va
 }
 
 export function ManQuenMatKhau({ onClick }: TrangTaiKhoanProps) {
-  useEffect(() => { document.title = 'Quên mật khẩu — Ardo' }, [])
+  useEffect(() => { document.title = 'Quên mật khẩu — Lumor' }, [])
   const [email, setEmail] = useState('')
   const [daGui, setDaGui] = useState(false)
   const { loi, dang, chay } = usePhatLoi()
@@ -149,13 +149,13 @@ export function ManQuenMatKhau({ onClick }: TrangTaiKhoanProps) {
       {daGui ? (
         <div className="tk-than" role="status">
           <h1>Kiểm tra email của bạn</h1>
-          <p>Nếu email có tài khoản, Ardo vừa gửi link đặt lại mật khẩu. Link dùng được một lần.</p>
+          <p>Nếu email có tài khoản, Lumor vừa gửi link đặt lại mật khẩu. Link dùng được một lần.</p>
           <a className="lk" href="/dang-nhap">Về đăng nhập</a>
         </div>
       ) : (
         <div className="tk-than">
           <h1>Quên mật khẩu</h1>
-          <p>Nhập email của tài khoản. Ardo gửi link để bạn đặt mật khẩu mới.</p>
+          <p>Nhập email của tài khoản. Lumor gửi link để bạn đặt mật khẩu mới.</p>
           <form onSubmit={chay(async () => { await quenMatKhau(email.trim()); setDaGui(true) })}>
             <div className="o"><label htmlFor="qm-email">Email</label><input id="qm-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
             <Loi loi={loi} />
@@ -168,7 +168,7 @@ export function ManQuenMatKhau({ onClick }: TrangTaiKhoanProps) {
 }
 
 export function ManDatLaiMatKhau({ onClick }: TrangTaiKhoanProps) {
-  useEffect(() => { document.title = 'Đặt lại mật khẩu — Ardo' }, [])
+  useEffect(() => { document.title = 'Đặt lại mật khẩu — Lumor' }, [])
   const [ma, setMa] = useState<string | null>(null)
   const [xong, setXong] = useState(false)
   const [daDocHash, setDaDocHash] = useState(false)

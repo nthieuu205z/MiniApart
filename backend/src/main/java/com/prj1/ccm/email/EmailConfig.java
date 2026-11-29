@@ -10,7 +10,7 @@ public class EmailConfig {
     @Bean
     EmailGiaoDich emailGiaoDich(@Value("${app.email.provider:log}") String provider,
                                 @Value("${app.email.api-key:}") String apiKey,
-                                @Value("${app.email.from:Ardo <no-reply@localhost>}") String from,
+                                @Value("${app.email.from:Lumor <no-reply@localhost>}") String from,
                                 ObjectMapper json) {
         return switch (provider.toLowerCase()) {
             case "log" -> new HopThuDev();

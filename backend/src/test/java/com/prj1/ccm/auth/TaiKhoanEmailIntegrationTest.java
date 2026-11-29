@@ -132,7 +132,7 @@ class TaiKhoanEmailIntegrationTest {
                 .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
         assertThat(thanVan).contains("thongBao");
         ThuGiaoDich thu = choThu(mail, 1);
-        assertThat(thu.tieuDe()).isEqualTo("Xác nhận email để bắt đầu dùng Ardo");
+        assertThat(thu.tieuDe()).isEqualTo("Xác nhận email để bắt đầu dùng Lumor");
         assertThat(thu.text()).contains("http://127.0.0.1:5173/xac-thuc-email#ma=");
         String ma = maTrongThu(thu);
         assertThat(jdbc.queryForObject("SELECT trang_thai FROM TAI_KHOAN WHERE lower(email) = ?", String.class, mail)).isEqualTo("CHO_XAC_THUC");
@@ -164,7 +164,7 @@ class TaiKhoanEmailIntegrationTest {
                 .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
         assertThat(lanMot).isEqualTo(lanHai);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM TAI_KHOAN WHERE lower(email) = ?", Long.class, mail)).isEqualTo(truoc);
-        assertThat(choThu(mail, 2).tieuDe()).isEqualTo("Bạn đã có tài khoản Ardo");
+        assertThat(choThu(mail, 2).tieuDe()).isEqualTo("Bạn đã có tài khoản Lumor");
     }
 
     @Test
@@ -256,7 +256,7 @@ class TaiKhoanEmailIntegrationTest {
                 .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
         assertThat(co).isEqualTo(khongCo);
         ThuGiaoDich thu = choThu(mail, 2); // thư 1 = xác thực, thư 2 = đặt lại
-        assertThat(thu.tieuDe()).isEqualTo("Đặt lại mật khẩu Ardo");
+        assertThat(thu.tieuDe()).isEqualTo("Đặt lại mật khẩu Lumor");
         String ma = maTrongThu(thu);
 
         String mkMoi = matKhauMoi();

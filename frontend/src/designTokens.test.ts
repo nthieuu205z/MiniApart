@@ -9,7 +9,7 @@ const nguon = import.meta.glob<string>(['./**/*.tsx', '!./**/*.test.tsx'], { que
 // V3: mọi file CSS của app (token, design, CSS cạnh màn) — để chặn Inter/teal sót lại.
 const css = import.meta.glob<string>(['./**/*.css'], { query: '?raw', import: 'default', eager: true })
 
-describe('Ardo design tokens', () => {
+describe('Lumor design tokens', () => {
   beforeEach(() => {
     const style = document.createElement('style')
     style.dataset.test = 'miniapart-tokens'

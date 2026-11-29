@@ -10,7 +10,7 @@ export function ManToChucBiKhoa({ token, onLogout }: { token: string; onLogout: 
   return (
     <main role="alert" style={{ maxWidth: 520, margin: '12vh auto', padding: 24, fontFamily: 'var(--ma-font-ui)' }}>
       <h1>Tổ chức đang tạm khoá</h1>
-      <p>Tổ chức này đang bị tạm khoá nên chưa dùng được. Liên hệ chủ tổ chức hoặc đội hỗ trợ Ardo để mở lại.</p>
+      <p>Tổ chức này đang bị tạm khoá nên chưa dùng được. Liên hệ chủ tổ chức hoặc đội hỗ trợ Lumor để mở lại.</p>
       {khac.length ? <>
         <h2>Chuyển sang tổ chức khác</h2>
         <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>

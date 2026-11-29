@@ -7,7 +7,7 @@ const TOI_DA_ANH = 8
 type ThongTin = { moTa: string; tienIch: string[]; anhIds: number[] }
 const loiTu = (e: unknown, macDinh: string) => (e instanceof Error && e.message ? e.message : macDinh)
 
-/** Công tắc ở hồ sơ toà: bật thì phòng trống của toà hiện trên /tim-phong của Ardo. */
+/** Công tắc ở hồ sơ toà: bật thì phòng trống của toà hiện trên /tim-phong của Lumor. */
 export function CongTacDangToa({ token, toaId }: { token: string; toaId: number }) {
   const [bat, setBat] = useState<boolean | null>(null)
   const [loi, setLoi] = useState<string | null>(null)
@@ -26,7 +26,7 @@ export function CongTacDangToa({ token, toaId }: { token: string; toaId: number 
     finally { setDang(false) }
   }
   return (
-    <Card title="Đăng phòng trống lên Ardo">
+    <Card title="Đăng phòng trống lên Lumor">
       <label className="dp-cong-tac">
         <input type="checkbox" role="switch" checked={!!bat} disabled={bat === null || dang} onChange={(e) => void doi(e.target.checked)} />
         <span>{bat ? 'Đang đăng: khách tìm phòng thấy phòng trống của toà này' : 'Chưa đăng: khách tìm phòng chưa thấy toà này'}</span>
@@ -115,7 +115,7 @@ export function KhoiDangPhong({ token, phongId }: { token: string; phongId: numb
   return (
     <section className="card" aria-labelledby={`${id}-t`}>
       <div className="blk-h"><h2 id={`${id}-t`}>Đăng phòng</h2>{mo ? null : <button type="button" className="btn btn-secondary push" onClick={() => setMo(true)}>Sửa mô tả và ảnh đăng phòng</button>}</div>
-      {!mo ? <p className="t-sm t-2">Mô tả, tiện ích và ảnh khách thấy ở trang tìm phòng của Ardo (khi toà bật đăng).</p> : !tt ? <p className="t-sm t-2" role={loi ? 'alert' : 'status'}>{loi ?? 'Đang tải…'}</p> : (
+      {!mo ? <p className="t-sm t-2">Mô tả, tiện ích và ảnh khách thấy ở trang tìm phòng của Lumor (khi toà bật đăng).</p> : !tt ? <p className="t-sm t-2" role={loi ? 'alert' : 'status'}>{loi ?? 'Đang tải…'}</p> : (
         <form className="dp-form" onSubmit={luu}>
           <label className="field"><span className="label">Mô tả phòng ({moTa.length}/2000)</span>
             <textarea className="input" rows={4} style={{ minHeight: 96 }} maxLength={2000} value={moTa} onChange={(e) => setMoTa(e.target.value)} /></label>

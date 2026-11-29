@@ -87,7 +87,7 @@ describe('Phần công khai trong App', () => {
     window.history.replaceState({}, '', '/')
   })
 
-  it('"/" là landing Ardo cho khách: một h1, nút "Dùng thử miễn phí", lối sang /tim-phong và /dang-nhap, không còn tên cũ', async () => {
+  it('"/" là landing Lumor cho khách: một h1, nút "Dùng thử miễn phí", lối sang /tim-phong và /dang-nhap, không còn tên cũ', async () => {
     await mount('/')
     await cho(() => expect(container.querySelector('h1')?.textContent).toContain('Nhà cho thuê, hoá đơn tự tính'))
     expect(container.querySelectorAll('h1').length).toBe(1)
@@ -95,7 +95,7 @@ describe('Phần công khai trong App', () => {
     expect(container.querySelector('header a.nut[href="/dang-ky"]')?.textContent).toBe('Dùng thử miễn phí')
     expect(container.querySelector('header a.dau-dn')?.getAttribute('href')).toBe('/dang-nhap')
     expect(container.querySelector('header nav a[href="/tim-phong"]')).not.toBeNull()
-    expect(container.querySelector('header img[src="/brand/ardo-logo-ngang.svg"]')).not.toBeNull()
+    expect(container.querySelector('header img[src="/brand/lumor-logo-nho.svg"]')).not.toBeNull()
   })
 
   it('landing: đổi chỉ số điện thì hoá đơn tính lại, số lùi bị chặn', async () => {
@@ -119,7 +119,7 @@ describe('Phần công khai trong App', () => {
     await cho(() => expect(container.querySelector('header a.dau-cong')?.textContent).toContain('Vào trang của tôi'))
     expect(window.location.pathname).toBe('/tim-phong')
     expect(container.querySelector('header a.dau-cong')?.getAttribute('href')).toBe(TRANG_DAU[vai])
-    expect(container.querySelector('header img[alt="Ardo"]')).not.toBeNull()
+    expect(container.querySelector('header img[alt="Lumor"]')).not.toBeNull()
   })
 
   it('bấm "Vào trang của tôi" sang trang đầu của Chủ', async () => {
