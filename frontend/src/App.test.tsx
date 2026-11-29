@@ -28,7 +28,7 @@ const MENU_BY_ROLE: Array<{
       vaiTro: 'QTHT',
       tenVaiTro: 'Quản trị hệ thống',
     },
-    menuLabels: ['Tài khoản', 'Toà nhà', 'Nhật ký'],
+    menuLabels: ['Nền tảng'],
   },
   {
     nguoiDung: {
@@ -38,7 +38,7 @@ const MENU_BY_ROLE: Array<{
       vaiTro: 'CHU',
       tenVaiTro: 'Chủ nhà',
     },
-    menuLabels: ['Hôm nay', 'Tiền', 'Toà & phòng', 'Người thuê', 'Hợp đồng', 'Sự cố', 'Báo cáo', 'Giá dịch vụ & cài đặt', 'Lịch xem phòng', 'An toàn PCCC', 'Nhật ký'],
+    menuLabels: ['Hôm nay', 'Tiền', 'Toà & phòng', 'Người thuê', 'Hợp đồng', 'Sự cố', 'Báo cáo', 'Giá dịch vụ & cài đặt', 'Thành viên', 'Lịch xem phòng', 'An toàn PCCC', 'Nhật ký'],
   },
   {
     nguoiDung: {
@@ -412,7 +412,7 @@ describe('App role navigation', () => {
 
   it('FR-AUT-04 shows a friendly no-permission state for a typed route outside the role menu', async () => {
     const chuSoHuu = MENU_BY_ROLE[1]
-    mountedApp = await mountAppAndLogin(chuSoHuu.nguoiDung, '/tai-khoan')
+    mountedApp = await mountAppAndLogin(chuSoHuu.nguoiDung, '/nen-tang')
 
     await vi.waitFor(() => {
       expect(mountedApp!.container.textContent).toContain('Trang này dành cho')
@@ -423,107 +423,6 @@ describe('App role navigation', () => {
     expect(mountedApp.container.textContent).toContain('Về Hôm nay')
   })
 
-  it('FR-AUT-06 gives QTHT an account management screen with records and safe actions', async () => {
-    const quanTriHeThong = MENU_BY_ROLE[0]
-    mountedApp = await mountAppAndLogin(quanTriHeThong.nguoiDung, '/tai-khoan')
-
-    await vi.waitFor(() => {
-      expect(mountedApp!.container.querySelector('[data-testid="account-management"]')).not.toBeNull()
-      expect(mountedApp!.container.textContent).toContain('Chủ nhà mẫu')
-    })
-
-    expect(mountedApp.container.textContent).toContain('chủ nhà')
-    expect(mountedApp.container.textContent).toContain('Hoạt động')
-    expect(mountedApp.container.textContent).toContain('Thêm tài khoản')
-    expect(mountedApp.container.querySelector('button[aria-label^="Thao tác khác cho"]')).toBeNull() // Khoá nằm trong form Sửa
-    expect(mountedApp.container.textContent).not.toContain('Mật khẩu của người dùng khác')
-  })
-
-  it('FR-AUT-06 lets QTHT create, edit, assign buildings, and lock an account without a password field', async () => {
-    const quanTriHeThong = MENU_BY_ROLE[0]
-    const fetchMock = buildFetchMock(quanTriHeThong.nguoiDung)
-    vi.stubGlobal('fetch', fetchMock)
-    mountedApp = await mountAppAndLogin(quanTriHeThong.nguoiDung, '/tai-khoan', fetchMock)
-
-    await vi.waitFor(() => {
-      expect(mountedApp!.container.querySelector('[data-testid="account-management"]')).not.toBeNull()
-    })
-
-    const createButton = findButton(mountedApp.container, 'Thêm tài khoản')
-    await act(async () => {
-      createButton.click()
-    })
-
-    const accountForm = await vi.waitFor(() => {
-      const form = mountedApp!.container.querySelector('[data-testid="account-form"]')
-      expect(form).not.toBeNull()
-      return form as HTMLFormElement
-    })
-    expect((accountForm.querySelector('option[value="THO"]') as HTMLOptionElement).textContent).toBe('Thợ sửa chữa (máy chủ)')
-    await act(async () => {
-      setInputValue(accountForm.querySelector('input[name="hoTen"]') as HTMLInputElement, 'Thợ trực mới')
-      setInputValue(accountForm.querySelector('input[name="soDienThoai"]') as HTMLInputElement, '0901000001')
-      setSelectValue(accountForm.querySelector('select[name="vaiTro"]') as HTMLSelectElement, 'THO')
-      ;(accountForm.querySelector('input[name="toaNhaIds"][value="2"]') as HTMLInputElement).click()
-      accountForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    })
-
-    await vi.waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('/api/nguoi-dung', expect.objectContaining({ method: 'POST' }))
-      expect(mountedApp!.container.textContent).toContain('Thợ trực mới')
-    })
-    const createCall = fetchMock.mock.calls.find(([input, init]) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
-      return url === '/api/nguoi-dung' && init?.method === 'POST'
-    })
-    expect(JSON.parse(String(createCall?.[1]?.body))).toEqual({
-      hoTen: 'Thợ trực mới',
-      soDienThoai: '0901000001',
-      vaiTro: 'THO',
-      toaNhaIds: [2],
-    })
-
-    const editButton = findButton(mountedApp.container, 'Sửa Thợ trực mới')
-    await act(async () => {
-      editButton.click()
-    })
-    const editForm = await vi.waitFor(() => {
-      const form = mountedApp!.container.querySelector('[data-testid="account-form"]')
-      expect(form).not.toBeNull()
-      return form as HTMLFormElement
-    })
-    await act(async () => {
-      setInputValue(editForm.querySelector('input[name="hoTen"]') as HTMLInputElement, 'Thợ trực mới đã sửa')
-      editForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    })
-
-    await vi.waitFor(() => {
-      expect(mountedApp!.container.textContent).toContain('Thợ trực mới đã sửa')
-    })
-    await act(async () => {
-      findButton(mountedApp!.container, 'Sửa Thợ trực mới đã sửa').click()
-    })
-    const lockButton = findButton(mountedApp.container, 'Khoá tài khoản…')
-    await act(async () => {
-      lockButton.click()
-      await Promise.resolve()
-    })
-
-    expect(fetchMock).not.toHaveBeenCalledWith('/api/nguoi-dung/6/khoa', expect.objectContaining({ method: 'POST' }))
-    const confirmLockButton = await vi.waitFor(() => {
-      const button = findButton(mountedApp!.container, 'Khoá tài khoản')
-      expect(mountedApp!.container.querySelector('[role="dialog"]')).not.toBeNull()
-      return button
-    })
-    await act(async () => {
-      confirmLockButton.click()
-    })
-
-    await vi.waitFor(() => {
-      expect(mountedApp!.container.textContent).toContain('Đã khoá')
-    })
-    expect(mountedApp.container.textContent).not.toContain('Xoá')
-  })
 
   it('FR-BLD-01 lets the owner create a building (form in drawer) while showing the February closing-day rule', async () => {
     const chuSoHuu = MENU_BY_ROLE[1]
@@ -1929,7 +1828,7 @@ describe('invoice navigation', () => {
 
 // Lưới an toàn cho UX v2 x0: chuỗi hienThi* → bảng định tuyến không được đổi quyền của bất kỳ vai trò nào.
 const MENU_CU: Record<string, string[]> = {
-  QTHT: ['/tai-khoan', '/toa-nha', '/nhat-ky-thao-tac'],
+  QTHT: ['/nen-tang', '/toa-nha', '/nhat-ky-thao-tac'],
   CHU: ['/tong-quan', '/toa-nha', '/nguoi-thue', '/hop-dong', '/dich-vu', '/ghi-chi-so', '/thu-tien', '/cu-tru', '/lich-hen', '/hoa-don', '/cong-no', '/bao-cao', '/bao-cao/tieu-thu', '/bao-cao/chi-phi-bao-tri', '/su-co', '/an-toan', '/nhat-ky-thao-tac'],
   QUAN_LY: ['/nhac-viec', '/ghi-chi-so', '/hoa-don', '/thu-tien', '/phong', '/hop-dong', '/nguoi-thue', '/dich-vu', '/cu-tru', '/an-toan', '/lich-hen', '/su-co', '/thong-bao'],
   THO: ['/tho/tong-quan', '/viec-cua-toi', '/tho/chi-phi', '/thong-bao'],
@@ -1986,7 +1885,7 @@ describe('định tuyến cũ — không đổi quyền', () => {
     }
   }
 
-  for (const [vaiTro, duongDan] of [['QUAN_LY', '/bao-cao'], ['QUAN_LY', '/cong-no'], ['QUAN_LY', '/tai-khoan'], ['NGUOI_THUE', '/thu-tien']] as const) {
+  for (const [vaiTro, duongDan] of [['QUAN_LY', '/bao-cao'], ['QUAN_LY', '/cong-no'], ['QUAN_LY', '/nen-tang'], ['NGUOI_THUE', '/thu-tien']] as const) {
     it(`${vaiTro} ở ${duongDan} → "Không có quyền"`, async () => {
       const container = await mo(vaiTro, duongDan)
       expect(container.textContent).toContain('Trang này dành cho')

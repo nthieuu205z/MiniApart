@@ -40,7 +40,7 @@ export default function CongCuDan({ form, setForm, onSubmit, dangDangNhap, dangT
               </p>
             </form>
           )}
-          <p className="dn-chan">Người thuê chưa có tài khoản: hỏi quản lý toà để nhận tin nhắn kích hoạt.<br />Chưa thuê phòng? <a href="/tim-phong">Tìm phòng đang trống</a></p>
+          <p className="dn-chan">Người thuê chưa có tài khoản: nhờ chủ nhà hoặc quản lý toà gửi lời mời hoặc mã tham gia.<br />Chưa thuê phòng? <a href="/tim-phong">Tìm phòng đang trống</a></p>
         </div>
       </div>
       <div className="dn-phai">

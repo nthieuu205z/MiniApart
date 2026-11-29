@@ -3,7 +3,7 @@ import { NHOM_TAB, TRANG_DAU, nhomTabCua, tabDangChon, timTuyen, type VaiTro } f
 
 // 42 mục menu cũ (roleNavigation.ts trước UX v2) — mỗi mục phải còn mở được: thành màn hoặc tự chuyển.
 const MENU_CU: Record<VaiTro, string[]> = {
-  QTHT: ['/tai-khoan', '/toa-nha', '/nhat-ky-thao-tac'],
+  QTHT: ['/nen-tang', '/toa-nha', '/nhat-ky-thao-tac'],
   CHU: ['/tong-quan', '/toa-nha', '/nguoi-thue', '/hop-dong', '/dich-vu', '/ghi-chi-so', '/thu-tien', '/cu-tru', '/lich-hen', '/hoa-don', '/cong-no', '/bao-cao', '/bao-cao/tieu-thu', '/bao-cao/chi-phi-bao-tri', '/su-co', '/an-toan', '/nhat-ky-thao-tac'],
   QUAN_LY: ['/nhac-viec', '/ghi-chi-so', '/hoa-don', '/thu-tien', '/phong', '/hop-dong', '/nguoi-thue', '/dich-vu', '/cu-tru', '/an-toan', '/lich-hen', '/su-co', '/thong-bao'],
   THO: ['/tho/tong-quan', '/viec-cua-toi', '/tho/chi-phi', '/thong-bao'],
@@ -54,7 +54,7 @@ describe('dinhTuyen — không mở thêm quyền', () => {
     expect(timTuyen('CHU', '/phong/1')).toEqual({ loai: 'trang', khoa: 'ho-so-phong', thamSo: { id: '1' } })
   })
   it('Quản lý không có báo cáo, công nợ, tài khoản', () => {
-    for (const p of ['/bao-cao', '/tong-quan', '/cong-no', '/tai-khoan', '/nhat-ky-thao-tac']) {
+    for (const p of ['/bao-cao', '/tong-quan', '/cong-no', '/nen-tang', '/thanh-vien', '/nhat-ky-thao-tac']) {
       expect(timTuyen('QUAN_LY', p).loai, p).toBe('khong-co-quyen')
     }
   })
