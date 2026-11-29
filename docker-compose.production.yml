@@ -1,23 +1,39 @@
+# Prod Ardo (lumor.id.vn): DB trống + 1 QTHT. Dùng kèm docker-compose.yml, project riêng, không chung gì với demo ngoài mạng ardo_edge.
+#   docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.production.yml up -d --build
+# Caddy chạy riêng (deploy/docker-compose.edge.yml). Biến cần có: xem .env.server.example (mục PROD).
+name: ardo-prod
+
 services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    mem_limit: 192m
   backend:
     environment:
       SPRING_PROFILES_ACTIVE: production
+      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:?}
       APP_ACTIVATION_DELIVERY_LOCAL_ENABLED: 'false'
-  caddy:
-    image: caddy:2-alpine
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?Set the public DNS name for HTTPS}
-    ports:
-      - '80:80'
-      - '443:443'
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      frontend:
-        condition: service_healthy
-    restart: unless-stopped
-volumes:
-  caddy_data:
-  caddy_config:
+      ARDO_PUBLIC_URL: ${ARDO_PUBLIC_URL:?https://<domain>}
+      ARDO_QTHT_EMAIL: ${ARDO_QTHT_EMAIL:-}
+      ARDO_TURNSTILE_SECRET: ${ARDO_TURNSTILE_SECRET:-}
+      # Chỉ đặt true khi CHƯA có khoá email: thư không gửi đi, link nằm trong log (guard cảnh báo to).
+      ARDO_CHO_PHEP_EMAIL_LOG: ${ARDO_CHO_PHEP_EMAIL_LOG:-false}
+      JAVA_TOOL_OPTIONS: "-Xmx512m -XX:+UseSerialGC"
+    mem_limit: 720m
+  frontend:
+    ports: !reset []
+    mem_limit: 32m
+    networks:
+      default: {}
+      edge:
+        aliases: [prod-web]
+  backup:
+    mem_limit: 128m
+
+networks:
+  edge:
+    name: ${EDGE_NETWORK:-ardo_edge}
+    external: true

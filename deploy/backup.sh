@@ -11,8 +11,8 @@ backup_once() {
   (cd "$stage" && sha256sum database.dump attachments.tar.gz > SHA256SUMS)
   mv "$stage" "$final"
   echo "Backup complete: $final"
-  # Retain at least the latest 30 complete backups. Pending/other directories are untouched.
-  find /backups -mindepth 1 -maxdepth 1 -type d -name 'miniapart-????????T??????Z' | sort -r | tail -n +31 | while IFS= read -r old; do
+  # Giữ 14 bản đầy đủ mới nhất. Pending/other directories are untouched.
+  find /backups -mindepth 1 -maxdepth 1 -type d -name 'miniapart-????????T??????Z' | sort -r | tail -n +15 | while IFS= read -r old; do
     case "$old" in /backups/miniapart-????????T??????Z) rm -rf -- "$old" ;; *) exit 1 ;; esac
   done
 }

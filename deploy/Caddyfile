@@ -1,4 +1,35 @@
+# Không log query string (link/mã có thể nằm ở đó): cắt "?..." khỏi request>uri.
+(chung) {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	log {
+		output stdout
+		format filter {
+			wrap console
+			request>uri regexp \?.* ""
+		}
+	}
+}
+
+# Trang có link/mã: không gửi Referer ra ngoài (ghi đè nginx của frontend).
+(web) {
+	@link path /xac-thuc-email /dat-lai-mat-khau /tham-gia
+	reverse_proxy @link {args[0]}:80 {
+		header_down Referrer-Policy no-referrer
+	}
+	reverse_proxy {args[0]}:80
+}
+
 {$SITE_ADDRESS} {
-    encode zstd gzip
-    reverse_proxy frontend:80
+	import chung
+	import web prod-web
+}
+
+demo.{$SITE_ADDRESS} {
+	import chung
+	import web demo-web
+}
+
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
 }

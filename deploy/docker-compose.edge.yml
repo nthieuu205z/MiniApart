@@ -1,0 +1,29 @@
+# Caddy duy nhất cho VM: {$SITE_ADDRESS} -> prod-web, demo.{$SITE_ADDRESS} -> demo-web, www.{$SITE_ADDRESS} -> 301.
+#   docker network create ardo_edge   (một lần)
+#   docker compose --env-file .env.server -f deploy/docker-compose.edge.yml up -d
+name: ardo-edge
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 64m
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+    ports:
+      - "${EDGE_HTTP_PORT:-80}:80"
+      - "${EDGE_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+
+networks:
+  edge:
+    name: ${EDGE_NETWORK:-ardo_edge}
+    external: true
+
+volumes:
+  caddy_data:
+  caddy_config:

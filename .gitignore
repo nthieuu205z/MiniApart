@@ -47,3 +47,4 @@ Fontend Design/
 graphify-out/
 frontend/graphify-out/
 .env.server
+.env.prod
