@@ -1211,7 +1211,7 @@ export default function HopDongThaoTac({
                         <input
                           style={fieldStyle}
                           disabled={hoSo?.daCoHoSoChot}
-                          placeholder="Ví dụ: Nguyễn Văn Chủ / Công ty TNHH Ardo"
+                          placeholder="Ví dụ: Nguyễn Văn Chủ / Công ty TNHH Lumor"
                           value={dossierForm.benATenChuThe || ''}
                           onChange={(e) => setDossierForm({ ...dossierForm, benATenChuThe: e.target.value })}
                         />
@@ -1631,8 +1631,8 @@ export default function HopDongThaoTac({
 
                           if (dossierForm.dieuKhoanTuyBien) {
                             setConfirmDialog({
-                              title: 'Nạp điều khoản mẫu chuẩn Ardo',
-                              message: 'Hành động này sẽ thay thế nội dung điều khoản hiện tại bằng mẫu chuẩn Ardo (12 điều khoản). Bạn có chắc muốn nạp lại?',
+                              title: 'Nạp điều khoản mẫu chuẩn Lumor',
+                              message: 'Hành động này sẽ thay thế nội dung điều khoản hiện tại bằng mẫu chuẩn Lumor (12 điều khoản). Bạn có chắc muốn nạp lại?',
                               confirmLabel: 'Nạp mẫu chuẩn',
                               onConfirm: () => {
                                 void napMau()
@@ -1644,7 +1644,7 @@ export default function HopDongThaoTac({
                           void napMau()
                         }}
                       >
-                        ⚡ Nạp điều khoản mẫu chuẩn Ardo (12 điều khoản)
+                        ⚡ Nạp điều khoản mẫu chuẩn Lumor (12 điều khoản)
                       </button>
                     </div>
                   ) : null}
@@ -2070,7 +2070,7 @@ export default function HopDongThaoTac({
                                 <span style={{ fontSize: 13, color: 'var(--ma-text-secondary)' }}>Đã nhận bởi {o.hoTenNguoiThue}</span>
                               ) : (
                                 <button type="button" style={quickPresetButtonStyle} onClick={() => setMoiVao({ nguoiThueId: o.nguoiThueId, ten: o.hoTenNguoiThue })}>
-                                  🔑 Mời vào Ardo
+                                  🔑 Mời vào Lumor
                                 </button>
                               )}
 

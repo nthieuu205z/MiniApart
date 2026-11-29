@@ -111,7 +111,7 @@ describe('màn Thành viên', () => {
   })
 })
 
-describe('Mời vào Ardo (hồ sơ người thuê)', () => {
+describe('Mời vào Lumor (hồ sơ người thuê)', () => {
   it('gửi tới email với vaiTro NGUOI_THUE + nguoiThueId', async () => {
     await act(async () => { root.render(<MoiVaoArdo token="t" nguoiThueId={77} ten="An" onDong={() => undefined} />) })
     await bam('Gửi tới email'); await go(document.querySelector('input[type=email]')!, 'an@mail.vn')

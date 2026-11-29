@@ -16,7 +16,7 @@ function KhungBatDau({ hoTen, onLogout, onClick, children }: Omit<Props, 'token'
     <div className="ardo" onClick={onClick}>
       <header className="dau">
         <div className="khung dau-trong">
-          <a className="logo" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="" width={73} height={26} /></a>
+          <a className="logo" href="/" aria-label="Lumor, về trang chủ"><img src="/brand/lumor-logo-nho.svg" alt="" width={115} height={26} /></a>
           <p className="tk-ai" style={{ marginLeft: 'auto' }}><span>{hoTen}</span> <button type="button" className="lk" onClick={onLogout} style={{ border: 0, background: 'none', cursor: 'pointer' }}>Đăng xuất</button></p>
         </div>
       </header>
@@ -78,7 +78,7 @@ function NhapMa({ token, vaoPhien, maBanDau }: Pick<Props, 'token' | 'vaoPhien'>
 }
 
 export function ManBatDau(p: Props) {
-  useEffect(() => { document.title = 'Bắt đầu — Ardo' }, [])
+  useEffect(() => { document.title = 'Bắt đầu — Lumor' }, [])
   const { token, vaoPhien } = p
   const [ten, setTen] = useState('')
   const [loi, setLoi] = useState<string | null>(null)
@@ -146,7 +146,7 @@ export function ManBatDau(p: Props) {
 
 /** `/tham-gia#ma=…` (link trong thư/tin nhắn). Chưa đăng nhập: cất mã vào sessionStorage rồi sang đăng nhập; đăng nhập xong quay lại đây. */
 export function ManThamGia({ token, hoTen, vaoPhien, onLogout, onClick, chuyenToi }: Omit<Props, 'token'> & { token: string | null; chuyenToi: (duongDan: string) => void }) {
-  useEffect(() => { document.title = 'Tham gia tổ chức — Ardo' }, [])
+  useEffect(() => { document.title = 'Tham gia tổ chức — Lumor' }, [])
   const [ma, setMa] = useState<string | null | undefined>(undefined)
   const daDoc = useRef(false)
   useEffect(() => {

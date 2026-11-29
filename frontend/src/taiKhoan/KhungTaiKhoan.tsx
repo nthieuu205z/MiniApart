@@ -10,13 +10,13 @@ export function KhungTaiKhoan({ onClick, nav, phai, children }: TrangTaiKhoanPro
       <div className="tk">
         <main className="tk-trai">
           <div className="tk-dau">
-            <a className="logo" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="" width={73} height={26} /></a>
+            <a className="logo" href="/" aria-label="Lumor, về trang chủ"><img src="/brand/lumor-logo-nho.svg" alt="" width={115} height={26} /></a>
             <nav aria-label="Tài khoản">{nav}</nav>
           </div>
           {children}
         </main>
         <aside className="tk-phai">
-          <img className="bt" src="/brand/ardo-bieu-tuong.svg" width={128} height={128} alt="" />
+          <img className="bt" src="/brand/lumor-bieu-tuong.svg" width={128} height={128} alt="" />
           <div className="tk-sau">{phai}</div>
         </aside>
       </div>

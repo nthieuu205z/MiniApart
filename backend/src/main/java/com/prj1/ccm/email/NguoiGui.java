@@ -1,6 +1,6 @@
 package com.prj1.ccm.email;
 
-/** Tách "Ardo <no-reply@x.vn>" thành tên + địa chỉ (Brevo cần hai trường). */
+/** Tách "Lumor <no-reply@x.vn>" thành tên + địa chỉ (Brevo cần hai trường). */
 final class NguoiGui {
     private NguoiGui() {
     }
@@ -12,6 +12,6 @@ final class NguoiGui {
 
     static String ten(String from) {
         int a = from.indexOf('<');
-        return a > 0 ? from.substring(0, a).trim() : "Ardo";
+        return a > 0 ? from.substring(0, a).trim() : "Lumor";
     }
 }

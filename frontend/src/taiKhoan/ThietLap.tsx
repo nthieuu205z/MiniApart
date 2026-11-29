@@ -8,13 +8,13 @@ const BUOC = ['Tạo toà nhà đầu tiên', 'Thêm phòng', 'Mời thành viê
 
 /** Onboarding sau "Tạo tổ chức" (chủ, tổ chức chưa có toà): toà → phòng (màn hàng loạt có sẵn) → mời thành viên. Bỏ qua được. */
 export function ManThietLap({ token, mobile, dieuHuong, onClick }: { token: string; mobile: boolean; dieuHuong: (duongDan: string) => void; onClick: (e: MouseEvent<HTMLElement>) => void }) {
-  useEffect(() => { document.title = 'Thiết lập tổ chức — Ardo' }, [])
+  useEffect(() => { document.title = 'Thiết lập tổ chức — Lumor' }, [])
   const [buoc, setBuoc] = useState<0 | 1 | 2 | null>(null)
   useEffect(() => { void fetchToaNha(token).then((ds) => setBuoc(ds.length ? 1 : 0), () => setBuoc(0)) }, [token])
   const vaoApp = () => dieuHuong('/hom-nay')
   return (
     <div onClick={onClick} style={{ maxWidth: 1040, margin: '0 auto', padding: mobile ? '16px' : '32px 24px', fontFamily: 'var(--ma-font-ui)', color: 'var(--ma-text-primary)' }}>
-      <a href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="" width={73} height={26} /></a>
+      <a href="/" aria-label="Lumor, về trang chủ"><img src="/brand/lumor-logo-nho.svg" alt="" width={115} height={26} /></a>
       <h1 style={{ margin: '24px 0 8px' }}>Thiết lập tổ chức của bạn</h1>
       <ol aria-label="Các bước" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, listStyle: 'none', padding: 0, margin: '0 0 24px' }}>
         {BUOC.map((ten, i) => (

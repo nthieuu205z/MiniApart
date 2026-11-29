@@ -47,7 +47,7 @@ describe('fetchHealth', () => {
 
   it('FR-AUT-01 posts the identifier (email or legacy phone) and password to the login endpoint', async () => {
     const runtimePassword = createRuntimePassword()
-    const dangChon = { nguoiDungId: 3, vaiTro: 'QUAN_LY', toChuc: { id: 1, ten: 'Ardo Demo' } }
+    const dangChon = { nguoiDungId: 3, vaiTro: 'QUAN_LY', toChuc: { id: 1, ten: 'Lumor Demo' } }
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ token: 'header.payload.signature', thoiHanGiay: 1800, dangChon }), { status: 200, headers: { 'Content-Type': 'application/json' } }),
     )
@@ -62,7 +62,7 @@ describe('fetchHealth', () => {
   })
 
   it('FR-AUT-01 requests the session with the bearer token, flattens it for old screens and surfaces 401 responses', async () => {
-    const me = { taiKhoan: { id: 9, hoTen: 'Quản lý Toà A', email: null, soDienThoai: '0900000003' }, dangChon: { nguoiDungId: 3, vaiTro: 'QUAN_LY', toChuc: { id: 1, ten: 'Ardo Demo' } } }
+    const me = { taiKhoan: { id: 9, hoTen: 'Quản lý Toà A', email: null, soDienThoai: '0900000003' }, dangChon: { nguoiDungId: 3, vaiTro: 'QUAN_LY', toChuc: { id: 1, ten: 'Lumor Demo' } } }
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(json(me))
@@ -71,7 +71,7 @@ describe('fetchHealth', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(fetchCurrentUser('header.payload.signature')).resolves.toEqual({
-      id: 3, hoTen: 'Quản lý Toà A', soDienThoai: '0900000003', vaiTro: 'QUAN_LY', tenVaiTro: 'Quản lý toà nhà', tenToChuc: 'Ardo Demo',
+      id: 3, hoTen: 'Quản lý Toà A', soDienThoai: '0900000003', vaiTro: 'QUAN_LY', tenVaiTro: 'Quản lý toà nhà', tenToChuc: 'Lumor Demo',
     })
     await expect(fetchCurrentUser('chua-chon')).rejects.toMatchObject({ status: 403, ma: 'CHUA_CHON_TO_CHUC' })
     await expect(fetchPhien('expired-token')).rejects.toEqual(new ApiError(401, 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn'))

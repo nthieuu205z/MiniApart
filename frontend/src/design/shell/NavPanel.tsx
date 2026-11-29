@@ -57,7 +57,7 @@ export interface NavPanelProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /** Menu dọc chia ba nhóm: Hàng ngày / Tiền / Toà nhà. Thứ tự nhóm phản ánh nhịp công việc thật. */
-export function NavPanel({ product = 'Ardo', subtitle, groups, footerItems = [], toa, user, variant, mobile = false, open = false, onClose, collapsed = false, onLogout, onThem, className, style, ...rest }: NavPanelProps): React.ReactElement | null {
+export function NavPanel({ product = 'Lumor', subtitle, groups, footerItems = [], toa, user, variant, mobile = false, open = false, onClose, collapsed = false, onLogout, onThem, className, style, ...rest }: NavPanelProps): React.ReactElement | null {
   const kieu = variant ?? (mobile ? 'bar' : 'side')
   const bar = kieu === 'bar'
   const drawer = kieu === 'drawer'
@@ -127,7 +127,7 @@ export function NavPanel({ product = 'Ardo', subtitle, groups, footerItems = [],
         <>
           <div className="sb-brand" style={collapsed ? undefined : { paddingBottom: 8 }}>
             <div>
-              <img src={collapsed ? '/brand/favicon.svg' : '/brand/ardo-logo-ngang.svg'} alt={product} style={{ display: 'block', height: collapsed ? 36 : 24, width: 'auto' }} />
+              <img src={collapsed ? '/brand/favicon.svg' : '/brand/lumor-logo-nho.svg'} alt={product} style={{ display: 'block', height: collapsed ? 36 : 24, width: 'auto' }} />
               {subtitle ? <div className="sb-scope">{subtitle}</div> : null}
             </div>
           </div>

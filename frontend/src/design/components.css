@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Ardo — component dùng chung cho design-system.html và screens/*.html
+   Lumor — component dùng chung cho design-system.html và screens/*.html
    Chỉ tham chiếu token trong tokens.css. Lớp .is-hover/.is-focus/.is-active
    chỉ để TRƯNG BÀY trạng thái trên trang hệ thiết kế (cùng luật với :hover...).
    ========================================================================== */

@@ -141,7 +141,7 @@ export function ThoChiPhi({ token, mobile = false, onNavigateToTicket }: ThoChiP
               {/* Header */}
               <div style={styles.voucherSheetTop}>
                 <div>
-                  <div style={styles.brandTitle}>Hệ thống quản lý căn hộ Ardo</div>
+                  <div style={styles.brandTitle}>Hệ thống quản lý căn hộ Lumor</div>
                   <div style={styles.brandAddress}>Bộ phận Kỹ thuật & Bảo trì căn hộ dịch vụ</div>
                 </div>
                 <div style={styles.sheetMeta}>

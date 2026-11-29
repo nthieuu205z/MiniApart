@@ -4,7 +4,7 @@ import { Button } from '../design/core/Button'
 import { FormField, ScreenNotice } from '../design/layout/Screen'
 import { HopMa } from './HopMa'
 
-/** "Mời vào Ardo" cho một hồ sơ người thuê: gửi tới email, hoặc tạo mã dùng 1 lần (NGUOI_THUE). */
+/** "Mời vào Lumor" cho một hồ sơ người thuê: gửi tới email, hoặc tạo mã dùng 1 lần (NGUOI_THUE). */
 export function MoiVaoArdo({ token, nguoiThueId, ten, onDong, onXong }: { token: string; nguoiThueId: number; ten: string; onDong: () => void; onXong?: (tin: string) => void }) {
   const [buoc, setBuoc] = useState<'chon' | 'email'>('chon')
   const [email, setEmail] = useState('')
@@ -15,8 +15,8 @@ export function MoiVaoArdo({ token, nguoiThueId, ten, onDong, onXong }: { token:
   if (ma) return <HopMa ma={ma} soLan={1} onDong={onDong} />
   return (
     <div className="scrim" onKeyDown={(e) => { if (e.key === 'Escape') onDong() }}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={`Mời ${ten} vào Ardo`} style={{ display: 'grid', gap: 14 }}>
-        <h2 className="h2">Mời {ten} vào Ardo</h2>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={`Mời ${ten} vào Lumor`} style={{ display: 'grid', gap: 14 }}>
+        <h2 className="h2">Mời {ten} vào Lumor</h2>
         {loi ? <div role="alert"><ScreenNotice tone="urgent">{loi}</ScreenNotice></div> : null}
         {buoc === 'chon' ? (
           <div style={{ display: 'grid', gap: 8 }}>

@@ -159,7 +159,7 @@ class ThanhVienIntegrationTest {
         String mail = mailMoi();
         long tk = taiKhoan(mail, "Nguoi Co Tai Khoan");
         assertThat(moi(mail, "THO").getStatus()).isEqualTo(202);
-        assertThat(choThu(mail).tieuDe()).contains("mời bạn vào Ardo");
+        assertThat(choThu(mail).tieuDe()).contains("mời bạn vào Lumor");
         JsonNode dsToChuc = json.readTree(goi("GET", "/api/tai-khoan/to-chuc", null, tkToken(tk)).getContentAsString());
         assertThat(dsToChuc).hasSize(1);
         assertThat(dsToChuc.get(0).path("trangThai").asString()).isEqualTo("CHO_NHAN");
@@ -186,7 +186,7 @@ class ThanhVienIntegrationTest {
         String mail = mailMoi();
         assertThat(moi(mail, "QUAN_LY").getStatus()).isEqualTo(400); // QL cần toaNhaId
         assertThat(goi("POST", "/api/thanh-vien/moi", Map.of("email", mail, "vaiTro", "QUAN_LY", "toaNhaId", fx().a.toaNhaId()), chu()).getStatus()).isEqualTo(202);
-        assertThat(choThu(mail).tieuDe()).contains("mời bạn dùng Ardo");
+        assertThat(choThu(mail).tieuDe()).contains("mời bạn dùng Lumor");
         taiKhoanService.dangKy("Nguoi Moi", mail, null);
         // thư mời và thư xác thực cùng tới địa chỉ này: lấy link của thư xác thực
         String ma = null;

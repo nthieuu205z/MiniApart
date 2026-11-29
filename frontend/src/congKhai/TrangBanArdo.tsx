@@ -6,10 +6,10 @@ const d = (n: number) => n.toLocaleString('vi-VN')
 const VAI = ['chu', 'quan-ly', 'tho', 'nguoi-thue'] as const
 type Vai = (typeof VAI)[number]
 
-/** Trang chủ `/`: landing bán phần mềm Ardo cho chủ nhà. Nguồn thiết kế: docs/design/ardo-landing/prototype (đã duyệt, nút chính "Dùng thử miễn phí"). */
+/** Trang chủ `/`: landing bán phần mềm Lumor cho chủ nhà. Nguồn thiết kế: docs/design/ardo-landing/prototype (đã duyệt, nút chính "Dùng thử miễn phí"). */
 // Fable thay nội dung file này; giữ: export default, 3 CTA (Dùng thử miễn phí → /dang-ky, Tìm phòng → /tim-phong, Đăng nhập → /dang-nhap) và đích của chúng.
 export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTMLElement>) => void }) {
-  useEffect(() => { document.title = 'Ardo — Phần mềm quản lý nhà cho thuê, hoá đơn tự tính' }, [])
+  useEffect(() => { document.title = 'Lumor — Phần mềm quản lý nhà cho thuê, hoá đơn tự tính' }, [])
   const [vai, setVai] = useState<Vai>('chu')
   const [so, setSo] = useState({ dien: 384, nuoc: 20 })
   const [moMenu, setMoMenu] = useState(false)
@@ -44,7 +44,7 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
 
       <header className="dau">
         <div className="khung dau-trong">
-          <a className="logo" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="" width={73} height={26} /></a>
+          <a className="logo" href="/" aria-label="Lumor, về trang chủ"><img src="/brand/lumor-logo-nho.svg" alt="" width={115} height={26} /></a>
           <nav className="dau-nav" aria-label="Điều hướng chính">
             <a href="#tinh-nang">Tính năng</a>
             <a href="#cach-hoat-dong">Cách hoạt động</a>
@@ -58,7 +58,7 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
 
       <dialog className="thuc-don" id="thuc-don" aria-label="Menu" ref={menu} onClose={() => setMoMenu(false)} onToggle={(e) => setMoMenu((e.currentTarget as HTMLDialogElement).open)} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) menu.current?.close() }}>
         <div className="td-dau">
-          <a className="logo" href="/" aria-label="Ardo, về trang chủ"><img src="/brand/ardo-logo-ngang.svg" alt="" width={73} height={26} /></a>
+          <a className="logo" href="/" aria-label="Lumor, về trang chủ"><img src="/brand/lumor-logo-nho.svg" alt="" width={115} height={26} /></a>
           <form method="dialog"><button className="dau-menu" autoFocus>Đóng</button></form>
         </div>
         <nav className="td-nav" aria-label="Điều hướng chính trên điện thoại">
@@ -77,14 +77,14 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
 <section className="hero khung">
   <h1 className="t1">Nhà cho thuê, hoá đơn tự tính.</h1>
   <div className="luoi hero-duoi">
-    <p className="dan">Ardo là phần mềm quản lý nhà cho thuê và chung cư mini. Ghi chỉ số điện nước mỗi tháng, hoá đơn tính sẵn theo bậc thang, người thuê quét mã QR để trả, còn bạn biết ngay ai đang nợ.</p>
+    <p className="dan">Lumor là phần mềm quản lý nhà cho thuê và chung cư mini. Ghi chỉ số điện nước mỗi tháng, hoá đơn tính sẵn theo bậc thang, người thuê quét mã QR để trả, còn bạn biết ngay ai đang nợ.</p>
     <div className="hero-nut">
       <a className="lk" href="/tim-phong">Đang tìm phòng? Xem phòng trống</a>
       <a className="nut nut-lon" href="/dang-ky">Dùng thử miễn phí</a>
     </div>
   </div>
   <div className="san hero-san" data-hien>
-    <img className="hero-may" src="/landing/man-hom-nay.webp" width={1184} height={800} alt="Màn Hôm nay của chủ nhà trong Ardo: còn phải thu 173.450.000 đồng, danh sách ai đang nợ kèm nút gọi, và sáu việc cần quyết trong ngày." />
+    <img className="hero-may" src="/landing/man-hom-nay.webp" width={1184} height={800} alt="Màn Hôm nay của chủ nhà trong Lumor: còn phải thu 173.450.000 đồng, danh sách ai đang nợ kèm nút gọi, và sáu việc cần quyết trong ngày." />
     <div className="dt"><img src="/landing/man-can-tra.webp" width={390} height={782} alt="Màn Tiền nhà của người thuê trên điện thoại: bạn cần trả 7.580.000 đồng, nút Trả và danh sách các tháng còn thiếu." /></div>
   </div>
   <p className="nho hero-chu">Ảnh chụp từ ứng dụng với dữ liệu mẫu. Bên trái là màn của chủ nhà, bên phải là màn của người thuê.</p>
@@ -119,7 +119,7 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
     <li className="luoi b" data-hien>
       <div className="b-chu">
         <h3 className="t3">Rồi khoá chỉ số.</h3>
-        <p>Ardo kiểm lại giúp: đã ghi đủ phòng chưa, có số nào lùi không. Khoá xong thì chỉ số không sửa được nữa; sai thì lập hoá đơn điều chỉnh.</p>
+        <p>Lumor kiểm lại giúp: đã ghi đủ phòng chưa, có số nào lùi không. Khoá xong thì chỉ số không sửa được nữa; sai thì lập hoá đơn điều chỉnh.</p>
       </div>
       <div className="b-manh b-khoa"><img src="/landing/man-khoa.webp" width={780} height={330} loading="lazy" alt="Màn Tháng 11/2026 ở bước Khoá chỉ số: đã ghi đủ 9 trên 9 phòng, không có chỉ số nào nhỏ hơn tháng trước." /></div>
     </li>
@@ -227,8 +227,8 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
       <p className="dang-tat" aria-hidden="true"><strong>Đang tắt.</strong> Phòng trống chỉ người trong tổ chức thấy.</p>
     </div>
     <div className="dang-chu">
-      <p>Bật một công tắc trong hồ sơ toà. Phòng nào đang trống sẽ hiện ở trang tìm phòng của Ardo, kèm ảnh, giá thuê và giá điện nước từng khoản. Có người thuê thì phòng tự ẩn. Người xem đặt lịch ngay trên trang, lịch hẹn về thẳng màn Lịch xem phòng của quản lý.</p>
-      <label className="ui cong-tac" data-ui><input type="checkbox" role="switch" defaultChecked /> Đăng phòng trống lên Ardo</label>
+      <p>Bật một công tắc trong hồ sơ toà. Phòng nào đang trống sẽ hiện ở trang tìm phòng của Lumor, kèm ảnh, giá thuê và giá điện nước từng khoản. Có người thuê thì phòng tự ẩn. Người xem đặt lịch ngay trên trang, lịch hẹn về thẳng màn Lịch xem phòng của quản lý.</p>
+      <label className="ui cong-tac" data-ui><input type="checkbox" role="switch" defaultChecked /> Đăng phòng trống lên Lumor</label>
       <a className="lk" href="/tim-phong">Xem trang tìm phòng</a>
     </div>
   </div>
@@ -238,13 +238,13 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
   <div className="khung luoi">
     <div className="toi-dau" data-hien>
       <h2 className="t2">Dữ liệu của ai, người đó thấy.</h2>
-      <p className="dan">Nhiều chủ nhà cùng dùng Ardo, nhưng mỗi tổ chức là một vùng dữ liệu riêng. Bạn tạo tổ chức thì bạn là chủ.</p>
+      <p className="dan">Nhiều chủ nhà cùng dùng Lumor, nhưng mỗi tổ chức là một vùng dữ liệu riêng. Bạn tạo tổ chức thì bạn là chủ.</p>
     </div>
     <ul className="toi-ds" data-hien>
       <li><h3 className="t3">Mỗi tổ chức một vùng riêng.</h3><p>Toà nhà, hợp đồng, hoá đơn, người thuê chỉ người trong tổ chức mở được. Yêu cầu từ tổ chức khác bị máy chủ từ chối, kể cả khi đoán đúng đường dẫn.</p></li>
       <li><h3 className="t3">Mỗi vai chỉ thấy phần của mình.</h3><p>Quản lý thấy toà được giao. Thợ thấy việc được giao. Người thuê thấy phòng, hợp đồng và hoá đơn của mình.</p></li>
       <li><h3 className="t3">Mọi thay đổi đều có nhật ký.</h3><p>Ai sửa chỉ số, ai ghi thu, ai duyệt báo giá, lúc nào: đều ghi lại và không sửa được về sau.</p></li>
-      <li><h3 className="t3">Tiền không đi qua Ardo.</h3><p>Người thuê chuyển khoản thẳng vào tài khoản ngân hàng của bạn. Ardo chỉ tạo mã QR và ghi sổ.</p></li>
+      <li><h3 className="t3">Tiền không đi qua Lumor.</h3><p>Người thuê chuyển khoản thẳng vào tài khoản ngân hàng của bạn. Lumor chỉ tạo mã QR và ghi sổ.</p></li>
     </ul>
   </div>
 </section>
@@ -254,8 +254,8 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
     <h2 className="t2" data-hien>Câu hỏi thường gặp</h2>
     <div className="hoi-ds" data-hien>
       <details name="hoi" open>
-        <summary>Ardo có mất phí không? <span className="cj" aria-hidden="true"></span></summary>
-        <p>Hiện chưa. Ardo đang ở giai đoạn thử nghiệm và chưa thu tiền. Nếu sau này có gói trả phí, bạn sẽ được báo trước.</p>
+        <summary>Lumor có mất phí không? <span className="cj" aria-hidden="true"></span></summary>
+        <p>Hiện chưa. Lumor đang ở giai đoạn thử nghiệm và chưa thu tiền. Nếu sau này có gói trả phí, bạn sẽ được báo trước.</p>
       </details>
       <details name="hoi">
         <summary>Tôi chỉ có một nhà trọ vài phòng, dùng được không? <span className="cj" aria-hidden="true"></span></summary>
@@ -267,7 +267,7 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
       </details>
       <details name="hoi">
         <summary>Người thuê có phải cài ứng dụng không? <span className="cj" aria-hidden="true"></span></summary>
-        <p>Không. Người thuê mở Ardo bằng trình duyệt trên điện thoại, tạo tài khoản bằng email rồi nhập mã tham gia bạn gửi.</p>
+        <p>Không. Người thuê mở Lumor bằng trình duyệt trên điện thoại, tạo tài khoản bằng email rồi nhập mã tham gia bạn gửi.</p>
       </details>
       <details name="hoi">
         <summary>Điện nước tính theo bậc thang được không? <span className="cj" aria-hidden="true"></span></summary>
@@ -322,8 +322,8 @@ export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTM
       </nav>
     </div>
     <div className="chan-duoi" data-hien>
-      <img className="chan-logo" src="/brand/ardo-trang.svg" width={431} height={153} alt="Ardo"/>
-      <p>© 2026 Ardo. Dự án học tập, đang thử nghiệm và chưa thu phí.</p>
+      <img className="chan-logo" src="/brand/lumor-trang.svg" width={456} height={103} alt="Lumor"/>
+      <p>© 2026 Lumor. Dự án học tập, đang thử nghiệm và chưa thu phí.</p>
     </div>
   </div>
 </footer>

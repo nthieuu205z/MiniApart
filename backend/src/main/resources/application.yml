@@ -22,7 +22,7 @@ app:
   email:
     provider: ${ARDO_EMAIL_PROVIDER:log}
     api-key: ${ARDO_EMAIL_API_KEY:}
-    from: ${ARDO_EMAIL_FROM:Ardo <no-reply@localhost>}
+    from: ${ARDO_EMAIL_FROM:Lumor <no-reply@localhost>}
     cho-phep-log: ${ARDO_CHO_PHEP_EMAIL_LOG:false}
   lien-ket:
     public-url: ${ARDO_PUBLIC_URL:http://127.0.0.1:5173}
