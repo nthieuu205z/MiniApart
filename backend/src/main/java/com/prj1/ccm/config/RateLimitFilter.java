@@ -84,6 +84,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 new Luat(Khoa.EMAIL, 3, gio, Duration.ofSeconds(60)));
         dangKyNhom("xac-thuc-xem", "POST", "/api/auth/xac-thuc-email/xem", Luat.moi(Khoa.IP, 30, phut));
         dangKyNhom("to-chuc", "POST", "/api/to-chuc", Luat.moi(Khoa.TAI_KHOAN, 3, gio));
+        dangKyNhom("dat-lich-hen", "POST", "/api/public/dat-lich-hen", true, Luat.moi(Khoa.IP, 10, gio)); // spec §9; S5 chưa có filter nên để S3 đăng ký
         dangKyNhom("tham-gia", "POST", "/api/tham-gia/**", Luat.moi(Khoa.IP, 30, gio));
         dangKyNhom("thanh-vien-moi", "POST", "/api/thanh-vien/moi", Luat.moi(Khoa.TO_CHUC, 30, gio));
     }

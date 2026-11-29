@@ -122,6 +122,16 @@ class RateLimitIntegrationTest {
     }
 
     @Test
+    void datLichHen_lanThu11TrongGioCungIp429_ipKhacVanQua() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            int st = goi("/api/public/dat-lich-hen", "{}", "203.0.113.130", null).andReturn().getResponse().getStatus();
+            assertThat(st).as("lần " + (i + 1)).isNotEqualTo(429);
+        }
+        goi("/api/public/dat-lich-hen", "{}", "203.0.113.130", null).andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
+        assertThat(goi("/api/public/dat-lich-hen", "{}", "203.0.113.131", null).andReturn().getResponse().getStatus()).isNotEqualTo(429);
+    }
+
+    @Test
     void thamGia_lanThu31CungIp429() throws Exception {
         for (int i = 0; i < 30; i++) goi("/api/tham-gia/xem", "{\"ma\":\"x\"}", "203.0.113.100", null).andExpect(status().isUnauthorized());
         goi("/api/tham-gia/xem", "{\"ma\":\"x\"}", "203.0.113.100", null).andExpect(status().isTooManyRequests());
