@@ -1,4 +1,4 @@
-import { ApiError } from './api'
+import { taoLoiApi } from './api'
 
 export async function managementRequest<T>(token: string | null, url: string, method = 'GET', body?: unknown): Promise<T> {
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
@@ -7,7 +7,7 @@ export async function managementRequest<T>(token: string | null, url: string, me
   const response = await fetch(url, { method, headers, body: body === undefined ? undefined : isForm ? body : JSON.stringify(body) })
   if (!response.ok) {
     const data = await response.json().catch(() => ({})) as { thongBao?: string; detail?: string }
-    throw new ApiError(response.status, data.thongBao ?? data.detail ?? 'Không thể hoàn thành thao tác. Vui lòng thử lại.')
+    throw taoLoiApi(response.status, { ...data, thongBao: data.thongBao ?? data.detail }, 'Không thể hoàn thành thao tác. Vui lòng thử lại.', response.headers.get('Retry-After'))
   }
   if (response.status === 204 || response.headers.get('Content-Length') === '0') return undefined as T
   return response.json() as Promise<T>

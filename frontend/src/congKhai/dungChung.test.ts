@@ -44,10 +44,11 @@ describe('locPhong', () => {
 
 describe('đường dẫn công khai', () => {
   it('nhận diện trang công khai và route cũ /kham-pha', () => {
-    expect(layTuyenCongKhai('/')).toEqual({ loai: 'trang-chu' })
+    expect(layTuyenCongKhai('/')).toEqual({ loai: 'trang-ban' })
     expect(layTuyenCongKhai('/tim-phong')).toEqual({ loai: 'tim-phong' })
     expect(layTuyenCongKhai('/kham-pha')).toEqual({ loai: 'tim-phong' })
     expect(layTuyenCongKhai('/dang-nhap')).toEqual({ loai: 'dang-nhap' })
+    for (const t of ['dang-ky', 'xac-thuc-email', 'quen-mat-khau', 'dat-lai-mat-khau', 'tham-gia', 'bat-dau']) expect(layTuyenCongKhai(`/${t}`)).toEqual({ loai: t })
     expect(layTuyenCongKhai('/phong-trong/12')).toEqual({ loai: 'phong', id: 12 })
   })
   it('không nuốt route của app: /phong và /phong/:id vẫn của Chủ/Quản lý', () => {

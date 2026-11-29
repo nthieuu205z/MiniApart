@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { dangNhapMau, meMau } from './phienMau'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,8 +44,8 @@ function mockFetch(opts: { me?: VaiTro; datLichLoi?: boolean; chuaDangPhongNao?:
     const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url
     if (init?.method === 'POST') posts.push({ url, body: JSON.parse(String(init.body ?? '{}')) })
     if (url === '/api/health') return json({ status: 'UP', database: 'UP' })
-    if (url === '/api/auth/me') return opts.me ? json(NGUOI[opts.me]) : json({ thongBao: 'Chưa đăng nhập' }, 401)
-    if (url === '/api/auth/login') return json({ token: 't', nguoiDung: NGUOI[vaiTroDangNhap] })
+    if (url === '/api/auth/me') return opts.me ? json(meMau(NGUOI[opts.me])) : new Headers(init?.headers).get('Authorization') === 'Bearer header.payload.signature' ? json(meMau(NGUOI[vaiTroDangNhap])) : json({ thongBao: 'Chưa đăng nhập' }, 401)
+    if (url === '/api/auth/login') return json(dangNhapMau(NGUOI[vaiTroDangNhap]))
     if (url === '/api/public/toa-nha') return json(opts.chuaDangPhongNao ? [] : TOA)
     if (url.startsWith('/api/public/phong')) return json(opts.chuaDangPhongNao ? [] : PHONG)
     if (url === '/api/public/dat-lich-hen') return opts.datLichLoi ? json({ thongBao: 'Phòng này vừa có người đặt.' }, 409) : json({ thanhCong: true, lichHenId: 99, thongBao: 'ok' }, 201)
@@ -108,10 +109,9 @@ describe('Phần công khai trong App', () => {
     expect(container.querySelector('.to')?.textContent).toContain('3.461.000') // giữ lần tính hợp lệ gần nhất
   })
 
-  it('đã đăng nhập vào "/": vẫn thấy landing, không bị chuyển đi', async () => {
+  it('đã đăng nhập vào "/": đi thẳng trang đầu theo vai, không dừng ở landing', async () => {
     await mount('/', { me: 'CHU' })
-    await cho(() => expect(container.querySelector('h1')?.textContent).toContain('Nhà cho thuê'))
-    expect(window.location.pathname).toBe('/')
+    await cho(() => expect(window.location.pathname).toBe(TRANG_DAU.CHU))
   })
 
   it.each(['CHU', 'QUAN_LY', 'QTHT', 'THO', 'NGUOI_THUE'] as VaiTro[])('đã đăng nhập vai %s vào /tim-phong: nút "Vào trang của tôi" dẫn tới trang đầu theo vai', async (vai) => {
@@ -192,10 +192,12 @@ describe('Phần công khai trong App', () => {
 
   it('khung đăng nhập: 360px xếp một cột (CSS), form nằm trong hộp tối đa 420px', async () => {
     await mount('/dang-nhap')
-    await cho(() => expect(container.querySelector('.dn-hop form')).not.toBeNull())
+    await cho(() => expect(container.querySelector('.tk-than form')).not.toBeNull())
     const css = (await import('./congKhai/congKhai.css?raw')).default
-    expect(css).toMatch(/@media \(max-width: 899px\)[\s\S]*\.cong \.dn \{[^}]*grid-template-columns: 1fr/)
-    expect(css).toMatch(/\.cong \.dn-hop \{[^}]*min\(100%, 420px\)/)
+    const landing = (await import('./congKhai/landing.css?raw')).default
+    expect(landing).toMatch(/@media[^{]*\{[\s\S]*\.ardo \.tk \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
+    expect(landing).toMatch(/\.ardo \.tk-than \{[^}]*min\(100%, 440px\)/)
+    expect(css).toBeTruthy()
     expect(container.querySelector('a[href="/tim-phong"]')).not.toBeNull()
   })
 

@@ -52,7 +52,7 @@
 .ardo .bo-qua:focus { top: 12px; }
 .ardo .dau { position: sticky; top: 0; z-index: 50; background: var(--giay); }
 .ardo .dau-trong { height: var(--dau); display: flex; align-items: center; gap: clamp(20px, 3vw, 44px); }
-.ardo .logo { display: inline-flex; align-items: center; min-height: 44px; flex: none; }
+.ardo .logo { display: inline-flex; align-items: center; width: auto; height: auto; min-height: 44px; border-radius: 0; background: none; flex: none; } /* ghi đè .logo (ô vuông thương hiệu) của design/components.css */
 .ardo .logo img { height: 26px; width: auto; }
 .ardo .dau-nav { display: flex; gap: clamp(20px, 3vw, 44px); margin-right: auto; }
 .ardo .dau-nav a, .ardo .dau-dn { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap; }

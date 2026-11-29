@@ -1,4 +1,4 @@
-import { ApiError } from './api'
+import { ApiError, taoLoiApi } from './api'
 
 export type InvoiceScope = { toaNhaId: number; kyId: number; hoaDonId: number }
 export type BulkResult = { soHoaDonTaoMoi?: number; soHoaDonDaTonTai?: number; soPhongBoQua?: number; soHoaDonDaPhatHanh?: number; soHoaDonDaOTrangThaiKhac?: number; soHoaDonBoQua?: number; lyDoBoQua: { phongId: number; ma: string; moTa: string }[] }
@@ -49,7 +49,7 @@ export async function downloadFinanceFile(token: string, url: string, filename: 
 
 async function financeError(response: Response): Promise<ApiError> {
   const body = await response.json().catch(() => ({})) as { message?: string; thongBao?: string; detail?: string }
-  return new ApiError(response.status, body.message || body.thongBao || body.detail || `Yêu cầu không thực hiện được (${response.status}).`)
+  return taoLoiApi(response.status, { ...body, thongBao: body.message || body.thongBao || body.detail }, `Yêu cầu không thực hiện được (${response.status}).`, response.headers.get('Retry-After'))
 }
 
 export function localDate(): string {

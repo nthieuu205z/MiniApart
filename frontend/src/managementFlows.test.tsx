@@ -4,7 +4,6 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { capNhatTrangThaiLichHen, fetchPublicLichHen, fetchPublicPhong } from './api'
 import GhiChiSo from './GhiChiSo'
-import TaiKhoanTruyCap from './TaiKhoanTruyCap'
 import QuanLySuaChua from './QuanLySuaChua'
 import DichVuVaKy from './DichVuVaKy'
 import { AnToanVanHanh, NhatKyVanHanh } from './TuanThuVanHanh'
@@ -35,20 +34,6 @@ describe('public portal and account access', () => {
     await capNhatTrangThaiLichHen('manager-token',7,'DA_XEM')
     expect(fetchMock).toHaveBeenNthCalledWith(1,'/api/lich-hen?toaNhaId=3',expect.objectContaining({headers:{Authorization:'Bearer manager-token'}}))
     expect(fetchMock).toHaveBeenNthCalledWith(2,'/api/lich-hen/7/trang-thai',expect.objectContaining({method:'PATCH',headers:expect.objectContaining({Authorization:'Bearer manager-token'})}))
-  })
-  it('requests a reset code then submits that code and the new password', async () => {
-    const fetchMock=vi.fn().mockResolvedValueOnce(json({thongBao:'Đã tiếp nhận'})).mockResolvedValueOnce(new Response(null,{status:204}))
-    vi.stubGlobal('fetch',fetchMock)
-    root=createRoot(container)
-    await act(async()=>root!.render(<TaiKhoanTruyCap onLogin={()=>{}}/>))
-    await act(async()=>{Array.from(container.querySelectorAll('button')).find((b)=>b.textContent==='Quên mật khẩu')!.click()})
-    await act(async()=>{setValue(container.querySelector('input[type="tel"]')!,'0901234567')})
-    await act(async()=>{container.querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))})
-    expect(fetchMock).toHaveBeenNthCalledWith(1,'/api/auth/quen-mat-khau',expect.objectContaining({method:'POST',body:JSON.stringify({soDienThoai:'0901234567'})}))
-    await act(async()=>{setValue(container.querySelector('input[autocomplete="one-time-code"]')!,'123456');setValue(container.querySelector('input[type="password"]')!,'new-password')})
-    await act(async()=>{container.querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))})
-    expect(fetchMock).toHaveBeenNthCalledWith(2,'/api/auth/dat-lai-mat-khau',expect.objectContaining({body:JSON.stringify({soDienThoai:'0901234567',maXacThuc:'123456',matKhau:'new-password'})}))
-    expect(container.textContent).toContain('Đã đặt mật khẩu')
   })
 })
 

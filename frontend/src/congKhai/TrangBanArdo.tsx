@@ -7,7 +7,8 @@ const VAI = ['chu', 'quan-ly', 'tho', 'nguoi-thue'] as const
 type Vai = (typeof VAI)[number]
 
 /** Trang chủ `/`: landing bán phần mềm Ardo cho chủ nhà. Nguồn thiết kế: docs/design/ardo-landing/prototype (đã duyệt, nút chính "Dùng thử miễn phí"). */
-export default function TrangChu({ onClick }: { onClick?: (e: MouseEvent<HTMLElement>) => void }) {
+// Fable thay nội dung file này; giữ: export default, 3 CTA (Dùng thử miễn phí → /dang-ky, Tìm phòng → /tim-phong, Đăng nhập → /dang-nhap) và đích của chúng.
+export default function TrangBanArdo({ onClick }: { onClick?: (e: MouseEvent<HTMLElement>) => void }) {
   useEffect(() => { document.title = 'Ardo — Phần mềm quản lý nhà cho thuê, hoá đơn tự tính' }, [])
   const [vai, setVai] = useState<Vai>('chu')
   const [so, setSo] = useState({ dien: 384, nuoc: 20 })
