@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumor · Bảng nhận diện (vòng duyệt 2)</title>
+<link rel="icon" href="svg/favicon.svg">
+<style>
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; src: url(fonts/be-vietnam-pro-vietnamese-400.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; src: url(fonts/be-vietnam-pro-latin-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 500; src: url(fonts/be-vietnam-pro-vietnamese-500.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 500; src: url(fonts/be-vietnam-pro-latin-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url(fonts/ibm-plex-sans-vietnamese-400-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url(fonts/ibm-plex-sans-vietnamese-500-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root { --muc: #14181d; --dong: #b98d4f; --giay: #faf8f4; --giay-2: #f1ede5; --mat: #fff; --phu: #47505a; --mo: #5c6670; --ke: #e4dfd5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--giay); color: var(--muc); font: 400 15px/1.6 "Be Vietnam Pro", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; }
+.khung { width: 1200px; margin: 0 auto; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 44px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+h2 { font-size: 28px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
+h3 { font-size: 17px; line-height: 1.35; font-weight: 500; }
+.nhan { font: 400 12.5px/1.4 "IBM Plex Sans", sans-serif; color: var(--mo); letter-spacing: 0.01em; }
+.phu { color: var(--phu); }
+section { padding: 72px 0; border-top: 1px solid var(--ke); }
+.dau { display: grid; grid-template-columns: 96px 1fr; margin-bottom: 40px; }
+.dau .so { font: 500 13px/2.6 "IBM Plex Sans", sans-serif; color: var(--mo); }
+.dau p { max-width: 720px; margin-top: 10px; color: var(--phu); }
+
+/* mở đầu */
+header { padding: 56px 0 64px; }
+header .tren { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 72px; }
+header h1 { max-width: 1100px; }
+header .mo-ta { max-width: 640px; margin-top: 18px; color: var(--phu); font-size: 17px; }
+.doi { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 56px; }
+.doi > div { height: 360px; display: grid; place-items: center; border-radius: 6px; }
+.doi .sang { background: var(--mat); }
+.doi .toi { background: var(--muc); }
+.doi img { height: 104px; }
+
+/* khám phá */
+.huong { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.huong article { background: var(--mat); border-radius: 6px; padding: 0 28px 28px; }
+.huong .ve { height: 190px; display: grid; place-items: center; }
+.huong .ve img { height: 48px; max-width: 100%; }
+.huong .ten { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.huong p { font-size: 14px; line-height: 1.55; color: var(--phu); }
+.huong p + p { margin-top: 10px; }
+.huong b { font-weight: 500; color: var(--muc); }
+.the { font: 500 11.5px/1 "IBM Plex Sans", sans-serif; padding: 5px 8px; border-radius: 99px; background: var(--muc); color: var(--giay); }
+.huong .chon { outline: 1.5px solid var(--muc); }
+
+/* hướng chọn */
+.hai { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.to { background: var(--mat); border-radius: 6px; display: grid; place-items: center; }
+.doc { display: grid; gap: 22px; }
+.doc div { display: grid; grid-template-columns: 34px 1fr; }
+.doc .so { font: 500 13px/1.9 "IBM Plex Sans", sans-serif; color: var(--dong); }
+.doc p { color: var(--phu); font-size: 14.5px; }
+.so-sanh { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.so-sanh figure { margin: 0; }
+.so-sanh .to { height: 170px; }
+.so-sanh img { height: 54px; }
+figcaption { margin-top: 10px; }
+
+/* biến thể */
+.bien { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.bien figure { margin: 0; }
+.bien .o { height: 190px; border-radius: 6px; display: grid; place-items: center; background: var(--mat); }
+.bien .o.toi { background: var(--muc); }
+.bien .o.giay { background: var(--giay-2); }
+.bien .o img { height: 46px; }
+.bien .o img.icon { height: 104px; }
+
+/* cỡ nhỏ */
+.co { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.co .o { background: var(--mat); border-radius: 6px; padding: 32px; }
+.co .o.toi { background: #202124; }
+.co .o.toi .nhan { color: #aeb4bb; }
+.hang { display: flex; align-items: flex-end; gap: 28px; }
+.hang figure { margin: 0; display: grid; justify-items: center; gap: 8px; }
+.px { image-rendering: pixelated; }
+.ngang-co { display: grid; gap: 22px; }
+.ngang-co div { display: grid; grid-template-columns: 70px 1fr; align-items: center; }
+
+/* vùng an toàn */
+.an-toan { background: var(--mat); border-radius: 6px; height: 360px; display: grid; place-items: center; }
+.an-toan .vung { --h: 96px; padding: calc(var(--h) / 2); border: 1px dashed #b9b2a4; position: relative; background: repeating-linear-gradient(135deg, transparent 0 7px, #f3efe7 7px 8px); }
+.an-toan .vung img { height: var(--h); background: var(--mat); }
+.an-toan .vung i { position: absolute; font: 400 12px/1 "IBM Plex Sans", sans-serif; color: var(--mo); font-style: normal; }
+.an-toan .vung .t { top: 18px; left: 50%; transform: translateX(-50%); }
+.an-toan .vung .l { left: 12px; top: 50%; transform: translateY(-50%); }
+.luat { display: grid; gap: 18px; align-content: center; }
+.luat div { display: grid; grid-template-columns: 150px 1fr; padding-bottom: 18px; border-bottom: 1px solid var(--ke); }
+.luat div:last-child { border: 0; }
+.luat span { color: var(--phu); font-size: 14.5px; }
+
+/* màu */
+.mau { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr; gap: 24px; }
+.mau .o { height: 220px; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; }
+.mau .o b { font-weight: 500; font-size: 17px; }
+.mau .o span { font: 400 13px/1.6 "IBM Plex Sans", sans-serif; }
+.mau p { margin-top: 12px; font-size: 13.5px; color: var(--phu); line-height: 1.55; }
+
+/* chữ */
+.chu { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.chu .o { background: var(--mat); border-radius: 6px; padding: 36px; }
+.chu .mau-chu { font-size: 34px; line-height: 1.25; font-weight: 500; letter-spacing: -0.015em; margin: 14px 0 16px; }
+.chu .plex { font-family: "IBM Plex Sans", sans-serif; }
+.chu .dau-thanh { font-size: 18px; color: var(--phu); }
+
+/* mockup */
+.mock { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+.mock figure { margin: 0; display: flex; flex-direction: column; }
+.mock figure .nen { flex: 1; }
+.mock .nen { background: var(--giay-2); border-radius: 6px; padding: 36px; display: grid; place-items: center; }
+.trinh-duyet { width: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(20,24,29,.08), 0 12px 32px rgba(20,24,29,.08); font: 400 12.5px/1 system-ui, sans-serif; }
+.trinh-duyet .tabs { background: #dee1e6; display: flex; align-items: flex-end; padding: 8px 10px 0; gap: 2px; height: 42px; }
+.trinh-duyet .tab { height: 34px; width: 232px; padding: 0 12px; display: flex; align-items: center; gap: 9px; color: #474b50; border-radius: 9px 9px 0 0; }
+.trinh-duyet .tab.on { background: #fff; color: #1f2125; }
+.trinh-duyet .tab span { flex: 1; white-space: nowrap; overflow: hidden; }
+.trinh-duyet .tab i { font-style: normal; color: #6b7076; font-size: 14px; }
+.trinh-duyet .cham { flex: none !important; width: 16px; height: 16px; border-radius: 50%; background: #b7bcc3; }
+.trinh-duyet .thanh { background: #fff; padding: 8px 12px; }
+.trinh-duyet .url { display: block; background: #f1f3f4; border-radius: 99px; padding: 9px 16px; color: #3c4043; }
+.trinh-duyet.toi .tabs { background: #202124; }
+.trinh-duyet.toi .tab { color: #9aa0a6; }
+.trinh-duyet.toi .tab.on { background: #35363a; color: #e8eaed; }
+.trinh-duyet.toi .tab i { color: #9aa0a6; }
+.trinh-duyet.toi .cham { background: #5f6368; }
+.trinh-duyet.toi .thanh { background: #35363a; }
+.trinh-duyet.toi .url { background: #202124; color: #e8eaed; }
+.tab-doi { display: grid; gap: 20px; width: 100%; }
+
+.dien-thoai { width: 270px; height: 500px; border: 9px solid var(--muc); border-radius: 44px; background: #e3ddd1; padding: 46px 22px 0; position: relative; overflow: hidden; }
+.dien-thoai::before { content: ""; position: absolute; top: 12px; left: 50%; width: 76px; height: 20px; margin-left: -38px; border-radius: 99px; background: var(--muc); }
+.luoi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 12px; }
+.luoi div { display: grid; justify-items: center; gap: 5px; font: 400 9.5px/1 system-ui, sans-serif; color: #3d3a34; }
+.luoi i, .luoi img { width: 44px; height: 44px; border-radius: 10px; }
+.luoi img { border-radius: 0; }
+.dock { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 66px; border-radius: 24px; background: rgba(255,255,255,.45); display: flex; justify-content: space-around; align-items: center; padding: 0 8px; }
+.dock i { width: 44px; height: 44px; border-radius: 10px; }
+
+.menu { width: 100%; background: var(--giay); border-radius: 8px; box-shadow: 0 1px 2px rgba(20,24,29,.06), 0 10px 28px rgba(20,24,29,.06); }
+.menu .tren { display: flex; align-items: center; padding: 18px 28px; gap: 24px; border-bottom: 1px solid var(--ke); font-size: 14.5px; }
+.menu .tren img { height: 26px; margin-right: auto; }
+.menu .tren a { color: var(--phu); text-decoration: none; white-space: nowrap; }
+.nut { background: var(--muc); color: #fff !important; padding: 10px 18px; border-radius: 99px; font-weight: 500; }
+.menu .than { padding: 44px 28px 48px; }
+.menu .than h3 { font-size: 34px; line-height: 1.2; max-width: 560px; letter-spacing: -0.015em; }
+.menu .than p { margin-top: 12px; color: var(--phu); max-width: 480px; }
+
+.thu { width: 100%; background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(20,24,29,.06), 0 10px 28px rgba(20,24,29,.06); padding: 30px 34px 32px; }
+.thu > img { height: 24px; }
+.thu hr { border: 0; border-top: 1px solid #eceef1; margin: 22px 0; }
+.thu h3 { font-size: 19px; }
+.thu p { color: var(--phu); font-size: 14px; margin-top: 8px; }
+.thu .tien { font: 500 30px/1.2 "IBM Plex Sans", sans-serif; color: var(--muc); margin: 18px 0 20px; letter-spacing: -0.01em; }
+.thu .nut { display: inline-block; font-size: 14px; }
+.thu small { display: block; margin-top: 26px; color: var(--mo); font: 400 12px/1.5 "IBM Plex Sans", sans-serif; }
+
+.danh-thiep { position: relative; width: 516px; height: 388px; }
+.thiep { position: absolute; width: 320px; height: 192px; border-radius: 5px; box-shadow: 0 1px 2px rgba(20,24,29,.1), 0 14px 30px rgba(20,24,29,.12); }
+.thiep.truoc { background: var(--muc); display: grid; place-items: center; }
+.thiep.truoc img { height: 20%; }
+.thiep.sau { right: 0; bottom: 0; background: #fff; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.thiep.sau img { height: 30px; width: 30px; }
+.thiep.sau b { font-weight: 500; font-size: 16px; display: block; }
+.thiep.sau span { font: 400 12.5px/1.65 "IBM Plex Sans", sans-serif; color: var(--phu); display: block; }
+
+/* câu hỏi */
+.hoi { display: grid; gap: 0; }
+.hoi div { display: grid; grid-template-columns: 96px 1fr 1fr; gap: 0 32px; padding: 26px 0; border-top: 1px solid var(--ke); }
+.hoi .so { font: 500 13px/1.9 "IBM Plex Sans", sans-serif; color: var(--mo); }
+.hoi p { color: var(--phu); font-size: 14.5px; }
+footer { padding: 40px 0 72px; border-top: 1px solid var(--ke); }
+
+/* ---- vòng 2 ---- */
+.bia { margin-top: 56px; background: var(--muc); border-radius: 6px; height: 520px; display: grid; grid-template-rows: 1fr auto; padding: 0 44px 34px; }
+.bia > img { height: 132px; place-self: center; margin-top: 34px; }
+.bia .chan { display: flex; justify-content: space-between; font: 400 12.5px/1 "IBM Plex Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--dong); }
+.bia-sang { margin-top: 24px; background: var(--mat); border-radius: 6px; height: 300px; display: grid; place-items: center; }
+.bia-sang img { height: 96px; }
+.huong .ve img { height: 50px; }
+.gp { background: var(--mat); border-radius: 6px; padding: 84px 0 70px; display: grid; justify-items: center; }
+.gp .khuon { position: relative; }
+.gp .khuon img { height: 210px; }
+.gp .khuon::before, .gp .khuon::after { content: ""; position: absolute; left: -70px; right: -70px; border-top: 1px solid var(--dong); opacity: .75; }
+.gp .khuon::before { top: 1.55%; }
+.gp .khuon::after { top: 98.45%; }
+.gp .khuon i { position: absolute; top: -46px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--muc); color: var(--giay); font: 500 12.5px/26px "IBM Plex Sans", sans-serif; text-align: center; font-style: normal; }
+.gp .khuon i::after { content: ""; position: absolute; left: 12.5px; top: 26px; height: 14px; border-left: 1px solid var(--muc); }
+.gp .khuon .tuyen { position: absolute; right: -70px; font: 400 11.5px/1 "IBM Plex Sans", sans-serif; color: #8a6a3b; white-space: nowrap; transform: translateX(100%); padding-left: 10px; }
+.chi-tiet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 36px; }
+.chi-tiet div { display: grid; grid-template-columns: 30px 1fr; align-content: start; }
+.chi-tiet .so { font: 500 13px/1.9 "IBM Plex Sans", sans-serif; color: #8a6a3b; }
+.chi-tiet p { color: var(--phu); font-size: 14px; line-height: 1.55; margin-top: 4px; }
+.cat { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.cat .o { background: var(--mat); border-radius: 6px; padding: 30px 32px; }
+.cat .o.toi { background: var(--muc); }
+.cat .o.toi .nhan { color: #aeb4bb; }
+.cat .dong { display: grid; grid-template-columns: 150px 1fr; align-items: center; min-height: 54px; }
+.thiep.sau img { height: 34px; width: 34px; }
+.thiep.truoc img { height: 15%; }
+.menu .tren img { height: 20px; }
+</style></head>
+<body>
+
+<header class="khung">
+  <div class="tren">
+    <img src="svg/lumor-logo-nho.svg" alt="Lumor" style="height:20px">
+    <span class="nhan">Bảng nhận diện · vòng duyệt 2 · 29/11/2026</span>
+  </div>
+  <h1>Chữ tạc bằng sáng và tối.</h1>
+  <p class="mo-ta">Logo vòng 2 cho Lumor. Không ngôi nhà, không ô vuông, không hình minh hoạ: chỉ năm chữ cái vẽ tay. Nét đứng giữ phần tối, nét ngang mảnh như chỗ ánh sáng chạm vào. U và M chung một nét.</p>
+  <div class="bia">
+    <img src="svg/lumor-trang.svg" alt="Logo Lumor trên nền Mực">
+    <div class="chan"><span>Quản lý nhà cho thuê</span><span>lumor.id.vn</span></div>
+  </div>
+  <div class="bia-sang"><img src="svg/lumor-logo-ngang.svg" alt="Logo Lumor trên nền sáng"></div>
+</header>
+
+<section class="khung">
+  <div class="dau"><span class="so">01</span><div><h2>Sáu hướng khám phá</h2>
+    <p>Vòng trước bộ chữ là nét đều dựng bằng com-pa, điểm nhấn là một hình ghép thêm. Vòng này bỏ hẳn hình ghép: mỗi hướng là một giọng chữ, và cái đáng nhớ phải nằm trong chính nét chữ.</p></div></div>
+  <div class="huong">
+    <article class="chon">
+      <div class="ve"><img src="svg/kham-pha/huong-1.svg" alt="Hướng 1"></div>
+      <div class="ten"><h3>1 · Liền nét</h3><span class="the">Đề xuất</span></div>
+      <p>Chữ hoa tương phản không chân: nét đứng dày, nét ngang mảnh, đầu nét loe nhẹ. U và M dùng chung một nét mảnh, thành dấu riêng của tên.</p>
+      <p><b>Vì sao hợp.</b> Sang theo lối nhà mốt và khách sạn, không theo lối phần mềm. Dày và mảnh chính là tối và sáng, đúng nghĩa Lumor mà không phải vẽ ngọn đèn nào.</p>
+      <p><b>Rủi ro.</b> Nét mảnh yếu ở cỡ nhỏ, nên có bản cắt riêng cho cỡ nhỏ. Người chưa quen có thể thấy U và M “dính nhau”; bản tách chữ đã vẽ sẵn.</p>
+    </article>
+    <article>
+      <div class="ve"><img src="svg/kham-pha/huong-2.svg" alt="Hướng 2"></div>
+      <div class="ten"><h3>2 · Vành sáng</h3></div>
+      <p>Cùng bộ chữ nhưng năm chữ tách rời. Lòng chữ O lệch tâm, một bên dày một bên mảnh như vành nhật thực.</p>
+      <p><b>Vì sao hợp.</b> Ánh sáng nằm gọn trong một chữ cái. Chữ O tách ra làm biểu tượng tròn được.</p>
+      <p><b>Rủi ro.</b> Chữ O lệch trục so với bốn chữ còn lại, mắt tinh sẽ thấy như lỗi nét. Vòng tròn dày mỏng thì rất nhiều hãng đã dùng.</p>
+    </article>
+    <article>
+      <div class="ve"><img src="svg/kham-pha/huong-3.svg" alt="Hướng 3"></div>
+      <div class="ten"><h3>3 · Khe sáng</h3></div>
+      <p>Chữ khuôn thủng: chỗ nét dày gặp nét mảnh để hở một khe cho sáng lọt qua.</p>
+      <p><b>Vì sao hợp.</b> Cá tính mạnh nhất trong sáu hướng. Cắt biển, khắc, in nổi đều đẹp.</p>
+      <p><b>Rủi ro.</b> Khe bít lại dưới 40px. Dễ bị đọc là chữ vỡ, và hơi quá “thời trang” cho một phần mềm tính tiền phòng.</p>
+    </article>
+    <article>
+      <div class="ve"><img src="svg/kham-pha/huong-4.svg" alt="Hướng 4"></div>
+      <div class="ten"><h3>4 · Nét khắc</h3></div>
+      <p>Một đường sáng mảnh chạy giữa mỗi nét dày, như chữ khắc trên biển đồng ở sảnh khách sạn.</p>
+      <p><b>Vì sao hợp.</b> Ánh sáng nằm ngay trong nét chữ. Gợi sự lâu đời, đáng tin.</p>
+      <p><b>Rủi ro.</b> Đường khắc nhoè ở cỡ thanh menu. Trông cổ, gần nhãn rượu và ngân hàng hơn là một sản phẩm số.</p>
+    </article>
+    <article>
+      <div class="ve"><img src="svg/kham-pha/huong-5.svg" alt="Hướng 5"></div>
+      <div class="ten"><h3>5 · Có chân</h3></div>
+      <p>Cùng bộ xương, thêm chân mảnh phẳng theo lối Didot của tạp chí thời trang. Chữ đứng, không nghiêng.</p>
+      <p><b>Vì sao hợp.</b> Là mã “xa xỉ” dễ nhận nhất, nhìn là hiểu ngay.</p>
+      <p><b>Rủi ro.</b> Giống rất nhiều thương hiệu thời trang và spa. Chân mảnh mất ở cỡ nhỏ. Trang công khai từng bị chê lạm dụng chữ có chân.</p>
+    </article>
+    <article>
+      <div class="ve"><img src="svg/kham-pha/huong-6.svg" alt="Hướng 6"></div>
+      <div class="ten"><h3>6 · Chấm sáng</h3></div>
+      <p>Chữ thường nét đều theo lối công ty công nghệ. Chữ o là một chấm tròn màu đồng.</p>
+      <p><b>Vì sao hợp.</b> Thân thiện, đọc tốt ở mọi cỡ. Chấm đồng dùng luôn làm biểu tượng.</p>
+      <p><b>Rủi ro.</b> Kém sang nhất trong sáu hướng. Chấm tròn thay chữ o nhiều hãng đã làm, và gần lối của vòng trước.</p>
+    </article>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">02</span><div><h2>Hướng chọn: Liền nét</h2>
+    <p>Năm chữ dựng từ toạ độ tính tay, không dựa trên font nào nên không vướng giấy phép. Hai đường màu đồng là chân chữ và đỉnh chữ: nét tròn và mũi nhọn cố ý vượt qua một chút để mắt thấy bằng nhau.</p></div></div>
+  <div class="gp"><div class="khuon">
+    <i style="left:12.3%">1</i><i style="left:31.4%">2</i><i style="left:69.2%">3</i><i style="left:85.6%">4</i>
+    <span class="tuyen" style="top:1.55%;margin-top:-6px">đỉnh chữ</span><span class="tuyen" style="top:98.45%;margin-top:-6px">chân chữ</span>
+    <img src="svg/lumor-logo-ngang.svg" alt="Logo Lumor với đường gióng">
+  </div></div>
+  <div class="chi-tiet">
+    <div><span class="so">1</span><span><h3>Mỏ chữ L</h3><p>Nét ngang mảnh dần rồi hất lên thành một mỏ nhọn. Nó khép khoảng trống mà chữ L hoa nào cũng để lại trước chữ kế tiếp.</p></span></div>
+    <div><span class="so">2</span><span><h3>U và M chung một nét</h3><p>Nét phải của U và nét trái của M đều là nét mảnh, nên nhập làm một. Đây là dấu riêng của tên, và làm logo ngắn đi 7%.</p></span></div>
+    <div><span class="so">3</span><span><h3>Chữ O vượt tuyến</h3><p>Vòng ngoài tròn đều, lòng chữ là hình bầu dục đứng. Chữ O cao hơn chữ thẳng 3,2% để trông bằng, không bị lọt thỏm.</p></span></div>
+    <div><span class="so">4</span><span><h3>Tương phản 3:1, đầu nét loe</h3><p>Nét dày 12,6 và nét mảnh 4,2 trên chiều cao 100. Thân chữ thắt nhẹ ở giữa, loe ở hai đầu, như chữ đục trên đá.</p></span></div>
+  </div>
+  <div class="so-sanh">
+    <figure><div class="to"><img src="svg/lumor-logo-ngang.svg" alt="Bản nối"></div>
+      <figcaption class="nhan">Đề xuất: U và M chung nét. Có một chỗ để mắt dừng lại và nhớ.</figcaption></figure>
+    <figure><div class="to"><img src="svg/kham-pha/so-sanh-khong-noi.svg" alt="Bản tách"></div>
+      <figcaption class="nhan">Để so: cùng bộ chữ, năm chữ tách rời. Đều và an toàn hơn, nhưng không còn dấu riêng.</figcaption></figure>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">03</span><div><h2>Biến thể</h2>
+    <p>Logo chỉ có một màu, đó là điều làm nó sang. Biểu tượng là chính chữ L của bộ chữ, vẽ lại đậm hơn cho cỡ icon. Màu Đồng không nằm trong logo; nó là màu nhấn của hệ thống.</p></div></div>
+  <div class="bien">
+    <figure><div class="o"><img src="svg/lumor-logo-ngang.svg" alt=""></div><figcaption class="nhan">Bản chính, nền sáng · lumor-logo-ngang.svg</figcaption></figure>
+    <figure><div class="o toi"><img src="svg/lumor-trang.svg" alt=""></div><figcaption class="nhan">Nền tối, màu Giấy · lumor-trang.svg</figcaption></figure>
+    <figure><div class="o"><img src="svg/lumor-mono-den.svg" alt=""></div><figcaption class="nhan">Một màu đen · lumor-mono-den.svg</figcaption></figure>
+    <figure><div class="o" style="background:#000"><img src="svg/lumor-mono-trang.svg" alt=""></div><figcaption class="nhan">Một màu trắng · lumor-mono-trang.svg</figcaption></figure>
+    <figure><div class="o giay"><img src="svg/lumor-logo-ngang.svg" alt=""></div><figcaption class="nhan">Trên nền giấy ấm của trang công khai</figcaption></figure>
+    <figure><div class="o"><img class="icon" src="svg/lumor-bieu-tuong.svg" alt=""></div><figcaption class="nhan">Biểu tượng app · lumor-bieu-tuong.svg</figcaption></figure>
+    <figure><div class="o giay"><img class="icon" src="svg/lumor-bieu-tuong-dong.svg" alt=""></div><figcaption class="nhan">Phương án chữ L màu Đồng (câu hỏi 2)</figcaption></figure>
+    <figure><div class="o"><img class="icon" src="svg/favicon.svg" alt=""></div><figcaption class="nhan">Favicon bám lưới 16px · favicon.svg</figcaption></figure>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">04</span><div><h2>Hai bản cắt và cỡ nhỏ</h2>
+    <p>Nét mảnh 4,2% sẽ vỡ khi chữ chỉ cao 20px. Vì vậy logo có hai bản vẽ cùng dáng: bản lớn cho từ 28px trở lên, bản nhỏ có nét mảnh dày hơn gấp rưỡi cho thanh menu, thư và chân trang. Favicon là bản vẽ thứ ba, mọi cạnh rơi đúng điểm ảnh.</p></div></div>
+  <div class="cat">
+    <div class="o">
+      <div class="dong"><span class="nhan">Bản lớn · cao 64px</span><img src="svg/lumor-logo-ngang.svg" height="64" alt=""></div>
+      <div class="dong" style="margin-top:20px"><span class="nhan">Bản nhỏ · cao 64px</span><img src="svg/lumor-logo-nho.svg" height="64" alt=""></div>
+    </div>
+    <div class="o">
+      <div class="dong"><span class="nhan">Bản nhỏ · 16px</span><img src="svg/lumor-logo-nho.svg" height="16" alt=""></div>
+      <div class="dong"><span class="nhan">Bản nhỏ · 20px</span><img src="svg/lumor-logo-nho.svg" height="20" alt=""></div>
+      <div class="dong"><span class="nhan">Bản nhỏ · 24px</span><img src="svg/lumor-logo-nho.svg" height="24" alt=""></div>
+      <div class="dong"><span class="nhan">Bản lớn · 32px</span><img src="svg/lumor-logo-ngang.svg" height="32" alt=""></div>
+    </div>
+    <div class="o">
+      <div class="hang">
+        <figure><img src="png/favicon-16.png" width="16" height="16" alt=""><span class="nhan">16</span></figure>
+        <figure><img src="png/favicon-32.png" width="32" height="32" alt=""><span class="nhan">32</span></figure>
+        <figure><img src="svg/lumor-bieu-tuong.svg" width="48" height="48" alt=""><span class="nhan">48</span></figure>
+        <figure><img src="svg/lumor-bieu-tuong.svg" width="64" height="64" alt=""><span class="nhan">64</span></figure>
+        <figure><img src="svg/lumor-bieu-tuong.svg" width="96" height="96" alt=""><span class="nhan">96</span></figure>
+        <figure><img class="px" src="png/favicon-16.png" width="128" height="128" alt=""><span class="nhan">16px phóng 8 lần</span></figure>
+        <figure><img class="px" src="png/favicon-32.png" width="128" height="128" alt=""><span class="nhan">32px phóng 4 lần</span></figure>
+      </div>
+    </div>
+    <div class="o toi">
+      <div class="dong"><span class="nhan">Bản nhỏ · 16px</span><img src="svg/lumor-logo-nho-trang.svg" height="16" alt=""></div>
+      <div class="dong"><span class="nhan">Bản nhỏ · 20px</span><img src="svg/lumor-logo-nho-trang.svg" height="20" alt=""></div>
+      <div class="dong"><span class="nhan">Bản nhỏ · 24px</span><img src="svg/lumor-logo-nho-trang.svg" height="24" alt=""></div>
+      <div class="dong"><span class="nhan">Bản lớn · 32px</span><img src="svg/lumor-trang.svg" height="32" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">05</span><div><h2>Vùng an toàn và cỡ tối thiểu</h2>
+    <p>Đơn vị đo lấy từ chính logo: bề rộng chữ L, bằng khoảng nửa chiều cao chữ.</p></div></div>
+  <div class="hai" style="align-items:stretch">
+    <div class="an-toan"><div class="vung" style="--h:88px;padding:47px"><i class="t">1 chữ L</i><i class="l">1</i><img src="svg/lumor-logo-ngang.svg" alt=""></div></div>
+    <div class="luat">
+      <div><h3>Vùng an toàn</h3><span>Mỗi phía để trống ít nhất bằng bề rộng chữ L. Không đặt chữ, ảnh hay mép khung vào vùng này.</span></div>
+      <div><h3>Logo ngang</h3><span>Chữ cao từ 28px: bản lớn. Từ 14 đến 28px: bản nhỏ (lumor-logo-nho.svg). Dưới 14px: dùng biểu tượng. In: bản lớn cao từ 6 mm.</span></div>
+      <div><h3>Biểu tượng</h3><span>Từ 48px dùng lumor-bieu-tuong.svg. Dưới 48px dùng favicon.svg. Nhỏ nhất 16px.</span></div>
+      <div><h3>Không nên</h3><span>Kéo giãn, nghiêng, tô hai màu, tách U khỏi M, thêm bóng đổ hay gradient, đặt lên ảnh rối, gõ lại tên bằng font khác.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">06</span><div><h2>Màu</h2>
+    <p>Giữ nguyên bảng màu app và trang công khai đang dùng, không có lý do đủ mạnh để đổi. Tên còn tự giải thích cặp màu: lum là ánh sáng, or trong tiếng Pháp là vàng.</p></div></div>
+  <div class="mau">
+    <div><div class="o" style="background:#14181d;color:#fff"><b>Mực</b><span>#14181D · RGB 20 24 29</span></div>
+      <p>Màu của logo, chữ, nút chính, nền biểu tượng. Tương phản 17,82:1 trên trắng, 16,80:1 trên giấy. Trùng token <span class="nhan">--muc</span> của app.</p></div>
+    <div><div class="o" style="background:#b98d4f;color:#14181d"><b>Đồng</b><span>#B98D4F · RGB 185 141 79</span></div>
+      <p>Màu nhấn: đường kẻ, nhãn nhỏ, chi tiết. 5,93:1 trên Mực nên làm chữ trên nền tối được. 3,01:1 trên trắng: chỉ cho hình đồ hoạ, không làm chữ hay nút trên nền sáng.</p></div>
+    <div><div class="o" style="background:#faf8f4;outline:1px solid var(--ke)"><b>Giấy</b><span>#FAF8F4</span></div>
+      <p>Nền trang công khai. Màu của logo trên nền Mực.</p></div>
+    <div><div class="o" style="background:#fff"><b>Trắng</b><span>#FFFFFF</span></div>
+      <p>Nền app, thư, danh thiếp.</p></div>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">07</span><div><h2>Chữ đi kèm</h2>
+    <p>Dùng lại đúng hai font dự án đang có, cả hai đủ dấu tiếng Việt và theo giấy phép SIL OFL 1.1 (dùng thương mại, nhúng web được). Logo đã rất nhiều tính cách, nên chữ đi kèm cần trung tính; không thêm font có chân.</p></div></div>
+  <div class="chu">
+    <div class="o"><span class="nhan">Be Vietnam Pro 400 / 500 · tiêu đề, trang công khai, tài liệu</span>
+      <p class="mau-chu">Thu tiền phòng đúng hạn, sổ sách sáng rõ.</p>
+      <p class="dau-thanh">Ẫ Ằ Ễ Ỗ Ờ Ừ Ỵ Đ · ẫ ằ ễ ỗ ờ ừ ỵ đ · Nhà trọ, chung cư mini, hợp đồng</p></div>
+    <div class="o plex"><span class="nhan">IBM Plex Sans 400 / 500 · giao diện app, bảng số liệu</span>
+      <p class="mau-chu">Phòng 302 · 3.450.000 ₫</p>
+      <p class="dau-thanh">Ẫ Ằ Ễ Ỗ Ờ Ừ Ỵ Đ · ẫ ằ ễ ỗ ờ ừ ỵ đ · Điện 1.284 kWh, nước 37 m³</p></div>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">08</span><div><h2>Thử trong bối cảnh thật</h2>
+    <p>Mockup tự dựng bằng HTML và SVG. Tên người và số liệu chỉ để minh hoạ.</p></div></div>
+  <div class="mock">
+    <figure style="grid-column: span 8"><div class="nen"><div class="menu">
+      <div class="tren"><img src="svg/lumor-logo-nho.svg" alt="Lumor"><a>Tính năng</a><a>Bảng giá</a><a>Tìm phòng</a><a>Đăng nhập</a><a class="nut">Dùng thử miễn phí</a></div>
+      <div class="than"><h3>Thu tiền phòng đúng hạn, không cần sổ tay.</h3><p>Hoá đơn điện nước tự tính, mã QR cho từng phòng, nhắc nợ tự động.</p></div>
+    </div></div><figcaption class="nhan">Thanh menu trang công khai, bản nhỏ cao 20px</figcaption></figure>
+
+    <figure style="grid-column: span 4; grid-row: span 2"><div class="nen"><div class="dien-thoai">
+      <div class="luoi">
+        <div><i style="background:#c9d2cc"></i>Ảnh</div><div><i style="background:#d9c9b6"></i>Lịch</div><div><i style="background:#c5ccd6"></i>Thư</div><div><i style="background:#d6d0c2"></i>Ghi chú</div>
+        <div><i style="background:#cfc6d0"></i>Bản đồ</div><div><img src="svg/lumor-bieu-tuong.svg" alt=""><span style="font-weight:600;color:#14181d">Lumor</span></div><div><i style="background:#c8d3d6"></i>Ví</div><div><i style="background:#d8cdbb"></i>Zalo</div>
+        <div><i style="background:#c7cfc4"></i>Máy tính</div><div><i style="background:#d3c8c1"></i>Đồng hồ</div><div><i style="background:#c9cfd8"></i>Tệp</div><div><i style="background:#d9d3c7"></i>Cài đặt</div>
+      </div>
+      <div class="dock"><i style="background:#bfc8c2"></i><i style="background:#c9c0b0"></i><i style="background:#bcc4cf"></i><i style="background:#cdc6ba"></i></div>
+    </div></div><figcaption class="nhan">Icon app trên màn hình điện thoại</figcaption></figure>
+
+    <figure style="grid-column: span 8"><div class="nen" style="height:330px"><div class="tab-doi">
+      <div class="trinh-duyet"><div class="tabs">
+        <div class="tab on"><img src="png/favicon-16.png" width="16" height="16" alt=""><span>Lumor · Nhà trọ Hoa Sữa</span><i>×</i></div>
+        <div class="tab"><b class="cham"></b><span>Hộp thư đến</span><i>×</i></div></div>
+        <div class="thanh"><span class="url">lumor.id.vn/toa-nha/hoa-sua</span></div></div>
+      <div class="trinh-duyet toi"><div class="tabs">
+        <div class="tab on"><img src="png/favicon-16.png" width="16" height="16" alt=""><span>Lumor · Hoá đơn tháng 11</span><i>×</i></div>
+        <div class="tab"><b class="cham"></b><span>Hộp thư đến</span><i>×</i></div></div>
+        <div class="thanh"><span class="url">lumor.id.vn/hoa-don</span></div></div>
+    </div></div><figcaption class="nhan">Favicon 16px trên tab trình duyệt, sáng và tối</figcaption></figure>
+
+    <figure style="grid-column: span 6"><div class="nen" style="height:460px"><div class="thu">
+      <img src="svg/lumor-logo-nho.svg" alt="Lumor" style="height:20px"><hr>
+      <h3>Hoá đơn tháng 11/2026 · Phòng 302</h3>
+      <p>Chào chị Lan, hoá đơn tháng này của phòng 302, nhà trọ Hoa Sữa đã sẵn sàng.</p>
+      <div class="tien">3.450.000 ₫</div>
+      <a class="nut">Xem hoá đơn và mã QR</a>
+      <small>Gửi qua Lumor thay mặt chủ nhà. Hạn thanh toán 05/12/2026.</small>
+    </div></div><figcaption class="nhan">Đầu thư gửi người thuê</figcaption></figure>
+
+    <figure style="grid-column: span 6"><div class="nen" style="height:460px"><div class="danh-thiep">
+      <div class="thiep truoc"><img src="svg/lumor-trang.svg" alt=""></div>
+      <div class="thiep sau"><img src="svg/lumor-bieu-tuong.svg" alt="">
+        <div><b>Nguyễn Minh Anh</b><span>Phụ trách khách hàng<br>minhanh@lumor.id.vn · lumor.id.vn</span></div></div>
+    </div></div><figcaption class="nhan">Danh thiếp hai mặt</figcaption></figure>
+  </div>
+</section>
+
+<section class="khung">
+  <div class="dau"><span class="so">09</span><div><h2>Ba câu cần Chủ tịch chốt</h2>
+    <p>Trả lời “duyệt” là lấy cả ba đề xuất.</p></div></div>
+  <div class="hoi">
+    <div><span class="so">1</span><h3>U và M chung nét, hay năm chữ tách rời?</h3><p><b>Đề xuất: chung nét.</b> Đó là dấu riêng duy nhất của logo; bỏ đi thì vẫn đẹp nhưng dễ lẫn với các tên chữ hoa khác. Bản tách đã vẽ sẵn, đổi mất một phút.</p></div>
+    <div><span class="so">2</span><h3>Chữ L trên icon app: màu Giấy hay màu Đồng?</h3><p><b>Đề xuất: Giấy.</b> Rõ nhất ở 16px và giữ logo một màu. Đồng trên Mực nổi hơn giữa các icon đen trắng, nhưng dễ ngả sang lối “vàng trên đen”.</p></div>
+    <div><span class="so">3</span><h3>Tra nhãn hiệu LUMOR trước khi đưa vào app?</h3><p><b>Đề xuất: có.</b> Em tra sơ bộ trên WIPO (có dữ liệu Việt Nam) ở nhóm 9, 35, 42 ngay sau khi anh chốt hướng, trước khi đụng tới app.</p></div>
+  </div>
+</section>
+
+<footer class="khung"><span class="nhan">Lumor · bảng nhận diện vòng 2 · file nguồn: build.py · chưa commit, chưa đụng code app</span></footer>
+</body>
+</html>
