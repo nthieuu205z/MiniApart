@@ -43,6 +43,7 @@ class RateLimitIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired JwtTokenService tokens;
     @Autowired RateLimitFilter filter;
+    @Autowired com.prj1.ccm.auth.NguoiDungRepository thanhVienRepo;
 
     private static String mail() {
         return "rl" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
@@ -118,6 +119,25 @@ class RateLimitIntegrationTest {
         goi("/api/to-chuc", "{\"ten\":\"To chuc 4\"}", "203.0.113.81", a).andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"));
         goi("/api/to-chuc", "{\"ten\":\"To chuc B\"}", "203.0.113.80", b).andExpect(status().isOk());
+    }
+
+    @Test
+    void thamGia_lanThu31CungIp429() throws Exception {
+        for (int i = 0; i < 30; i++) goi("/api/tham-gia/xem", "{\"ma\":\"x\"}", "203.0.113.100", null).andExpect(status().isUnauthorized());
+        goi("/api/tham-gia/xem", "{\"ma\":\"x\"}", "203.0.113.100", null).andExpect(status().isTooManyRequests());
+        goi("/api/tham-gia", "{\"ma\":\"x\"}", "203.0.113.100", null).andExpect(status().isTooManyRequests()); // cùng nhóm tham-gia/**
+        goi("/api/tham-gia", "{\"ma\":\"x\"}", "203.0.113.101", null).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void thanhVienMoi_lanThu31CungToChuc429_toChucKhacVanQua() throws Exception {
+        long a = jdbc.queryForObject("INSERT INTO TO_CHUC(ma, ten, trang_thai) VALUES (?, 'RL A', 'HOAT_DONG') RETURNING id", Long.class, "rl-" + UUID.randomUUID());
+        long b = jdbc.queryForObject("INSERT INTO TO_CHUC(ma, ten, trang_thai) VALUES (?, 'RL B', 'HOAT_DONG') RETURNING id", Long.class, "rl-" + UUID.randomUUID());
+        String chuA = tokens.createToken(thanhVienRepo.findThanhVienChoXacThuc(TaiKhoanThu.tao(jdbc, "CHU", a)).orElseThrow());
+        String chuB = tokens.createToken(thanhVienRepo.findThanhVienChoXacThuc(TaiKhoanThu.tao(jdbc, "CHU", b)).orElseThrow());
+        for (int i = 0; i < 30; i++) goi("/api/thanh-vien/moi", "{}", "203.0.113." + (110 + i % 5), chuA).andExpect(status().isBadRequest());
+        goi("/api/thanh-vien/moi", "{}", "203.0.113.120", chuA).andExpect(status().isTooManyRequests());
+        goi("/api/thanh-vien/moi", "{}", "203.0.113.110", chuB).andExpect(status().isBadRequest());
     }
 
     @Test

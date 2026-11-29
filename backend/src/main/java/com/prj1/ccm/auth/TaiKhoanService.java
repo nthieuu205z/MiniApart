@@ -116,7 +116,7 @@ public class TaiKhoanService {
         kiemTraMatKhau(matKhau);
         long id = ma.dung(token, MaDungMotLanService.DAT_LAI_MAT_KHAU);
         if (!repo.datMatKhau(id, hasher.hash(matKhau))) throw new MaDungMotLanService.MaKhongHopLe();
-        nguoiDungRepo.xoaTheoDoiDangNhap("e:" + repo.timTheoId(id).orElseThrow().email().toLowerCase(Locale.ROOT));
+        nguoiDungRepo.xoaTheoDoiDangNhap(repo.khoaDangNhapCua(id));
     }
 
     /** Thành viên phải của chính tài khoản, HOAT_DONG, tổ chức HOAT_DONG; sai bất kỳ điều nào -> 404 (không lộ id người khác). */

@@ -41,9 +41,7 @@ GET /api/hop-dong/{hopDongId}/nguoi-o-cung/so-luong
 GET /api/hop-dong/{hopDongId}/phu-luc
 GET /api/hop-dong/{hopDongId}/xuat-pdf
 GET /api/lich-hen
-GET /api/nguoi-dung
 GET /api/nguoi-dung/vai-tro
-GET /api/nguoi-dung/{nguoiDungId}
 GET /api/nguoi-thue
 GET /api/nguoi-thue/{nguoiThueId}
 GET /api/nguoi-thue/{nguoiThueId}/ghi-chu
@@ -116,8 +114,6 @@ POST /api/hop-dong/{hopDongId}/nguoi-o-cung
 POST /api/hop-dong/{hopDongId}/nhan-coc
 POST /api/hop-dong/{hopDongId}/phu-luc
 POST /api/hop-dong/{hopDongId}/thanh-ly
-POST /api/nguoi-dung
-POST /api/nguoi-dung/{nguoiDungId}/khoa
 POST /api/nguoi-thue
 POST /api/nguoi-thue/{nguoiThueId}/anh
 POST /api/nguoi-thue/{nguoiThueId}/ghi-chu
@@ -167,7 +163,6 @@ PUT /api/hop-dong/{hopDongId}/ho-so/draft
 PUT /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/duyet
 PUT /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/roi-phong
 PUT /api/hop-dong/{hopDongId}/nguoi-o-cung/{id}/tu-choi
-PUT /api/nguoi-dung/{nguoiDungId}
 PUT /api/nguoi-thue/{nguoiThueId}
 PUT /api/toa-nha/{toaNhaId}
 PUT /api/toa-nha/{toaNhaId}/ben-a
@@ -192,3 +187,22 @@ TAIKHOAN GET /api/auth/me
 TAIKHOAN GET /api/tai-khoan/to-chuc
 TAIKHOAN POST /api/auth/chuyen-to-chuc
 TAIKHOAN POST /api/to-chuc
+GET /api/ma-tham-gia
+POST /api/ma-tham-gia
+POST /api/ma-tham-gia/{id}/thu-hoi
+GET /api/thanh-vien
+POST /api/thanh-vien/moi
+POST /api/thanh-vien/{id}/duyet
+POST /api/thanh-vien/{id}/tu-choi
+PUT /api/thanh-vien/{id}/toa-nha
+POST /api/thanh-vien/{id}/khoa
+POST /api/thanh-vien/{id}/mo-khoa
+POST /api/thanh-vien/{id}/cap-lai-mat-khau
+GET /api/nen-tang/to-chuc
+POST /api/nen-tang/to-chuc/{id}/khoa
+POST /api/nen-tang/to-chuc/{id}/mo-khoa
+GET /api/nen-tang/so-lieu
+TAIKHOAN POST /api/tham-gia/xem
+TAIKHOAN POST /api/tham-gia
+TAIKHOAN POST /api/tai-khoan/loi-moi/{nguoiDungId}/nhan
+TAIKHOAN POST /api/tai-khoan/loi-moi/{nguoiDungId}/tu-choi

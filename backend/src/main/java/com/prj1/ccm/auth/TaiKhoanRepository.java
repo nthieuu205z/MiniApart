@@ -65,6 +65,12 @@ public class TaiKhoanRepository {
                 """, matKhauHash, id) == 1;
     }
 
+    /** Khoá theo dõi đăng nhập của tài khoản: "e:<email>" hoặc SĐT (tài khoản cũ, email NULL). */
+    public String khoaDangNhapCua(long id) {
+        return jdbc.queryForObject("SELECT CASE WHEN email IS NOT NULL THEN 'e:' || lower(email) ELSE so_dien_thoai END FROM TAI_KHOAN WHERE id = ?",
+                String.class, id);
+    }
+
     public List<ThanhVien> thanhVienCua(long taiKhoanId) {
         return jdbc.query("""
                 SELECT nd.id, nd.to_chuc_id, tc.ten, nd.vai_tro, nd.trang_thai,

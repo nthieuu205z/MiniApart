@@ -154,7 +154,7 @@ class TachToChucIntegrationTest {
         assertThat(soKiemTra - ngoaiLe).isGreaterThan(EndpointDanhMuc.nghiepVu().size() - 15);
         for (String e : EndpointDanhMuc.taiKhoan()) {
             String[] p = e.split(" ", 2);
-            var rb = request(HttpMethod.valueOf(p[0]), p[1]).header("Authorization", "Bearer " + token);
+            var rb = request(HttpMethod.valueOf(p[0]), p[1].replaceAll("\\{[^}]+}", "1")).header("Authorization", "Bearer " + token);
             if (!p[0].equals("GET")) rb = rb.contentType(MediaType.APPLICATION_JSON).content("{}");
             int st = mockMvc.perform(rb).andReturn().getResponse().getStatus();
             assertThat(st).as(e).isNotIn(401, 403);

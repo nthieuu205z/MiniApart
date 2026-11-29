@@ -27,6 +27,13 @@ public final class TaiKhoanThu {
                 Long.class, hoTen, sdt, matKhauHash);
     }
 
+    /** Tài khoản mới (có email đã xác thực, mật khẩu băm cho trước), chưa thuộc tổ chức nào; trả id. */
+    public static long taoTaiKhoanEmail(JdbcTemplate jdbc, String hoTen, String email, String matKhauHash) {
+        return jdbc.queryForObject(
+                "INSERT INTO TAI_KHOAN(ho_ten, email, email_xac_thuc_luc, mat_khau_hash, trang_thai) VALUES (?, ?, now(), ?, 'HOAT_DONG') RETURNING id",
+                Long.class, hoTen, email, matKhauHash);
+    }
+
     /** Thêm một thành viên cho tài khoản đã có (tài khoản hai nơi). */
     public static long them(JdbcTemplate jdbc, long taiKhoanId, String vaiTro, Long toChucId, Long nguoiThueId) {
         return jdbc.queryForObject(
