@@ -131,7 +131,7 @@ describe('Nền tảng', () => {
     { id: 1, ma: 'ACME', ten: 'Nhà Acme', taoLuc: '2026-11-01T00:00:00Z', trangThai: 'HOAT_DONG', lyDoKhoa: null, soToaNha: 2, soPhong: 20, thanhVienTheoVai: { CHU: 1, QUAN_LY: 2 }, dangNhapGanNhat: null },
     { id: 2, ma: 'BETA', ten: 'Nhà Beta', taoLuc: '2026-11-05T00:00:00Z', trangThai: 'BI_KHOA', lyDoKhoa: 'x', soToaNha: 1, soPhong: 5, thanhVienTheoVai: { CHU: 1 }, dangNhapGanNhat: null },
   ]
-  beforeEach(() => { tra = (url) => url.startsWith('/api/nen-tang/to-chuc?') ? json(TC) : url === '/api/nen-tang/so-lieu' ? json({ toChucTheoTrangThai: { HOAT_DONG: 1, BI_KHOA: 1 }, taiKhoanMoi7Ngay: 4, taiKhoanMoi30Ngay: 9, toChucMoi7Ngay: 2, toChucMoi30Ngay: 2, toChucCoDangNhap7Ngay: 1 }) : undefined })
+  beforeEach(() => { tra = (url) => url === '/api/nen-tang/to-chuc' ? json(TC) : url === '/api/nen-tang/so-lieu' ? json({ toChucTheoTrangThai: { HOAT_DONG: 1, BI_KHOA: 1 }, taiKhoanMoi7Ngay: 4, taiKhoanMoi30Ngay: 9, toChucMoi7Ngay: 2, toChucMoi30Ngay: 2, toChucCoDangNhap7Ngay: 1 }) : undefined })
   it('hiện số liệu, khoá cần lý do, mở khoá', async () => {
     await act(async () => { root.render(<NenTang token="t" />) })
     await vi.waitFor(() => expect(container.textContent).toContain('Nhà Beta'))

@@ -2380,7 +2380,7 @@ export const capLaiMatKhauThanhVien = (token: string, id: number) => goiS8<{ lie
 export const fetchMaThamGia = (token: string) => goiS8<DongMaThamGia[]>(token, 'GET', '/api/ma-tham-gia', 'Không thể tải danh sách mã tham gia.')
 export const taoMaThamGia = (token: string, y: YeuCauTaoMa) => goiS8<MaVuaTao>(token, 'POST', '/api/ma-tham-gia', 'Không thể tạo mã tham gia.', y)
 export const thuHoiMaThamGia = (token: string, id: number) => goiS8<void>(token, 'POST', `/api/ma-tham-gia/${id}/thu-hoi`, 'Không thể thu hồi mã.')
-export const fetchToChucNenTang = (token: string, q = '', trangThai = '') => goiS8<ToChucNenTang[]>(token, 'GET', `/api/nen-tang/to-chuc?q=${encodeURIComponent(q)}&trangThai=${encodeURIComponent(trangThai)}`, 'Không thể tải danh sách tổ chức.')
+export const fetchToChucNenTang = (token: string) => goiS8<ToChucNenTang[]>(token, 'GET', '/api/nen-tang/to-chuc', 'Không thể tải danh sách tổ chức.') // tìm/lọc làm phía client trong DataTable (shortcut: đổi sang ?q=&trangThai= khi > vài trăm tổ chức)
 export const khoaToChuc = (token: string, id: number, lyDo: string) => goiS8<void>(token, 'POST', `/api/nen-tang/to-chuc/${id}/khoa`, 'Không thể khoá tổ chức.', { lyDo })
 export const moKhoaToChuc = (token: string, id: number) => goiS8<void>(token, 'POST', `/api/nen-tang/to-chuc/${id}/mo-khoa`, 'Không thể mở khoá tổ chức.')
 export const fetchSoLieuNenTang = (token: string) => goiS8<SoLieuNenTang>(token, 'GET', '/api/nen-tang/so-lieu', 'Không thể tải số liệu nền tảng.')

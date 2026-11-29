@@ -57,7 +57,7 @@ export default function ThanhVien({ token }: { token: string }) {
 
   const cotTV: DataTableColumn<DongThanhVien>[] = [
     { key: 'hoTen', label: 'Họ tên', sortable: true, sortValue: (d) => d.hoTen, render: (d) => d.trangThai === 'CHO_NHAN' ? <span style={{ color: 'var(--ma-text-secondary)' }}>—</span> : <b>{d.hoTen}{d.laChinhMinh ? ' · bạn' : ''}</b> },
-    { key: 'email', label: 'Email', render: (d) => d.trangThai === 'CHO_NHAN' ? `Đã mời ${d.emailChe} · chờ nhận` : d.emailChe },
+    { key: 'email', label: 'Email', render: (d) => d.trangThai === 'CHO_NHAN' ? `Đã mời ${d.emailChe} · chờ nhận` : d.emailChe || '—' },
     { key: 'vai', label: 'Vai', sortable: true, sortValue: (d) => d.vaiTro, render: (d) => NHAN_VAI[d.vaiTro] ?? d.vaiTro },
     { key: 'toa', label: 'Toà', render: (d) => d.vaiTro === 'QUAN_LY' ? tenToa(d.toaNhaIds) : '—' },
     { key: 'tt', label: 'Trạng thái', sortable: true, sortValue: (d) => d.trangThai, render: (d) => { const [n, tone] = TT_THANH_VIEN[d.trangThai] ?? [d.trangThai, 'neutral' as const]; return <StatusTag tone={tone}>{n}</StatusTag> } },
