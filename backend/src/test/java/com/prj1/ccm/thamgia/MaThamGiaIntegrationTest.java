@@ -294,6 +294,21 @@ class MaThamGiaIntegrationTest {
         assertThat(thamGia(khach(), "ABCDE-FGHJK")).isEqualTo(404);
     }
 
+    /** H9 còn lại: nhập mã không báo 409 theo SĐT toàn hệ thống; endpoint "kích hoạt tài khoản" của người ở cùng đã gỡ. */
+    @Test
+    void h9_nhapMaKhongBaoTrungSdtToanHeThong_vaEndpointKichHoatTaiKhoanDaGo() throws Exception {
+        var a = fx().a;
+        String sdt = "0911" + String.format("%06d", Math.abs(UUID.randomUUID().getMostSignificantBits()) % 1_000_000);
+        TaiKhoanThu.taoTaiKhoan(jdbc, "Da dung sdt nay", sdt, "x"); // tài khoản cũ khác đã giữ SĐT này
+        long hoSo = jdbc.queryForObject("INSERT INTO NGUOI_THUE(to_chuc_id, ho_ten, ngay_sinh, so_dien_thoai, so_giay_to, que_quan) "
+                + "VALUES (?, 'Cung sdt', DATE '2000-01-01', ?, ?, 'HN') RETURNING id", Long.class, a.id(), sdt, "GT" + UUID.randomUUID().toString().substring(0, 10));
+        long khach = jdbc.queryForObject("INSERT INTO TAI_KHOAN(ho_ten, email, email_xac_thuc_luc, so_dien_thoai, mat_khau_hash, trang_thai) "
+                + "VALUES ('Khach', ?, now(), ?, 'x', 'HOAT_DONG') RETURNING id", Long.class, "h9-" + UUID.randomUUID() + "@example.com", sdt);
+        String ma = taoMa(chu(a), Map.of("vaiTro", "NGUOI_THUE", "nguoiThueId", hoSo), 201).path("ma").asString();
+        assertThat(goi("POST", "/api/tham-gia", Map.of("ma", ma), tokens.createTokenTaiKhoan(khach, 0)).getStatus()).isEqualTo(200);
+        assertThat(goi("POST", "/api/hop-dong/" + a.hopDongId() + "/nguoi-o-cung/" + hoSo + "/kich-hoat-tai-khoan", null, chu(a)).getStatus()).isIn(404, 405);
+    }
+
     @Test
     void chuanHoaMa() {
         assertThat(MaThamGiaService.chuanHoa(" abcde-fghjk ")).isEqualTo("ABCDEFGHJK");
