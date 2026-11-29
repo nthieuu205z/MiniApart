@@ -26,5 +26,5 @@ CREATE TABLE MA_THAM_GIA (
 CREATE INDEX ix_ma_tham_gia_to_chuc ON MA_THAM_GIA (to_chuc_id, tao_luc DESC);
 CREATE INDEX ix_ma_tham_gia_email ON MA_THAM_GIA (lower(email_rang_buoc)) WHERE email_rang_buoc IS NOT NULL;
 
-ALTER TABLE NGUOI_DUNG ADD CONSTRAINT fk_nguoi_dung_ma_tham_gia
-    FOREIGN KEY (ma_tham_gia_id) REFERENCES MA_THAM_GIA(id);
+-- ma_tham_gia_id chỉ ghi nguồn gốc (vào bằng mã nào), cố ý KHÔNG đặt FK: FK này khiến
+-- TRUNCATE TOA_NHA CASCADE (MA_THAM_GIA → TOA_NHA) xoá dây chuyền cả NGUOI_DUNG.
