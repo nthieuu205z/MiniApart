@@ -46,12 +46,12 @@ export function TopBar({ tieuDe, toChuc, onMoMenu, menuDangMo = false, onTim, ch
           <Icon name="menu" />
         </button>
       ) : null}
-      {toChuc ? <div className="ux-toc" style={{ minWidth: 0, flex: '0 1 auto' }}>{toChuc}</div> : null}
+      {toChuc ? <div className="ux-toc" style={{ minWidth: 0, flex: '0 0 auto', maxWidth: '50%' }}>{toChuc}</div> : null}
       {tieuDe ? <h1 className="h2" style={{ margin: 0, minWidth: 0 }}>{tieuDe}</h1> : null}
       {onTim ? (
-        <button type="button" className="ux-search" aria-label="Tìm nhanh: người thuê, phòng, hợp đồng, hoá đơn (Ctrl K)" onClick={onTim}>
+        <button type="button" className="ux-search" style={{ minWidth: 0 }} aria-label="Tìm nhanh: người thuê, phòng, hợp đồng, hoá đơn (Ctrl K)" onClick={onTim}>
           <Icon name="search" />
-          <span className="grow">Tìm phòng, người, hoá đơn…</span>
+          <span className="grow" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Tìm phòng, người, hoá đơn…</span>
           <span className="search-kbd" aria-hidden="true">⌘K</span>
         </button>
       ) : null}

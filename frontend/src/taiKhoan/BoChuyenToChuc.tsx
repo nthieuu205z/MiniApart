@@ -37,7 +37,7 @@ export function BoChuyenToChuc({ token, dangChon }: { token: string; dangChon: {
   const chon = (t: ThanhVienCuaToi) => chuyenToChuc(token, t.nguoiDungId).then(chuyenSangToChuc, (e: Error) => setLoi(e.message))
   return (
     <div ref={goc} style={{ position: 'relative', minWidth: 0 }}>
-      <button type="button" className="btn btn-ghost" aria-haspopup="menu" aria-expanded={mo} onClick={() => setMo(!mo)} style={{ gap: 8, maxWidth: '100%' }}>
+      <button type="button" className="btn btn-ghost" aria-haspopup="menu" aria-expanded={mo} onClick={() => setMo(!mo)} style={{ gap: 8, maxWidth: '100%', minWidth: 0, color: 'inherit' }}>
         <Cham />{ten}<span aria-hidden="true">▾</span>
       </button>
       {mo ? (
