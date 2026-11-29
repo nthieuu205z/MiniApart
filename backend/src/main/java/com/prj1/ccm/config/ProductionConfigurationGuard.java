@@ -1,5 +1,7 @@
 package com.prj1.ccm.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.env.Environment;
@@ -10,6 +12,9 @@ import org.springframework.stereotype.Component;
 /** Prevents production from starting with public development keys or a superuser application login. */
 @Component
 public class ProductionConfigurationGuard implements ApplicationRunner {
+    private static final Logger LOG = LoggerFactory.getLogger(ProductionConfigurationGuard.class);
+    /** SĐT 5 tài khoản mẫu của migration V2 (mật khẩu công khai trong repo). */
+    static final String SDT_MAU_V2 = "'0900000001','0900000002','0900000003','0900000004','0900000006'";
     private final Environment env;
     private final JdbcTemplate jdbc;
     public ProductionConfigurationGuard(Environment env, JdbcTemplate jdbc) { this.env = env; this.jdbc = jdbc; }
@@ -19,10 +24,19 @@ public class ProductionConfigurationGuard implements ApplicationRunner {
         kiemTraKhoa(env.getProperty("app.auth.jwt-secret"), "JWT_SECRET");
         kiemTraKhoa(env.getProperty("app.anh.link-secret", env.getProperty("ANH_LINK_SECRET")), "ANH_LINK_SECRET");
         String provider = env.getProperty("app.email.provider", "log");
-        if ("log".equalsIgnoreCase(provider)) throw new IllegalStateException("Production không được chạy với ARDO_EMAIL_PROVIDER=log.");
-        String apiKey = env.getProperty("app.email.api-key");
-        if (apiKey == null || apiKey.isBlank()) throw new IllegalStateException("Production phải có ARDO_EMAIL_API_KEY.");
+        if ("log".equalsIgnoreCase(provider)) {
+            // Tạm thời, chỉ khi người vận hành bật cờ rõ ràng: thư (link xác thực/đặt lại mật khẩu) chỉ ghi ra log, KHÔNG gửi đi.
+            if (!env.getProperty("app.email.cho-phep-log", Boolean.class, false)) {
+                throw new IllegalStateException("Production không được chạy với ARDO_EMAIL_PROVIDER=log (tạm thời: đặt ARDO_CHO_PHEP_EMAIL_LOG=true).");
+            }
+            LOG.warn("!!! ARDO_EMAIL_PROVIDER=log trong production: KHÔNG có thư nào được gửi; link xác thực/đặt lại mật khẩu chỉ nằm trong log. Đặt khoá Resend/Brevo rồi bỏ ARDO_CHO_PHEP_EMAIL_LOG.");
+        } else {
+            String apiKey = env.getProperty("app.email.api-key");
+            if (apiKey == null || apiKey.isBlank()) throw new IllegalStateException("Production phải có ARDO_EMAIL_API_KEY.");
+        }
         if (!env.getProperty("app.lien-ket.public-url", "").startsWith("https://")) throw new IllegalStateException("ARDO_PUBLIC_URL phải là https:// trong production.");
+        Long mau = jdbc.queryForObject("SELECT count(*) FROM TAI_KHOAN WHERE trang_thai = 'HOAT_DONG' AND so_dien_thoai IN (" + SDT_MAU_V2 + ")", Long.class);
+        if (mau != null && mau > 0) throw new IllegalStateException("Production còn " + mau + " tài khoản mẫu V2 đang hoạt động (mật khẩu công khai trong repo); chạy trên DB trống để tự dọn hoặc khoá chúng.");
         Boolean superuser = jdbc.queryForObject("SELECT rolsuper FROM pg_roles WHERE rolname=CURRENT_USER", Boolean.class);
         if (Boolean.TRUE.equals(superuser)) throw new IllegalStateException("Production phải dùng tài khoản database ứng dụng không có quyền superuser.");
     }

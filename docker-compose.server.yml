@@ -1,13 +1,16 @@
-# Chạy demo trên VPS công khai (Google Cloud): dùng kèm docker-compose.demo.yml
+# Demo công khai (demo.<domain>) trên VM: dùng kèm docker-compose.demo.yml (project miniapart-prj1demo, giữ DB/ảnh cũ).
 #   docker compose --env-file .env.server -f docker-compose.demo.yml -f docker-compose.server.yml up -d --build
-# .env.server (không commit) cần: JWT_SECRET, ANH_LINK_SECRET, DB_PASSWORD, DEMO_PASSWORD, SITE_ADDRESS
-# Không ghim reference-date: seeder lấy ngày lúc nạp lần đầu, nên khởi động lại không còn lỗi "thời gian hẹn".
+# .env.server (không commit) cần: JWT_SECRET, ANH_LINK_SECRET, DB_PASSWORD, DEMO_PASSWORD, SITE_ADDRESS (xem .env.server.example)
+# Caddy không còn ở đây: deploy/docker-compose.edge.yml phục vụ cả prod lẫn demo.
+# DEMO_REFERENCE_DATE (.env.server): ngày seeder đã nạp DB demo (xem README-ardo §3.1). Để trống chỉ đúng khi DB seed lần đầu ngay hôm nay:
+# seeder so ngày này với ngày đã lưu, lệch thì backend không lên ("Dataset already exists with another reference date").
 services:
   postgres:
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?}
     command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    mem_limit: 192m
   backend:
     restart: unless-stopped
     environment:
@@ -15,27 +18,24 @@ services:
       SPRING_FLYWAY_PASSWORD: ${DB_PASSWORD:?}
       SPRING_PROFILES_ACTIVE: presentation-demo
       APP_ACTIVATION_DELIVERY_LOCAL_ENABLED: "false"
-      JAVA_TOOL_OPTIONS: "-Xmx640m -XX:+UseSerialGC"
+      ARDO_PUBLIC_URL: https://demo.${SITE_ADDRESS:?}
+      ARDO_EMAIL_PROVIDER: ${ARDO_EMAIL_PROVIDER:-log}
+      ARDO_EMAIL_API_KEY: ${ARDO_EMAIL_API_KEY:-}
+      ARDO_EMAIL_FROM: ${ARDO_EMAIL_FROM:-Ardo <no-reply@localhost>}
+      JAVA_TOOL_OPTIONS: "-Xmx384m -XX:+UseSerialGC"
       SPRING_APPLICATION_JSON: >-
-        {"app":{"presentation-demo":{"enabled":true,"expected-database":"miniapart_demo_prj1","password":"${DEMO_PASSWORD:?}"}}}
+        {"app":{"presentation-demo":{"enabled":true,"expected-database":"miniapart_demo_prj1","reference-date":"${DEMO_REFERENCE_DATE:-}","password":"${DEMO_PASSWORD:?}"}}}
+    mem_limit: 600m
   frontend:
     restart: unless-stopped
     ports: !reset []
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      frontend:
-        condition: service_healthy
-volumes:
-  caddy_data:
-  caddy_config:
+    mem_limit: 32m
+    networks:
+      default: {}
+      edge:
+        aliases: [demo-web]
+
+networks:
+  edge:
+    name: ${EDGE_NETWORK:-ardo_edge}
+    external: true
