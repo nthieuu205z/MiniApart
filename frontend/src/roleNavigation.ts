@@ -34,13 +34,14 @@ const LICH_HEN = m('/lich-hen', 'Lịch xem phòng', 'calendar', { dem: 'lichHen
 const SU_CO = m('/su-co', 'Sự cố', 'wrench', { dem: 'suCo', nong: true })
 const AN_TOAN = m('/an-toan', 'An toàn PCCC', 'shield')
 const NHAT_KY = m('/nhat-ky-thao-tac', 'Nhật ký', 'history')
+const THANH_VIEN = m('/thanh-vien', 'Thành viên', 'users')
 const TOA = m('/toa-nha', 'Toà & phòng', 'building', { nhanNgan: 'Toà', activeFor: ['/toa-nha', '/phong'] })
 
 const CAU_HINH: Record<VaiTroDieuHuong, CauHinhDieuHuong> = {
   CHU: {
     bottomNav: true,
     thanhDuoi: ['/hom-nay', '/thu-tien', '/toa-nha', '/su-co'],
-    chanSidebar: [m('/dich-vu', 'Giá dịch vụ & cài đặt', 'settings'), LICH_HEN, AN_TOAN, NHAT_KY],
+    chanSidebar: [m('/dich-vu', 'Giá dịch vụ & cài đặt', 'settings'), THANH_VIEN, LICH_HEN, AN_TOAN, NHAT_KY],
     nhom: [
       { nhan: '', muc: [HOM_NAY, TIEN, TOA, NGUOI_THUE, HOP_DONG, SU_CO, m('/tong-quan', 'Báo cáo', 'chart', { activeFor: ['/tong-quan', '/bao-cao', '/bao-cao/tieu-thu', '/bao-cao/chi-phi-bao-tri'] })] },
     ],
@@ -55,7 +56,7 @@ const CAU_HINH: Record<VaiTroDieuHuong, CauHinhDieuHuong> = {
   QTHT: {
     bottomNav: false,
     chanSidebar: [],
-    nhom: [{ nhan: '', muc: [m('/tai-khoan', 'Tài khoản', 'key'), m('/toa-nha', 'Toà nhà', 'building'), NHAT_KY] }],
+    nhom: [{ nhan: '', muc: [m('/nen-tang', 'Nền tảng', 'key')] }],
   },
   THO: {
     bottomNav: true,

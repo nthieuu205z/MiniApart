@@ -11,7 +11,8 @@ export type KhoaTrang =
   | 'hop-dong' | 'tao-hop-dong' | 'ho-so-hop-dong'
   | 'lich-hen' | 'su-co' | 'an-toan' | 'dich-vu' | 'thong-bao'
   | 'tong-quan' | 'bao-cao' | 'bao-cao-tieu-thu' | 'bao-cao-chi-phi' | 'nhat-ky'
-  | 'tai-khoan'
+  | 'thanh-vien'
+  | 'nen-tang'
   | 'viec-tho' | 'tien-cong'
   | 'can-tra' | 'lich-su-hoa-don' | 'bao-hong' | 'hop-dong-cua-toi' | 'tieu-thu-cua-toi'
 
@@ -55,7 +56,8 @@ const TUYEN: Tuyen[] = [
   { mau: '/bao-cao/tieu-thu', vaiTro: ['CHU'], khoa: 'bao-cao-tieu-thu' },
   { mau: '/bao-cao/chi-phi-bao-tri', vaiTro: ['CHU'], khoa: 'bao-cao-chi-phi' },
   { mau: '/nhat-ky-thao-tac', vaiTro: ['QTHT', 'CHU'], khoa: 'nhat-ky' },
-  { mau: '/tai-khoan', vaiTro: ['QTHT'], khoa: 'tai-khoan' },
+  { mau: '/thanh-vien', vaiTro: ['CHU'], khoa: 'thanh-vien' },
+  { mau: '/nen-tang', vaiTro: ['QTHT'], khoa: 'nen-tang' },
   { mau: '/viec-cua-toi', vaiTro: ['THO'], khoa: 'viec-tho' },
   { mau: '/tho/chi-phi', vaiTro: ['THO'], khoa: 'tien-cong' },
   { mau: '/hoa-don-cua-toi', vaiTro: ['NGUOI_THUE'], khoa: 'can-tra' },
@@ -75,7 +77,7 @@ const CHUYEN_CU: Array<{ tu: string; vaiTro: VaiTro[]; toi: string }> = [
 export const TRANG_DAU: Record<VaiTro, string> = {
   CHU: '/hom-nay',
   QUAN_LY: '/hom-nay',
-  QTHT: '/tai-khoan',
+  QTHT: '/nen-tang',
   THO: '/viec-cua-toi',
   NGUOI_THUE: '/hoa-don-cua-toi',
 }

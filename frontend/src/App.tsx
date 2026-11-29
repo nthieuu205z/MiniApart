@@ -21,7 +21,8 @@ import BieuDoTieuThu from './BieuDoTieuThu'
 import HopDongNguoiThue from './HopDongNguoiThue'
 import HopDongQuanLy from './HopDongQuanLy'
 import HoaDonQuanLy from './HoaDonQuanLy'
-import QuanLyTaiKhoan from './QuanLyTaiKhoan'
+import ThanhVien from './thanhVien/ThanhVien'
+import NenTang from './nenTang/NenTang'
 import { ViecCuaToi } from './ViecCuaToi'
 import { ThoTongQuan } from './ThoTongQuan'
 import { ThoCongViec } from './ThoCongViec'
@@ -482,7 +483,8 @@ function ManTheoKhoa({ khoa, capNhatChuaDoc, ...p }: TrangProps & { khoa: KhoaTr
     case 'bao-cao-tieu-thu': return <TieuThuBaoCao token={token} mobile={mobile} />
     case 'bao-cao-chi-phi': return <ChiPhiBaoTriBaoCao token={token} mobile={mobile} />
     case 'nhat-ky': return <NhatKyVanHanh token={token} />
-    case 'tai-khoan': return <QuanLyTaiKhoan token={token} mobile={mobile} />
+    case 'thanh-vien': return <ThanhVien token={token} />
+    case 'nen-tang': return <NenTang token={token} />
     case 'viec-tho': return <ThoCongViec token={token} mobile={mobile} />
     case 'tien-cong': return <ThoChiPhi token={token} mobile={mobile} onNavigateToTicket={(id) => p.dieuHuong(`/viec-cua-toi?yeuCauId=${id}`)} />
     case 'can-tra': return <ManHoaDon {...p} />

@@ -2038,15 +2038,6 @@ export async function roiPhongNguoiOCung(token: string, hopDongId: number, id: n
   return response.json()
 }
 
-export async function kichHoatTaiKhoanNguoiOCung(token: string, hopDongId: number, id: number): Promise<ThongTinNguoiOCungDto> {
-  const response = await fetch(`/api/hop-dong/${hopDongId}/nguoi-o-cung/${id}/kich-hoat-tai-khoan`, {
-    method: 'POST',
-    headers: authorizationHeaders(token),
-  })
-  if (!response.ok) throw await toApiError(response, 'Không thể kích hoạt tài khoản người ở cùng.')
-  return response.json()
-}
-
 export async function fetchGiaDichVuPhong(token: string, phongId: number): Promise<ThongTinGiaDichVuPhongDto[]> {
   const response = await fetch(`/api/phong/${phongId}/bang-gia-dich-vu`, { headers: authorizationHeaders(token) })
   if (!response.ok) throw await toApiError(response, 'Không thể tải giá dịch vụ theo phòng.')
@@ -2407,3 +2398,30 @@ export async function fetchDoiSoatDienNuoc(
 
 
 
+
+// ---- S8: thành viên, mã tham gia, nền tảng ----
+export type DongThanhVien = { id: number | null; hoTen: string | null; emailChe: string; vaiTro: string; toaNhaIds: number[]; trangThai: 'HOAT_DONG' | 'BI_KHOA' | 'CHO_NHAN' | 'CHO_DUYET'; nguoiMoi: string | null; laChinhMinh: boolean }
+export type DongMaThamGia = { id: number; maCuoi: string; vaiTro: string; toaNhaId: number | null; tenToa: string | null; nguoiThueId: number | null; tenNguoiThue: string | null; soLanDaDung: number; soLanToiDa: number; hetHan: string; trangThai: 'CON_DUNG' | 'DA_THU_HOI' | 'HET_HAN' | 'DUNG_HET'; nguoiTao: string; canDuyet: boolean; ghiChu: string | null }
+export type YeuCauTaoMa = { vaiTro: string; toaNhaId?: number | null; nguoiThueId?: number | null; soLanToiDa?: number; hanNgay?: number; canDuyet?: boolean }
+export type MaVuaTao = { id: number; ma: string; lienKet: string; hetHan: string }
+export type ToChucNenTang = { id: number; ma: string; ten: string; taoLuc: string; trangThai: 'HOAT_DONG' | 'BI_KHOA'; lyDoKhoa: string | null; soToaNha: number; soPhong: number; thanhVienTheoVai: Record<string, number>; dangNhapGanNhat: string | null }
+export type SoLieuNenTang = { toChucTheoTrangThai: Record<string, number>; taiKhoanMoi7Ngay: number; taiKhoanMoi30Ngay: number; toChucMoi7Ngay: number; toChucMoi30Ngay: number; toChucCoDangNhap7Ngay: number }
+
+async function goiS8<T>(token: string, method: string, url: string, loi: string, body?: unknown): Promise<T> {
+  const response = await fetch(url, { method, headers: body === undefined ? authorizationHeaders(token) : jsonAuthorizationHeaders(token), body: body === undefined ? undefined : JSON.stringify(body) })
+  if (!response.ok) throw await toApiError(response, loi)
+  return (response.status === 204 ? undefined : await response.json()) as T
+}
+
+export const fetchThanhVien = (token: string) => goiS8<DongThanhVien[]>(token, 'GET', '/api/thanh-vien', 'Không thể tải danh sách thành viên.')
+export const moiThanhVien = (token: string, y: { email: string; vaiTro: string; toaNhaId?: number | null; nguoiThueId?: number | null }) => goiS8<{ daGui: boolean }>(token, 'POST', '/api/thanh-vien/moi', 'Không thể gửi lời mời.', y)
+export const hanhDongThanhVien = (token: string, id: number, viec: 'duyet' | 'tu-choi' | 'khoa' | 'mo-khoa') => goiS8<void>(token, 'POST', `/api/thanh-vien/${id}/${viec}`, 'Không thể thực hiện thao tác.')
+export const doiToaThanhVien = (token: string, id: number, toaNhaIds: number[]) => goiS8<void>(token, 'PUT', `/api/thanh-vien/${id}/toa-nha`, 'Không thể đổi toà.', { toaNhaIds })
+export const capLaiMatKhauThanhVien = (token: string, id: number) => goiS8<{ lienKet: string }>(token, 'POST', `/api/thanh-vien/${id}/cap-lai-mat-khau`, 'Không thể cấp link đặt lại mật khẩu.')
+export const fetchMaThamGia = (token: string) => goiS8<DongMaThamGia[]>(token, 'GET', '/api/ma-tham-gia', 'Không thể tải danh sách mã tham gia.')
+export const taoMaThamGia = (token: string, y: YeuCauTaoMa) => goiS8<MaVuaTao>(token, 'POST', '/api/ma-tham-gia', 'Không thể tạo mã tham gia.', y)
+export const thuHoiMaThamGia = (token: string, id: number) => goiS8<void>(token, 'POST', `/api/ma-tham-gia/${id}/thu-hoi`, 'Không thể thu hồi mã.')
+export const fetchToChucNenTang = (token: string) => goiS8<ToChucNenTang[]>(token, 'GET', '/api/nen-tang/to-chuc', 'Không thể tải danh sách tổ chức.') // tìm/lọc làm phía client trong DataTable (shortcut: đổi sang ?q=&trangThai= khi > vài trăm tổ chức)
+export const khoaToChuc = (token: string, id: number, lyDo: string) => goiS8<void>(token, 'POST', `/api/nen-tang/to-chuc/${id}/khoa`, 'Không thể khoá tổ chức.', { lyDo })
+export const moKhoaToChuc = (token: string, id: number) => goiS8<void>(token, 'POST', `/api/nen-tang/to-chuc/${id}/mo-khoa`, 'Không thể mở khoá tổ chức.')
+export const fetchSoLieuNenTang = (token: string) => goiS8<SoLieuNenTang>(token, 'GET', '/api/nen-tang/so-lieu', 'Không thể tải số liệu nền tảng.')

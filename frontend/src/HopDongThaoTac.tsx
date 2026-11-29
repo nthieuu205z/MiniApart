@@ -10,7 +10,6 @@ import {
   duyetNguoiOCung,
   tuChoiNguoiOCung,
   roiPhongNguoiOCung,
-  kichHoatTaiKhoanNguoiOCung,
   fetchGiaDichVuPhong,
   themGiaDichVuPhong,
   xoaGiaDichVuPhong,
@@ -27,6 +26,7 @@ import {
   type MauHopDongDto,
   type ThongTinGiaDichVuPhongDto,
 } from './api'
+import { MoiVaoArdo } from './thanhVien/MoiVaoArdo'
 import { downloadManagementFile, managementRequest, type Service, type Tenant } from './managementApi'
 import { BuildingSelect, Field, Feedback, SaveButton, fieldStyle, gridStyle, panelStyle, rowStyle, today, useAction, useBuildings } from './ManagementShared'
 import { Button } from './design/core/Button'
@@ -38,6 +38,7 @@ import QuanLyTaiSanPhong from './QuanLyTaiSanPhong'
 
 type Occupant = {
   id: number
+  nguoiThueId: number
   hoTenNguoiThue: string
   quanHe?: string
   tuNgay: string
@@ -291,6 +292,7 @@ export default function HopDongThaoTac({
   const [signingForm, setSigningForm] = useState({ ngayKy: today(), ghiChuKy: '', fileScanDinhKem: '' })
   const [phuLucForm, setPhuLucForm] = useState({ tieuDe: '', ngayLap: today(), ngayHieuLuc: today(), noiDungThayDoi: '' })
   const [confirmDialog, setConfirmDialog] = useState<{ title: string; message: string; onConfirm: () => void; confirmLabel?: string } | null>(null)
+  const [moiVao, setMoiVao] = useState<{ nguoiThueId: number; ten: string } | null>(null)
   const [promptDialog, setPromptDialog] = useState<{ title: string; message: string; placeholder?: string; defaultValue?: string; confirmLabel?: string; tone?: 'primary' | 'urgent'; onConfirm: (val: string) => void } | null>(null)
   const requestGenRef = useRef(0)
   const currentHopDongIdRef = useRef<number | null>(null)
@@ -2064,24 +2066,13 @@ export default function HopDongThaoTac({
 
                           {o.trangThai === 'DA_DUYET' ? (
                             <>
-                              {!o.coTaiKhoan ? (
-                                <button
-                                  type="button"
-                                  style={quickPresetButtonStyle}
-                                  onClick={async () => {
-                                    if (!selected) return
-                                    try {
-                                      await kichHoatTaiKhoanNguoiOCung(token, selected, o.id)
-                                      setOccupants(await managementRequest(token, `/api/hop-dong/${selected}/nguoi-o-cung`))
-                                      action.setSuccess('Đã kích hoạt tài khoản người dùng thành công!')
-                                    } catch (err: any) {
-                                      action.setError(err.message || 'Lỗi kích hoạt tài khoản.')
-                                    }
-                                  }}
-                                >
-                                  🔑 Kích hoạt tài khoản
+                              {o.coTaiKhoan ? (
+                                <span style={{ fontSize: 13, color: 'var(--ma-text-secondary)' }}>Đã nhận bởi {o.hoTenNguoiThue}</span>
+                              ) : (
+                                <button type="button" style={quickPresetButtonStyle} onClick={() => setMoiVao({ nguoiThueId: o.nguoiThueId, ten: o.hoTenNguoiThue })}>
+                                  🔑 Mời vào Ardo
                                 </button>
-                              ) : null}
+                              )}
 
                               <button
                                 type="button"
@@ -2488,6 +2479,7 @@ export default function HopDongThaoTac({
         />
       ) : null}
 
+      {moiVao ? <MoiVaoArdo token={token} nguoiThueId={moiVao.nguoiThueId} ten={moiVao.ten} onDong={() => setMoiVao(null)} onXong={(t) => action.setSuccess(t)} /> : null}
       {promptDialog ? (
         <PromptModal
           title={promptDialog.title}
