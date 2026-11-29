@@ -38,7 +38,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
-    public enum Khoa { IP, EMAIL, TAI_KHOAN }
+    public enum Khoa { IP, EMAIL, TAI_KHOAN, TO_CHUC }
 
     /** toiDa lần trong cuaSo (xô đầy lúc đầu, hồi dần đều); cachNhau > 0: hai lần liên tiếp phải cách ít nhất chừng đó. */
     public record Luat(Khoa khoa, int toiDa, Duration cuaSo, Duration cachNhau) {
@@ -84,6 +84,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 new Luat(Khoa.EMAIL, 3, gio, Duration.ofSeconds(60)));
         dangKyNhom("xac-thuc-xem", "POST", "/api/auth/xac-thuc-email/xem", Luat.moi(Khoa.IP, 30, phut));
         dangKyNhom("to-chuc", "POST", "/api/to-chuc", Luat.moi(Khoa.TAI_KHOAN, 3, gio));
+        dangKyNhom("dat-lich-hen", "POST", "/api/public/dat-lich-hen", true, Luat.moi(Khoa.IP, 10, gio)); // spec §9; S5 chưa có filter nên để S3 đăng ký
+        dangKyNhom("tham-gia", "POST", "/api/tham-gia/**", Luat.moi(Khoa.IP, 30, gio));
+        dangKyNhom("thanh-vien-moi", "POST", "/api/thanh-vien/moi", Luat.moi(Khoa.TO_CHUC, 30, gio));
     }
 
     public void dangKyNhom(String ten, String method, String mauDuongDan, Luat... luat) {
@@ -167,6 +170,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
                     : Optional.of(body.path("email").asString().trim().toLowerCase(Locale.ROOT)).filter(e -> !e.isEmpty() && e.length() <= 255);
             case TAI_KHOAN -> Optional.ofNullable(request.getHeader("Authorization")).filter(h -> h.startsWith("Bearer "))
                     .flatMap(h -> jwt.parse(h.substring(7).trim())).map(c -> String.valueOf(c.taiKhoanId()));
+            case TO_CHUC -> Optional.ofNullable(request.getHeader("Authorization")).filter(h -> h.startsWith("Bearer "))
+                    .flatMap(h -> jwt.parse(h.substring(7).trim())).map(JwtTokenService.TokenClaims::toChucId).map(String::valueOf);
         };
     }
 

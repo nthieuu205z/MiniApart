@@ -70,7 +70,7 @@ class ThanhToanRepository {
         String sql = """
                 SELECT tt.id AS thanh_toan_id, tt.loai, tt.thoi_diem_tao,
                        hd.id AS hoa_don_id, hd.tong_tien, hd.trang_thai, hd.han_thanh_toan,
-                       p.toa_nha_id
+                       p.toa_nha_id, hd.to_chuc_id
                 FROM THANH_TOAN tt
                 JOIN HOA_DON hd ON hd.id = tt.hoa_don_id
                 JOIN HOP_DONG hop_dong ON hop_dong.id = hd.hop_dong_id
@@ -90,7 +90,8 @@ class ThanhToanRepository {
                                 resultSet.getLong("toa_nha_id"),
                                 resultSet.getBigDecimal("tong_tien"),
                                 TrangThaiHoaDon.valueOf(resultSet.getString("trang_thai")),
-                                resultSet.getObject("han_thanh_toan", LocalDate.class)
+                                resultSet.getObject("han_thanh_toan", LocalDate.class),
+                                resultSet.getLong("to_chuc_id")
                         ),
                         thanhToanId
                 )
@@ -239,7 +240,8 @@ class ThanhToanRepository {
             Long toaNhaId,
             BigDecimal tongTien,
             TrangThaiHoaDon trangThaiLuu,
-            LocalDate hanThanhToan
+            LocalDate hanThanhToan,
+            Long toChucId
     ) {
     }
 }

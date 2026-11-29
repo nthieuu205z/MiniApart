@@ -144,6 +144,7 @@ class CongKhaiPhongIntegrationTest {
         var f = new HaiToChucFixture(jdbc, tokens, thanhVienRepo);
         String bearer = "Bearer " + f.token(f.a.thanhVien().get("QL"));
         String url = "/api/phong/" + f.a.phongId() + "/anh";
+        jdbc.update("DELETE FROM ANH_DINH_KEM WHERE doi_tuong_loai = 'PHONG' AND doi_tuong_id = ?", f.a.phongId()); // fixture đã có 1 ảnh phòng
 
         byte[] goc = jpeg(2400, 1200, true);
         assertThat(new String(goc, StandardCharsets.ISO_8859_1)).contains("GPSLatitude");

@@ -8,9 +8,6 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Repository
@@ -66,42 +63,6 @@ public class NguoiDungRepository {
                 .findFirst();
     }
 
-    public List<NguoiDung> findAllTrongToChuc(Long toChucId) {
-        return jdbcTemplate.query(
-                "SELECT %s FROM NGUOI_DUNG nd WHERE nd.to_chuc_id = ? ORDER BY nd.id".formatted(MEMBER_COLS),
-                (resultSet, rowNum) -> toNguoiDung(resultSet),
-                toChucId
-        );
-    }
-
-    public List<Long> findPhanQuyenToaIds(Long nguoiDungId) {
-        return jdbcTemplate.query(
-                """
-                        SELECT toa_nha_id
-                        FROM PHAN_QUYEN_TOA
-                        WHERE nguoi_dung_id = ?
-                        ORDER BY toa_nha_id
-                        """,
-                (resultSet, rowNum) -> resultSet.getLong("toa_nha_id"),
-                nguoiDungId
-        );
-    }
-
-    public boolean existsBySoDienThoaiExceptId(String soDienThoai, Long nguoiDungId) {
-        Integer soLuong = jdbcTemplate.queryForObject(
-                """
-                        SELECT COUNT(*)
-                        FROM TAI_KHOAN
-                        WHERE so_dien_thoai = ? AND email IS NULL
-                          AND id <> (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)
-                        """,
-                Integer.class,
-                soDienThoai,
-                nguoiDungId
-        );
-        return soLuong != null && soLuong > 0;
-    }
-
     /** Tạo tài khoản cũ (email NULL, SĐT) + thành viên trong tổ chức của nguoiDung.toChucId(); trả id thành viên. */
     public Long insert(NguoiDung nguoiDung) {
         Long taiKhoanId = jdbcTemplate.queryForObject(
@@ -130,171 +91,6 @@ public class NguoiDungRepository {
                 nguoiDung.trangThai().name(),
                 nguoiDung.phienBanToken(),
                 nguoiDung.nguoiThueId()
-        );
-    }
-
-    public void capNhatThongTinNguoiDung(Long nguoiDungId, String hoTen, String soDienThoai, VaiTro vaiTro, Long nguoiThueId) {
-        jdbcTemplate.update(
-                """
-                        UPDATE NGUOI_DUNG
-                        SET ho_ten = ?, so_dien_thoai = ?, vai_tro = ?, nguoi_thue_id = ?
-                        WHERE id = ?
-                        """,
-                hoTen,
-                soDienThoai,
-                vaiTro.name(),
-                nguoiThueId,
-                nguoiDungId
-        );
-        // Tài khoản cũ đăng nhập bằng SĐT: giữ SĐT đăng nhập khớp với bản hiển thị.
-        jdbcTemplate.update(
-                """
-                        UPDATE TAI_KHOAN SET ho_ten = ?, so_dien_thoai = ?
-                        WHERE email IS NULL AND id = (SELECT tai_khoan_id FROM NGUOI_DUNG WHERE id = ?)
-                        """,
-                hoTen,
-                soDienThoai,
-                nguoiDungId
-        );
-    }
-
-    public boolean existsNguoiThueById(Long nguoiThueId, Long toChucId) {
-        Integer soLuong = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM NGUOI_THUE WHERE id = ? AND to_chuc_id = ?",
-                Integer.class,
-                nguoiThueId,
-                toChucId
-        );
-        return soLuong != null && soLuong > 0;
-    }
-
-    public boolean existsNguoiDungByNguoiThueIdExceptId(Long nguoiThueId, Long nguoiDungId) {
-        if (nguoiDungId == null) {
-            Integer soLuong = jdbcTemplate.queryForObject(
-                    """
-                            SELECT COUNT(*)
-                            FROM NGUOI_DUNG
-                            WHERE nguoi_thue_id = ?
-                            """,
-                    Integer.class,
-                    nguoiThueId
-            );
-            return soLuong != null && soLuong > 0;
-        }
-        Integer soLuong = jdbcTemplate.queryForObject(
-                """
-                        SELECT COUNT(*)
-                        FROM NGUOI_DUNG
-                        WHERE nguoi_thue_id = ? AND id <> ?
-                        """,
-                Integer.class,
-                nguoiThueId,
-                nguoiDungId
-        );
-        return soLuong != null && soLuong > 0;
-    }
-
-    public void capNhatSoDienThoaiDangNhap(String soDienThoaiCu, String soDienThoaiMoi) {
-        if (soDienThoaiCu.equals(soDienThoaiMoi)) {
-            return;
-        }
-
-        Map<String, TheoDoiDangNhap> theoDoiTheoSoDienThoai = jdbcTemplate.query(
-                """
-                        SELECT so_dien_thoai_key, so_lan_sai, lan_sai_dau_tien, khoa_den
-                        FROM THEO_DOI_DANG_NHAP
-                        WHERE so_dien_thoai_key IN (?, ?)
-                        ORDER BY so_dien_thoai_key
-                        FOR UPDATE
-                        """,
-                (resultSet, rowNum) -> new TheoDoiDangNhap(
-                        resultSet.getString("so_dien_thoai_key"),
-                        resultSet.getInt("so_lan_sai"),
-                        toInstant(resultSet.getTimestamp("lan_sai_dau_tien")),
-                        toInstant(resultSet.getTimestamp("khoa_den"))
-                ),
-                soDienThoaiCu,
-                soDienThoaiMoi
-        ).stream().collect(java.util.stream.Collectors.toMap(TheoDoiDangNhap::soDienThoaiKey, theoDoi -> theoDoi));
-
-        TheoDoiDangNhap theoDoiCu = theoDoiTheoSoDienThoai.get(soDienThoaiCu);
-        TheoDoiDangNhap theoDoiMoi = theoDoiTheoSoDienThoai.get(soDienThoaiMoi);
-        jdbcTemplate.update(
-                """
-                        UPDATE LAN_DANG_NHAP_SAI
-                        SET so_dien_thoai_key = ?
-                        WHERE so_dien_thoai_key = ?
-                        """,
-                soDienThoaiMoi,
-                soDienThoaiCu
-        );
-
-        int soLanSaiTuLichSu = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM LAN_DANG_NHAP_SAI WHERE so_dien_thoai_key = ?",
-                Integer.class,
-                soDienThoaiMoi
-        );
-        Instant lanSaiDauTienTuLichSu = toInstant(jdbcTemplate.queryForObject(
-                "SELECT MIN(thoi_diem) FROM LAN_DANG_NHAP_SAI WHERE so_dien_thoai_key = ?",
-                Timestamp.class,
-                soDienThoaiMoi
-        ));
-        int soLanSaiGop = Math.max(
-                soLanSaiTuLichSu,
-                (theoDoiCu == null ? 0 : theoDoiCu.soLanSai()) + (theoDoiMoi == null ? 0 : theoDoiMoi.soLanSai())
-        );
-        Instant lanSaiDauTien = somNhat(
-                lanSaiDauTienTuLichSu,
-                theoDoiCu == null ? null : theoDoiCu.lanSaiDauTien(),
-                theoDoiMoi == null ? null : theoDoiMoi.lanSaiDauTien()
-        );
-        Instant khoaDen = muonNhat(
-                theoDoiCu == null ? null : theoDoiCu.khoaDen(),
-                theoDoiMoi == null ? null : theoDoiMoi.khoaDen()
-        );
-        if (theoDoiCu != null || theoDoiMoi != null || soLanSaiTuLichSu > 0) {
-            jdbcTemplate.update(
-                    """
-                            INSERT INTO THEO_DOI_DANG_NHAP(so_dien_thoai_key, so_lan_sai, lan_sai_dau_tien, khoa_den)
-                            VALUES (?, ?, ?, ?)
-                            ON CONFLICT (so_dien_thoai_key) DO UPDATE
-                            SET so_lan_sai = EXCLUDED.so_lan_sai,
-                                lan_sai_dau_tien = EXCLUDED.lan_sai_dau_tien,
-                                khoa_den = EXCLUDED.khoa_den
-                            """,
-                    soDienThoaiMoi,
-                    soLanSaiGop,
-                    toTimestamp(lanSaiDauTien),
-                    toTimestamp(khoaDen)
-            );
-        }
-        jdbcTemplate.update("DELETE FROM THEO_DOI_DANG_NHAP WHERE so_dien_thoai_key = ?", soDienThoaiCu);
-    }
-
-    public void capNhatQuyenToa(Long nguoiDungId, List<Long> toaNhaIds) {
-        jdbcTemplate.update(
-                "DELETE FROM PHAN_QUYEN_TOA WHERE nguoi_dung_id = ?",
-                nguoiDungId
-        );
-
-        if (toaNhaIds.isEmpty()) {
-            return;
-        }
-
-        List<Object[]> batchArgs = new ArrayList<>();
-        for (Long toaNhaId : toaNhaIds) {
-            batchArgs.add(new Object[]{nguoiDungId, toaNhaId});
-        }
-        jdbcTemplate.batchUpdate(
-                "INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id, toa_nha_id) VALUES (?, ?)",
-                batchArgs
-        );
-    }
-
-    public void khoaNguoiDung(Long nguoiDungId) {
-        jdbcTemplate.update(
-                "UPDATE NGUOI_DUNG SET trang_thai = 'BI_KHOA', phien_ban_token = phien_ban_token + 1 WHERE id = ?",
-                nguoiDungId
         );
     }
 
@@ -529,25 +325,5 @@ public class NguoiDungRepository {
 
     private Timestamp toTimestamp(Instant instant) {
         return instant == null ? null : Timestamp.from(instant);
-    }
-
-    private Instant somNhat(Instant... instants) {
-        Instant ketQua = null;
-        for (Instant instant : instants) {
-            if (instant != null && (ketQua == null || instant.isBefore(ketQua))) {
-                ketQua = instant;
-            }
-        }
-        return ketQua;
-    }
-
-    private Instant muonNhat(Instant... instants) {
-        Instant ketQua = null;
-        for (Instant instant : instants) {
-            if (instant != null && (ketQua == null || instant.isAfter(ketQua))) {
-                ketQua = instant;
-            }
-        }
-        return ketQua;
     }
 }
