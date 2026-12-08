@@ -1,5 +1,7 @@
 # MiniApart — System Context cho AI tiếp quản
 
+> **Bản cũ (06/11/2026, trước SaaS).** Tài liệu hệ thống hiện hành: [docs/he-thong/](he-thong/README.md) — mở `docs/he-thong/index.html`.
+
 ## 0. Phạm vi, phiên bản và độ tin cậy
 
 - **Repository được phân tích:** `MiniApart-main`, nhánh `main`.

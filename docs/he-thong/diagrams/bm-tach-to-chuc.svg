@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 430" role="img" aria-labelledby="t-bm-tach-to-chuc">
+<title id="t-bm-tach-to-chuc">Ba tầng chặn truy cập chéo tổ chức</title><desc>Một request đi qua kiểm token, kiểm toà/tổ chức ở service, rồi ràng buộc ở cơ sở dữ liệu.</desc>
+<style>
+.bg{fill:var(--d-bg,#fffbf5)}
+text{font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--d-ink,#141414)}
+.sm{font-size:11.5px;fill:var(--d-mute,#6b6358)}
+.b{font-weight:650}
+.lbl{paint-order:stroke;stroke:var(--d-bg,#fffbf5);stroke-width:5px;stroke-linejoin:round;font-size:11.5px;fill:var(--d-mute,#6b6358)}
+.ln{fill:none;stroke:var(--d-line,#141414);stroke-width:1.5}
+.ln.bad{stroke:var(--d-bad-s,#b3372b)}
+.ln.dash{stroke-dasharray:5 4}
+.ar{fill:var(--d-line,#141414)}
+.n{stroke-width:1.5}
+.n.web{fill:var(--d-web,#fdebd2);stroke:var(--d-web-s,#ef8a1f)}
+.n.ok{fill:var(--d-ok,#e3f1e2);stroke:var(--d-ok-s,#2f7d3b)}
+.n.bad{fill:var(--d-bad,#f9e0dc);stroke:var(--d-bad-s,#b3372b)}
+.n.warn{fill:var(--d-warn,#fff0c2);stroke:var(--d-warn-s,#a97a00)}
+.n.plain{fill:var(--d-card,#ffffff);stroke:var(--d-ink,#141414)}
+.n.data{fill:var(--d-data,#efe9dd);stroke:var(--d-ink,#141414)}
+.zone{fill:none;stroke:var(--d-mute,#8a8174);stroke-width:1.2;stroke-dasharray:7 5}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ar"/></marker></defs>
+<rect class="bg" width="1100" height="430" rx="12"/>
+<rect class="n plain" x="20" y="100" width="150" height="80" rx="8"/>
+<text class="b" x="95.0" y="124" text-anchor="middle">Request</text>
+<text class="sm" x="95.0" y="146" text-anchor="middle">JWT: tk, nd,</text>
+<text class="sm" x="95.0" y="163" text-anchor="middle">to_chuc_id, vai</text>
+<rect class="n web" x="210" y="60" width="210" height="120" rx="8"/>
+<text class="b" x="315.0" y="84" text-anchor="middle">Cổng: AuthInterceptor</text>
+<text class="sm" x="315.0" y="106" text-anchor="middle">đọc DB mỗi request</text>
+<text class="sm" x="315.0" y="123" text-anchor="middle">tài khoản, thành viên HOAT_DONG</text>
+<text class="sm" x="315.0" y="140" text-anchor="middle">phiên bản token khớp</text>
+<text class="sm" x="315.0" y="157" text-anchor="middle">tổ chức HOAT_DONG</text>
+<rect class="n web" x="460" y="60" width="230" height="120" rx="8"/>
+<text class="b" x="575.0" y="84" text-anchor="middle">Tầng 2–3: service</text>
+<text class="sm" x="575.0" y="106" text-anchor="middle">PhanQuyenToaService</text>
+<text class="sm" x="575.0" y="123" text-anchor="middle">toà khác tổ chức → 404</text>
+<text class="sm" x="575.0" y="140" text-anchor="middle">gốc không có toà (hồ sơ, thợ,</text>
+<text class="sm" x="575.0" y="157" text-anchor="middle">thành viên) khác tổ chức → 404</text>
+<rect class="n data" x="730" y="60" width="210" height="120" rx="8"/>
+<text class="b" x="835.0" y="84" text-anchor="middle">Tầng 1: cơ sở dữ liệu</text>
+<text class="sm" x="835.0" y="106" text-anchor="middle">FK kép (id, to_chuc_id)</text>
+<text class="sm" x="835.0" y="123" text-anchor="middle">trigger liên kết chéo</text>
+<text class="sm" x="835.0" y="140" text-anchor="middle">to_chuc_id bất biến</text>
+<rect class="n ok" x="960" y="90" width="120" height="60" rx="8"/>
+<text class="b" x="1020.0" y="114" text-anchor="middle">Dữ liệu</text>
+<text class="sm" x="1020.0" y="136" text-anchor="middle">đúng tổ chức</text>
+<path class="ln " d="M170 140 L210 120" marker-end="url(#a)"/>
+<path class="ln " d="M420 120 L460 120" marker-end="url(#a)"/>
+<path class="ln " d="M690 120 L730 120" marker-end="url(#a)"/>
+<path class="ln " d="M940 120 L960 120" marker-end="url(#a)"/>
+<rect class="n bad" x="210" y="250" width="210" height="90" rx="8"/>
+<text class="b" x="315.0" y="274" text-anchor="middle">401 / 403</text>
+<text class="sm" x="315.0" y="296" text-anchor="middle">token lệch hoặc bị khoá</text>
+<text class="sm" x="315.0" y="313" text-anchor="middle">TO_CHUC_BI_KHOA</text>
+<text class="sm" x="315.0" y="330" text-anchor="middle">CHUA_CHON_TO_CHUC</text>
+<rect class="n bad" x="460" y="250" width="230" height="90" rx="8"/>
+<text class="b" x="575.0" y="274" text-anchor="middle">404 / 403</text>
+<text class="sm" x="575.0" y="296" text-anchor="middle">404: không lộ là có tồn tại</text>
+<text class="sm" x="575.0" y="313" text-anchor="middle">403: cùng tổ chức nhưng</text>
+<text class="sm" x="575.0" y="330" text-anchor="middle">không có quyền toà</text>
+<rect class="n bad" x="730" y="250" width="210" height="90" rx="8"/>
+<text class="b" x="835.0" y="274" text-anchor="middle">DB từ chối ghi</text>
+<text class="sm" x="835.0" y="296" text-anchor="middle">FK / CHECK / trigger</text>
+<text class="sm" x="835.0" y="313" text-anchor="middle">lỗi 23514 khi liên kết chéo</text>
+<path class="ln bad" d="M315 180 L315 250" marker-end="url(#a)"/>
+<path class="ln bad" d="M575 180 L575 250" marker-end="url(#a)"/>
+<path class="ln bad" d="M835 180 L835 250" marker-end="url(#a)"/>
+<text class="sm" x="20" y="385" text-anchor="start">Kiểm chứng: TachToChucIntegrationTest — 2976 request, 97/97 endpoint ghi bị chặn ở tầng quyền.</text>
+<text class="sm" x="20" y="403" text-anchor="start">QTHT bị chặn khỏi mọi toà (PhanQuyenToaService), chỉ có /api/nen-tang/*.</text>
+</svg>
