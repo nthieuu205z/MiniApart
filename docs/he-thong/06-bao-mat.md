@@ -162,7 +162,7 @@ Cấu hình thật ở `deploy/Caddyfile` (một Caddy duy nhất, container `ar
 - Biến bí mật: `JWT_SECRET`, `ANH_LINK_SECRET`, `ARDO_EMAIL_API_KEY`, `APP_DB_PASSWORD`, `ARDO_TURNSTILE_SECRET` (tuỳ chọn), `ARDO_QTHT_EMAIL` (không bí mật nhưng định danh QTHT đầu tiên), `DEMO_PASSWORD` (demo).
 - Quy tắc: không dán khoá vào chat/commit/ảnh chụp; nhập khoá trên server bằng `read -rs` (không hiện ký tự, không vào lịch sử shell); chỉ xem tên biến khi gỡ lỗi.
 - Link kích hoạt QTHT đầu tiên chỉ in **một lần** vào log backend; sau khi dùng, nên xoay vòng log hoặc coi link đã đốt (dùng lại → 400).
-- Kênh vào máy chủ: Tailscale SSH `ssh root@miniapart` hoặc nút SSH trên Google Cloud Console. **Cổng SSH 22 của GCP có còn mở ra Internet không: (cần xác nhận)** ở bảng Firewall của GCP.
+- Kênh vào máy chủ: Tailscale SSH `ssh root@miniapart` hoặc nút SSH trên Google Cloud Console. Đã kiểm 08/12/2026: `sshd` nghe ở cổng 22 trên mọi địa chỉ, **chỉ nhận khoá** (`passwordauthentication no`, `permitrootlogin without-password`). Từ Internet nối thẳng `34.87.183.201:22` **được** (đã thử 08/12/2026), tức Firewall GCP đang mở cổng 22.
 
 ## 6.8 Sao lưu
 
@@ -173,7 +173,7 @@ Nguồn: `deploy/backup.sh`, `deploy/restore-check.sh`, và sự thật vận h�
 | Lịch | `/etc/cron.d/ardo-backup`, 02:00 hằng ngày | `/etc/cron.d/miniapart-backup`, 03:15 |
 | Nơi lưu | `/var/backups/ardo/miniapart-<thời điểm UTC>` (DB `database.dump` + `attachments.tar.gz` + `SHA256SUMS`) | `/opt/backup/db-YYYY-MM-DD.sql.gz` |
 | Giữ | 14 bản mới nhất | 7 ngày |
-| Log | `/var/log/ardo-backup.log` | (cần xác nhận) |
+| Log | `/var/log/ardo-backup.log` | prod có log; demo không ghi log (đã kiểm 08/12/2026) |
 
 `backup.sh` đặt `umask 077` (chỉ chủ sở hữu đọc), tạo bản ở thư mục tạm `.pending-…` rồi đổi tên, nên không bao giờ có bản dở dang mang tên đầy đủ. `restore-check.sh` kiểm `sha256sum`, khôi phục vào **DB mới** `miniapart_restore_<thời điểm>` (không đụng DB đang chạy) và từ chối tệp nén có đường dẫn tuyệt đối hoặc `..`. Quy trình khôi phục đầy đủ: [Sổ tay vận hành](05-so-tay-van-hanh.md).
 
@@ -185,7 +185,7 @@ Mức: **Cao** = có thể mất dữ liệu/lộ lớn, nên làm sớm; **Trun
 
 | # | Rủi ro | Mức | Việc cần làm |
 |---|---|---|---|
-| R1 | Cổng SSH 22 của GCP còn mở ra Internet **(cần xác nhận)** | Trung bình | Kiểm Firewall GCP; nếu mở `0.0.0.0/0`, thu hẹp về IAP (dải `35.235.240.0/20`) hoặc đóng hẳn và chỉ dùng Tailscale. Tắt đăng nhập bằng mật khẩu SSH, chỉ dùng khoá |
+| R1 | Cổng SSH 22 đang mở ra Internet (đã thử 08/12/2026); sshd chỉ nhận khoá nên không dò mật khẩu được, nhưng vẫn lộ dịch vụ cho máy quét | Thấp | Kiểm Firewall GCP; nếu mở `0.0.0.0/0`, thu hẹp về IAP (dải `35.235.240.0/20`) hoặc đóng hẳn và chỉ dùng Tailscale. Tắt đăng nhập bằng mật khẩu SSH, chỉ dùng khoá |
 | R2 | Sao lưu cùng ổ đĩa với VM (`/var/backups/ardo`); mất VM hoặc đĩa là mất cả dữ liệu lẫn bản sao | **Cao** | Chép bản sao ra ngoài (Cloud Storage khác vùng hoặc máy khác) và/hoặc bật snapshot đĩa GCP; thử khôi phục một lần *(cần thử một lần)* |
 | R3 | Một VM duy nhất (e2-small, 2 GB RAM, swap 2 GB), không dự phòng; hỏng là dừng dịch vụ | Trung bình | Chấp nhận ở giai đoạn này; có sao lưu ngoài (R2) và tài liệu dựng lại ở sổ tay. Theo dõi ngưỡng nâng e2-medium |
 | R4 | Chủ chỉ thấy toà có dòng `PHAN_QUYEN_TOA` (`ToaNhaRepository.findAllVisibleByNguoiDung`). Toà do Chủ tạo tự được gán, nhưng dòng bị mất thì Chủ mất quyền thấy toà đó và không có màn tự gán lại | Trung bình | Báo cáo S8 gặp trường hợp demo; thêm công cụ/ lệnh gán lại, hoặc cho CHU thấy mọi toà trong tổ chức (đổi thiết kế) |
@@ -194,7 +194,7 @@ Mức: **Cao** = có thể mất dữ liệu/lộ lớn, nên làm sớm; **Trun
 | R7 | Token ở `localStorage`; một lỗ XSS (chèn mã) sẽ đánh cắp được token 30 phút | Trung bình | Thêm `Content-Security-Policy`; React đã escape mặc định; cân nhắc cookie `HttpOnly` |
 | R8 | Thiếu `Content-Security-Policy`, `X-Frame-Options`/`frame-ancestors`, `Permissions-Policy` (nhúng khung, clickjacking) | Thấp | Thêm header ở Caddy |
 | R9 | Rate limit nằm trong bộ nhớ một tiến trình (`shortcut:` ghi trong code): mất khi khởi động lại, không đúng nếu chạy ≥ 2 backend; IP lấy từ chuỗi `X-Forwarded-For` qua Caddy và nginx | Thấp | Đủ cho 1 instance; chuyển Redis/bảng DB khi mở rộng |
-| R10 | Captcha Turnstile mặc định **tắt**; prod chỉ bật khi `.env.prod` có `ARDO_TURNSTILE_SECRET` **(cần xác nhận)**. Khi tắt, đăng ký và đặt lịch chỉ có rate limit | Thấp | Bật khi thấy spam |
+| R10 | Captcha Turnstile mặc định **tắt**; prod chỉ bật khi `.env.prod` có `ARDO_TURNSTILE_SECRET` — đã kiểm 08/12/2026: **chưa đặt**, captcha đang tắt. Khi tắt, đăng ký và đặt lịch chỉ có rate limit | Thấp | Bật khi thấy spam |
 | R11 | Không có xác thực hai bước (2FA), kể cả với QTHT và Chủ; mật khẩu là hàng rào duy nhất ngoài khoá 5 lần | Trung bình | Ưu tiên cho QTHT; hoặc đặt mật khẩu dài và dùng trình quản lý mật khẩu |
 | R12 | Sao lưu và ảnh tải lên chưa mã hoá lúc nghỉ; ảnh nằm trong volume Docker trên cùng VM | Thấp | Mã hoá tệp sao lưu trước khi chép ra ngoài |
 | R13 | `HopDongService.kichHoat` không đòi hồ sơ đã ghi nhận ký; hợp đồng có thể hiệu lực khi chưa có bằng chứng chữ ký. Lỗ về toàn vẹn quy trình, không phải truy cập trái phép | Thấp | Quyết định nghiệp vụ: ép hay giữ như nay |

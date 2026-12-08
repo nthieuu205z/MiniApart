@@ -122,7 +122,7 @@ Thống kê theo ngày dùng `AT TIME ZONE 'Asia/Ho_Chi_Minh'` (ví dụ `dashbo
 | Ảnh | volume `private_attachments` | volume `miniapart-prj1demo_demo_attachments` |
 | Chứng chỉ HTTPS | volume `caddy_data` của `ardo-edge` | cùng |
 
-Muốn đúng tên volume: `docker volume ls` *(tên đầy đủ của prod cần xác nhận trên VM)*.
+Muốn đúng tên volume: `docker volume ls` — đã kiểm 08/12/2026: prod `ardo-prod_postgres_data`, `ardo-prod_private_attachments`, `ardo-prod_restore_attachments`; demo `miniapart-prj1demo_demo_pg`, `miniapart-prj1demo_demo_attachments`; Caddy `ardo-edge_caddy_data`, `ardo-edge_caddy_config` (hai volume `miniapart-prj1demo_caddy_*` là của Caddy cũ, không còn dùng).
 
 ## 3.9 Sao lưu và lưu giữ
 
@@ -132,7 +132,7 @@ Muốn đúng tên volume: `docker volume ls` *(tên đầy đủ của prod c�
 | Nơi lưu | `/var/backups/ardo/miniapart-<thời điểm UTC>/` | `/opt/backup/db-YYYY-MM-DD.sql.gz` |
 | Nội dung | `database.dump` (pg_dump định dạng custom) + `attachments.tar.gz` (ảnh) + `SHA256SUMS` | Chỉ DB (ảnh demo: sao lưu tay trước khi nâng cấp) |
 | Giữ | 14 bản mới nhất (`deploy/backup.sh`) | 7 ngày |
-| Log | `/var/log/ardo-backup.log` | *(cần xác nhận)* |
+| Log | `/var/log/ardo-backup.log` | prod: có, dòng cuối `Backup complete: …` (đã kiểm 08/12/2026, chạy đều mỗi 02:00); demo: cron không ghi log, kiểm bằng `ls /opt/backup` |
 | Kiểm khôi phục | `deploy/restore-check.sh` (khôi phục vào DB phụ `miniapart_restore_*`, không đụng DB thật) | không có |
 
 Bản sao lưu demo trước khi nâng cấp SaaS: `/var/backups/ardo/demo-truoc-ardo-20261129T043002Z.dump` + `.tgz` ảnh.
