@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 480" role="img" aria-labelledby="t-dl-erd">
+<title id="t-dl-erd">ERD cốt lõi sau SaaS</title><desc>TO_CHUC sở hữu TOA_NHA, NGUOI_THUE, NGUOI_DUNG và MA_THAM_GIA. TAI_KHOAN có nhiều NGUOI_DUNG. TOA_NHA có PHONG và KY_THANH_TOAN. HOP_DONG nối PHONG với NGUOI_THUE; HOA_DON thuộc HOP_DONG và KY_THANH_TOAN; THANH_TOAN thuộc HOA_DON.</desc>
+<style>
+.bg{fill:var(--d-bg,#fffbf5)}
+text{font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--d-ink,#141414)}
+.sm{font-size:11.5px;fill:var(--d-mute,#6b6358)}
+.b{font-weight:650}
+.lbl{paint-order:stroke;stroke:var(--d-bg,#fffbf5);stroke-width:5px;stroke-linejoin:round;font-size:11.5px;fill:var(--d-mute,#6b6358)}
+.ln{fill:none;stroke:var(--d-line,#141414);stroke-width:1.5}
+.ln.dash{stroke-dasharray:5 4}
+.ln.bad{stroke:var(--d-bad-s,#b3372b)}
+.ln.acc{stroke:var(--d-web-s,#ef8a1f)}
+.ar{fill:var(--d-line,#141414)}
+.ar.bad{fill:var(--d-bad-s,#b3372b)}
+.ar.acc{fill:var(--d-web-s,#ef8a1f)}
+.n{stroke-width:1.5}
+.n.web{fill:var(--d-web,#fdebd2);stroke:var(--d-web-s,#ef8a1f)}
+.n.data{fill:var(--d-data,#efe9dd);stroke:var(--d-ink,#141414)}
+.n.ext{fill:var(--d-bg,#fffbf5);stroke:var(--d-mute,#8a8174);stroke-dasharray:5 4}
+.n.ok{fill:var(--d-ok,#e3f1e2);stroke:var(--d-ok-s,#2f7d3b)}
+.n.bad{fill:var(--d-bad,#f9e0dc);stroke:var(--d-bad-s,#b3372b)}
+.n.warn{fill:var(--d-warn,#fff0c2);stroke:var(--d-warn-s,#a97a00)}
+.n.plain{fill:var(--d-card,#ffffff);stroke:var(--d-ink,#141414)}
+.zone{fill:none;stroke:var(--d-mute,#8a8174);stroke-width:1.2;stroke-dasharray:7 5}
+.life{stroke:var(--d-mute,#8a8174);stroke-width:1;stroke-dasharray:3 5}
+</style>
+<rect class="bg" width="1060" height="480" rx="12"/>
+<rect class="n ok" x="20" y="30" width="150" height="56" rx="8"/><text class="b" x="95.0" y="55.0" text-anchor="middle">TAI_KHOAN</text><text class="sm" x="95.0" y="72.0" text-anchor="middle">toàn cục</text>
+<rect class="n warn" x="230" y="30" width="150" height="56" rx="8"/><text class="b" x="305.0" y="55.0" text-anchor="middle">TO_CHUC</text><text class="sm" x="305.0" y="72.0" text-anchor="middle">tổ chức</text>
+<rect class="n web" x="440" y="30" width="150" height="56" rx="8"/><text class="b" x="515.0" y="55.0" text-anchor="middle">TOA_NHA</text><text class="sm" x="515.0" y="72.0" text-anchor="middle">to_chuc_id</text>
+<rect class="n web" x="650" y="30" width="150" height="56" rx="8"/><text class="b" x="725.0" y="55.0" text-anchor="middle">PHONG</text><text class="sm" x="725.0" y="72.0" text-anchor="middle">toa_nha_id</text>
+<rect class="n plain" x="860" y="30" width="150" height="56" rx="8"/><text class="b" x="935.0" y="55.0" text-anchor="middle">MA_THAM_GIA</text><text class="sm" x="935.0" y="72.0" text-anchor="middle">mã mời (băm)</text>
+<rect class="n ok" x="20" y="170" width="150" height="56" rx="8"/><text class="b" x="95.0" y="195.0" text-anchor="middle">NGUOI_DUNG</text><text class="sm" x="95.0" y="212.0" text-anchor="middle">thành viên</text>
+<rect class="n plain" x="230" y="170" width="150" height="56" rx="8"/><text class="b" x="305.0" y="195.0" text-anchor="middle">PHAN_QUYEN_TOA</text><text class="sm" x="305.0" y="212.0" text-anchor="middle">thành viên ↔ toà</text>
+<rect class="n plain" x="440" y="170" width="150" height="56" rx="8"/><text class="b" x="515.0" y="195.0" text-anchor="middle">KY_THANH_TOAN</text><text class="sm" x="515.0" y="212.0" text-anchor="middle">toà + tháng</text>
+<rect class="n plain" x="230" y="310" width="150" height="56" rx="8"/><text class="b" x="305.0" y="335.0" text-anchor="middle">NGUOI_THUE</text><text class="sm" x="305.0" y="352.0" text-anchor="middle">to_chuc_id</text>
+<rect class="n plain" x="650" y="310" width="150" height="56" rx="8"/><text class="b" x="725.0" y="335.0" text-anchor="middle">HOP_DONG</text><text class="sm" x="725.0" y="352.0" text-anchor="middle">phòng + người thuê</text>
+<rect class="n plain" x="860" y="310" width="150" height="56" rx="8"/><text class="b" x="935.0" y="335.0" text-anchor="middle">HOA_DON</text><text class="sm" x="935.0" y="352.0" text-anchor="middle">mã duy nhất/tổ chức</text>
+<rect class="n plain" x="650" y="410" width="150" height="48" rx="8"/><text class="b" x="725.0" y="431.0" text-anchor="middle">NGUOI_O_CUNG</text><text class="sm" x="725.0" y="448.0" text-anchor="middle"></text>
+<rect class="n plain" x="860" y="410" width="150" height="48" rx="8"/><text class="b" x="935.0" y="431.0" text-anchor="middle">THANH_TOAN</text><text class="sm" x="935.0" y="448.0" text-anchor="middle"></text>
+<path class="ln" d="M95,86 L95,170"/>
+<polygon class="ar" points="95.0,170.0 99.5,161.0 90.5,161.0"/>
+<text class="lbl" x="99.0" y="128.0">1-n</text>
+<path class="ln" d="M250,86 L130,170"/>
+<polygon class="ar" points="130.0,170.0 140.0,168.5 134.8,161.2"/>
+<text class="lbl" x="194.0" y="128.0">1-n</text>
+<path class="ln" d="M380,58 L440,58"/>
+<polygon class="ar" points="440.0,58.0 431.0,53.5 431.0,62.5"/>
+<path class="ln" d="M590,58 L650,58"/>
+<polygon class="ar" points="650.0,58.0 641.0,53.5 641.0,62.5"/>
+<path class="ln" d="M515,86 L515,170"/>
+<polygon class="ar" points="515.0,170.0 519.5,161.0 510.5,161.0"/>
+<path class="ln" d="M190,198 L230,198"/>
+<polygon class="ar" points="230.0,198.0 221.0,193.5 221.0,202.5"/>
+<path class="ln" d="M455,86 L360,170"/>
+<polygon class="ar" points="360.0,170.0 369.7,167.4 363.8,160.7"/>
+<path class="ln" d="M315,30 L315,12 L935,12 L935,30"/>
+<polygon class="ar" points="935.0,30.0 939.5,21.0 930.5,21.0"/>
+<path class="ln" d="M725,86 L725,310"/>
+<polygon class="ar" points="725.0,310.0 729.5,301.0 720.5,301.0"/>
+<path class="ln" d="M380,338 L650,338"/>
+<polygon class="ar" points="650.0,338.0 641.0,333.5 641.0,342.5"/>
+<path class="ln" d="M800,338 L860,338"/>
+<polygon class="ar" points="860.0,338.0 851.0,333.5 851.0,342.5"/>
+<path class="ln" d="M590,198 L935,310"/>
+<polygon class="ar" points="935.0,310.0 927.8,302.9 925.1,311.5"/>
+<path class="ln" d="M725,366 L725,410"/>
+<polygon class="ar" points="725.0,410.0 729.5,401.0 720.5,401.0"/>
+<path class="ln" d="M935,366 L935,410"/>
+<polygon class="ar" points="935.0,410.0 939.5,401.0 930.5,401.0"/>
+<text class="sm" x="20" y="400">TO_CHUC cũng sở hữu NGUOI_THUE (cột to_chuc_id).</text>
+<text class="sm" x="20" y="418">Mũi tên: từ bảng cha sang bảng con.</text>
+<text class="sm" x="20" y="436">NGUOI_DUNG ↔ NGUOI_THUE nối bằng cột nguoi_thue_id (vai NGUOI_THUE).</text>
+</svg>

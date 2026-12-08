@@ -1,0 +1,8 @@
+{ "title": "Tài liệu hệ thống Lumor", "brand": "Lumor", "sub": "lumor.id.vn · nthieuu205z/MiniApart",
+  "docs": [["README.md","Đọc trước","Mục lục, quy ước, đổi gì sửa file nào"],
+           ["01-kien-truc.md","Kiến trúc","Thành phần, đường đi request, dữ liệu nằm đâu"],
+           ["02-luong-nghiep-vu.md","Luồng nghiệp vụ","Từ đăng ký tới trả phòng"],
+           ["03-du-lieu.md","Dữ liệu","Bảng, quan hệ, sao lưu"],
+           ["04-huong-dan-su-dung.md","Hướng dẫn sử dụng","Việc hằng ngày theo từng vai"],
+           ["05-so-tay-van-hanh.md","Sổ tay vận hành","Deploy, sao lưu, sự cố"],
+           ["06-bao-mat.md","Bảo mật","Quyền, tách tổ chức, rủi ro còn lại"]] }

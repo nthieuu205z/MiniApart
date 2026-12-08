@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 300" role="img" aria-labelledby="t-vh-deploy">
+<title id="t-vh-deploy">Quy trình deploy bản mới</title><desc>Sao lưu, lấy code mới, kiểm cấu hình, up -d --build demo trước hoặc prod, kiểm lại bằng curl và log; nếu lỗi thì quay về commit cũ và khôi phục bản sao lưu.</desc>
+<style>
+.bg{fill:var(--d-bg,#fffbf5)}
+text{font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--d-ink,#141414)}
+.sm{font-size:11.5px;fill:var(--d-mute,#6b6358)}
+.b{font-weight:650}
+.lbl{paint-order:stroke;stroke:var(--d-bg,#fffbf5);stroke-width:5px;stroke-linejoin:round;font-size:11.5px;fill:var(--d-mute,#6b6358)}
+.ln{fill:none;stroke:var(--d-line,#141414);stroke-width:1.5}
+.ln.dash{stroke-dasharray:5 4}
+.ln.bad{stroke:var(--d-bad-s,#b3372b)}
+.ln.acc{stroke:var(--d-web-s,#ef8a1f)}
+.ar{fill:var(--d-line,#141414)}
+.ar.bad{fill:var(--d-bad-s,#b3372b)}
+.ar.acc{fill:var(--d-web-s,#ef8a1f)}
+.n{stroke-width:1.5}
+.n.web{fill:var(--d-web,#fdebd2);stroke:var(--d-web-s,#ef8a1f)}
+.n.data{fill:var(--d-data,#efe9dd);stroke:var(--d-ink,#141414)}
+.n.ext{fill:var(--d-bg,#fffbf5);stroke:var(--d-mute,#8a8174);stroke-dasharray:5 4}
+.n.ok{fill:var(--d-ok,#e3f1e2);stroke:var(--d-ok-s,#2f7d3b)}
+.n.bad{fill:var(--d-bad,#f9e0dc);stroke:var(--d-bad-s,#b3372b)}
+.n.warn{fill:var(--d-warn,#fff0c2);stroke:var(--d-warn-s,#a97a00)}
+.n.plain{fill:var(--d-card,#ffffff);stroke:var(--d-ink,#141414)}
+.zone{fill:none;stroke:var(--d-mute,#8a8174);stroke-width:1.2;stroke-dasharray:7 5}
+.life{stroke:var(--d-mute,#8a8174);stroke-width:1;stroke-dasharray:3 5}
+</style>
+<rect class="bg" width="1060" height="300" rx="12"/>
+<rect class="n plain" x="20" y="40" width="190" height="60" rx="8"/>
+<text class="b" x="115.0" y="67.0" text-anchor="middle">1. Sao lưu</text><text class="sm" x="115.0" y="84.0" text-anchor="middle">backup.sh once</text>
+<rect class="n plain" x="225" y="40" width="190" height="60" rx="8"/>
+<text class="b" x="320.0" y="67.0" text-anchor="middle">2. Lấy code</text><text class="sm" x="320.0" y="84.0" text-anchor="middle">git fetch + pull</text>
+<rect class="n plain" x="430" y="40" width="190" height="60" rx="8"/>
+<text class="b" x="525.0" y="67.0" text-anchor="middle">3. Kiểm cấu hình</text><text class="sm" x="525.0" y="84.0" text-anchor="middle">compose config -q</text>
+<rect class="n plain" x="635" y="40" width="190" height="60" rx="8"/>
+<text class="b" x="730.0" y="67.0" text-anchor="middle">4. Dựng lại</text><text class="sm" x="730.0" y="84.0" text-anchor="middle">up -d --build</text>
+<rect class="n ok" x="840" y="40" width="190" height="60" rx="8"/>
+<text class="b" x="935.0" y="67.0" text-anchor="middle">5. Kiểm</text><text class="sm" x="935.0" y="84.0" text-anchor="middle">curl + docker logs</text>
+<path class="ln " d="M210,70 L225,70"/>
+<polygon class="ar " points="225.0,70.0 216.0,65.5 216.0,74.5"/>
+<path class="ln " d="M415,70 L430,70"/>
+<polygon class="ar " points="430.0,70.0 421.0,65.5 421.0,74.5"/>
+<path class="ln " d="M620,70 L635,70"/>
+<polygon class="ar " points="635.0,70.0 626.0,65.5 626.0,74.5"/>
+<path class="ln " d="M825,70 L840,70"/>
+<polygon class="ar " points="840.0,70.0 831.0,65.5 831.0,74.5"/>
+<rect class="n bad" x="635" y="190" width="190" height="60" rx="8"/>
+<text class="b" x="730.0" y="217.0" text-anchor="middle">Lỗi? quay lại</text><text class="sm" x="730.0" y="234.0" text-anchor="middle">git checkout commit cũ</text>
+<rect class="n warn" x="840" y="190" width="190" height="60" rx="8"/>
+<text class="b" x="935.0" y="217.0" text-anchor="middle">Khôi phục DB + ảnh</text><text class="sm" x="935.0" y="234.0" text-anchor="middle">từ bản sao lưu bước 1</text>
+<path class="ln bad" d="M930,100 L745,190"/>
+<polygon class="ar bad" points="745.0,190.0 755.1,190.1 751.1,182.0"/>
+<text class="lbl" x="837.5" y="139.0" text-anchor="middle">không lên</text>
+<path class="ln " d="M825,220 L840,220"/>
+<polygon class="ar " points="840.0,220.0 831.0,215.5 831.0,224.5"/>
+<text class="sm" x="20" y="190" text-anchor="start">Migration chạy tự động khi backend khởi động (Flyway).</text>
+<text class="sm" x="20" y="210" text-anchor="start">Đã chạy migration mới thì quay code cũ KHÔNG đủ: phải khôi phục DB.</text>
+</svg>
