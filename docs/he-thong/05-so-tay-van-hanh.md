@@ -17,7 +17,7 @@ DEMO="docker compose --env-file .env.server -f docker-compose.demo.yml -f docker
 EDGE="docker compose --env-file .env.server -f deploy/docker-compose.edge.yml"
 ```
 
-Ba project: `ardo-prod` (bản thật), `miniapart-prj1demo` (demo), `ardo-edge` (Caddy). Chi tiết: [Kiến trúc](01-kien-truc.md), 1.3. **Không `cat` `.env.prod` / `.env.server` ra màn hình** (có khoá bí mật).
+Ba project: `ardo-prod` (bản thật, gồm tổ chức mẫu — 5.14), `miniapart-prj1demo` (demo cũ, **sẽ tắt** sau khi nạp tổ chức mẫu, giữ volume), `ardo-edge` (Caddy). Chi tiết: [Kiến trúc](01-kien-truc.md), 1.3. **Không `cat` `.env.prod` / `.env.server` ra màn hình** (có khoá bí mật).
 
 ## 5.2 Deploy bản mới
 
@@ -309,8 +309,63 @@ Container có `restart: unless-stopped` nên tự lên. Kiểm `docker compose l
 Không cần chạy trên VM (nặng). Làm trên máy dev:
 
 ```sh
-# backend (839 test, 7 bỏ qua)
+# backend (847 test, 7 bỏ qua)
 docker run --rm -v "$PWD":/repo -w /repo/backend -v /var/run/docker.sock:/var/run/docker.sock -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -v gradle-cache:/root/.gradle eclipse-temurin:24-jdk-noble sh ./gradlew test
 # frontend (81 file / 756 test)
 cd frontend && npx vitest run
 ```
+
+## 5.14 Tổ chức mẫu (thay cho demo riêng)
+
+Từ nay chỉ còn MỘT trang `https://lumor.id.vn`. Dữ liệu mẫu (bộ `PresentationDemoSeeder`: 6 toà, 72 phòng, 252 hoá đơn, 66 hợp đồng, 64 thành viên) là **một tổ chức tên "Tổ chức mẫu Lumor"** (`TO_CHUC.ma = 'mau-lumor'`) nằm cạnh các tổ chức thật. Người dùng thật vẫn đăng ký/tạo tổ chức riêng như bình thường.
+
+**Cách hoạt động.** Backend có lệnh chạy một lần, bật bằng biến môi trường (hoặc `--ardo.nap-to-chuc-mau=true`):
+
+| Biến (`.env.prod`) | Ý nghĩa |
+|---|---|
+| `ARDO_NAP_TO_CHUC_MAU=true` | Bật nạp lúc backend khởi động. Mặc định `false` |
+| `ARDO_MAU_MAT_KHAU=<12–128 ký tự>` | Mật khẩu chung của các tài khoản mẫu. **Bắt buộc khi nạp**, không có mặc định trong code |
+
+- Chỉ **thêm** dữ liệu của tổ chức mới, trong một giao dịch (lỗi giữa chừng thì không để lại gì). Không `TRUNCATE`/`DELETE` bảng nào.
+- Chạy lại khi tổ chức `mau-lumor` đã có: bỏ qua, log `Tổ chức mẫu 'mau-lumor' đã có`. Bật cờ vĩnh viễn cũng không tạo trùng, nhưng nên tắt.
+- Nếu đã có tài khoản dùng SĐT dải mẫu (`099900…`, `09991…`) thì dừng, không nạp (SĐT là duy nhất toàn hệ thống).
+- **Không có QTHT mẫu** (`0999000001` không được tạo): QTHT là quyền toàn hệ thống. Đăng nhập bằng SĐT: Chủ `0999000011` (thấy 3 toà được gán; `0999000012` thấy 3 toà còn lại), Quản lý `0999000020`–`25`, Thợ `0999000031`/`32`, Khách thuê `09991xxxxx` (ví dụ `0999100001`), đều chỉ là thành viên của tổ chức mẫu.
+- Ngày mốc = **ngày nạp** (giờ VN): màn "Hôm nay", kỳ hiện tại có số liệu. Dữ liệu **cũ dần** theo thời gian (hạn thanh toán, lịch hẹn, hạn PCCC trôi về quá khứ).
+- Ảnh phòng là file tĩnh trong frontend (`/rooms/*.webp`), nên không dính volume ảnh prod. Bộ dữ liệu không tạo ảnh đính kèm.
+- Không nạp `ThoBatchDemoSeeder` (batch phiếu sửa chữa của thợ; nó quét mọi toà nên không an toàn trên DB có dữ liệu thật).
+- `KhoiTaoProd` chỉ dọn khi DB chỉ có dữ liệu V2; có tổ chức `mau-lumor` là nó không đụng gì. Guard prod vẫn chặn tài khoản V2 cũ (`090…`).
+
+**Nạp lại cho tươi.** Chưa có lệnh xoá riêng tổ chức mẫu (nhật ký thao tác là append-only và nhiều bảng tham chiếu chéo nên xoá an toàn cần thiết kế riêng). Cách hiện có: khôi phục bản sao lưu trước khi nạp (5.4) rồi nạp lại, **mất mọi dữ liệu phát sinh sau bản sao lưu đó** — chỉ làm khi chưa có khách thật mới. *(chưa làm: lệnh xoá đúng một tổ chức.)*
+
+**Lệnh điều phối chạy trên VM** (theo thứ tự; `$PROD`, `$EDGE`, `$DEMO` như 5.1):
+
+```sh
+cd /opt/miniapart
+# 1. Sao lưu prod, ghi lại tên bản
+$PROD run --rm backup once && ls -d /var/backups/ardo/miniapart-* | sort | tail -1
+# 2. Lấy code + deploy prod (nhánh có tính năng; cờ nạp vẫn tắt)
+git fetch --all && git log --oneline -1
+git pull --ff-only goc saas/spec
+$PROD config -q && $EDGE config -q && echo CONFIG_OK
+$PROD up -d --build
+docker logs --tail 30 ardo-prod-backend-1
+# 3. Bật cờ nạp (nhập mật khẩu ẩn, không in ra màn hình)
+read -rsp 'Mat khau mau (>=12 ky tu): ' P; echo
+printf 'ARDO_NAP_TO_CHUC_MAU=true\nARDO_MAU_MAT_KHAU=%s\n' "$P" >> .env.prod; unset P
+$PROD up -d backend
+docker logs ardo-prod-backend-1 2>&1 | grep -E "tổ chức mẫu|Tổ chức mẫu"      # "Đã nạp tổ chức mẫu 'mau-lumor' ..."
+# 4. Tắt cờ + bỏ mật khẩu khỏi file (mật khẩu chỉ còn dạng băm trong DB)
+sed -i '/^ARDO_NAP_TO_CHUC_MAU=/d;/^ARDO_MAU_MAT_KHAU=/d' .env.prod
+$PROD up -d backend
+# 5. Caddy: demo.lumor.id.vn -> 301 về lumor.id.vn (file bind-mount, nên tạo lại container)
+$EDGE up -d --force-recreate caddy
+curl -sI https://demo.lumor.id.vn/tim-phong | grep -iE '^(HTTP|location)'
+# 6. Tắt project demo, GIỮ volume (KHÔNG dùng -v) để quay lại được
+$DEMO down
+docker volume ls | grep miniapart-prj1demo      # demo_pg, demo_attachments vẫn còn
+# 7. Kiểm
+curl -s https://lumor.id.vn/api/public/toa-nha | head -c 200
+docker exec ardo-prod-postgres-1 psql -U miniapart -d miniapart -tAc "select (select count(*) from to_chuc),(select count(*) from tai_khoan),(select count(*) from toa_nha)"
+```
+
+Quay lại demo cũ (nếu cần): `$DEMO up -d` (volume còn), rồi đổi lại khối `demo.{$SITE_ADDRESS}` trong `deploy/Caddyfile` thành `import chung` + `import web demo-web`.

@@ -188,3 +188,8 @@ Sau khi lên: SSH lại, `docker compose ls`, chạy lại §3.5 (curl) và §3.
 - Caddy không log query string; `/xac-thuc-email`, `/dat-lai-mat-khau`, `/tham-gia` trả `Referrer-Policy: no-referrer`; mọi trang có `Strict-Transport-Security`.
 - Guard prod từ chối chạy nếu còn tài khoản mẫu V2 (`0900000001/02/03/04/06`) đang hoạt động. Trên DB mới tinh (chỉ dữ liệu V2 + tổ chức `demo` rỗng) backend tự xoá chúng trước; DB có thêm dữ liệu khác thì không tự xoá gì và guard dừng backend.
 - Prod chạy với `SPRING_PROFILES_ACTIVE=production` và user DB `miniapart_app` (không superuser); Flyway dùng user `miniapart`.
+
+## Tổ chức mẫu thay demo riêng
+
+`demo.<SITE_ADDRESS>` nay chỉ 301 về `<SITE_ADDRESS>` (Caddyfile). Dữ liệu mẫu là tổ chức `mau-lumor` trong prod, nạp một lần: thêm `ARDO_NAP_TO_CHUC_MAU=true` và `ARDO_MAU_MAT_KHAU=<>=12 ký tự>` vào `.env.prod`, `$PROD up -d backend`, xem log `Đã nạp tổ chức mẫu`, rồi xoá hai dòng đó và `$PROD up -d backend`. Idempotent; không có QTHT mẫu. Tắt demo giữ volume: `$DEMO down` (không `-v`). Chi tiết và lệnh đầy đủ: `docs/he-thong/05-so-tay-van-hanh.md` mục 5.14.
+

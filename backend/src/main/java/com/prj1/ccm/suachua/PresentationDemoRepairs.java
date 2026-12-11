@@ -1,13 +1,11 @@
 package com.prj1.ccm.suachua;
 
 import com.prj1.ccm.nguoidung.NguoiDung;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import java.util.List;
 
 /** Adapter in this package because the existing create command is package-private. */
 @Component
-@Profile("presentation-demo")
 public class PresentationDemoRepairs {
     private final YeuCauSuaChuaService service;
     public PresentationDemoRepairs(YeuCauSuaChuaService service) { this.service = service; }

@@ -77,7 +77,7 @@ Code: `backend/src/main/java/com/prj1/ccm/<module>`. Package gốc `com.prj1.ccm
 | `config` | Guard prod, rate limit, Turnstile, nâng cấp Flyway | `ProductionConfigurationGuard`, `RateLimitFilter`, `FlywayUpgradeStrategy`, `KhoiTaoProd` |
 | `health` | `GET /api/health` (kiểm DB bằng `SELECT 1`) | `HealthController` |
 
-Dữ liệu mẫu demo do `billing/PresentationDemoSeeder`, `suachua/PresentationDemoRepairs`, `suachua/ThoBatchDemoSeeder`, `toanha/DemoDataSeeder` nạp khi profile `presentation-demo` bật.
+Từ khi gộp demo vào prod, dữ liệu mẫu là một tổ chức (`mau-lumor`) do `billing/PresentationDemoSeeder` nạp một lần bằng `ARDO_NAP_TO_CHUC_MAU=true` + `ARDO_MAU_MAT_KHAU` ([Sổ tay 5.14](05-so-tay-van-hanh.md)); `demo.lumor.id.vn` chỉ còn 301 về `lumor.id.vn`. Bản demo cũ do `billing/PresentationDemoSeeder`, `suachua/PresentationDemoRepairs`, `suachua/ThoBatchDemoSeeder`, `toanha/DemoDataSeeder` nạp khi profile `presentation-demo` bật.
 
 ## 1.5 Frontend (React + Vite + TypeScript)
 

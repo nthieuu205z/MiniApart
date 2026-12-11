@@ -11,7 +11,11 @@ import static org.mockito.Mockito.*;
 class PresentationDemoSafetyTest {
     PresentationDemoSeeder fixture(JdbcTemplate jdbc, MockEnvironment env, String expected, String password) {
         return new PresentationDemoSeeder(jdbc,env,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
-                Clock.systemUTC(),new ObjectMapper(),expected,"",password);
+                Clock.systemUTC(),new ObjectMapper(),expected,"",password,false,"");
+    }
+    PresentationDemoSeeder napMau(JdbcTemplate jdbc, String matKhau) {
+        return new PresentationDemoSeeder(jdbc,new MockEnvironment(),null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+                Clock.systemUTC(),new ObjectMapper(),"","","",true,matKhau);
     }
     @Test void productionProfileIsRejectedEvenForDemoNamedDatabase() {
         var jdbc=mock(JdbcTemplate.class); when(jdbc.queryForObject("SELECT current_database()",String.class)).thenReturn("miniapart_demo_private");
@@ -39,6 +43,15 @@ class PresentationDemoSafetyTest {
         var jdbc=mock(JdbcTemplate.class); when(jdbc.queryForObject("SELECT current_database()",String.class)).thenReturn("miniapart_demo_private");
         when(jdbc.queryForObject("SELECT count(*) FROM PHONG",Long.class)).thenReturn(1L);
         assertThatThrownBy(()->fixture(jdbc,new MockEnvironment(),"miniapart_demo_private","LongDemoPassword").run()).hasMessageContaining("non-empty database: PHONG");
+    }
+    @Test void napToChucMauRequiresPasswordAndRefusesPhoneCollision() {
+        var jdbc=mock(JdbcTemplate.class);
+        assertThatThrownBy(()->napMau(jdbc,"").run()).hasMessageContaining("ARDO_MAU_MAT_KHAU");
+        assertThatThrownBy(()->napMau(jdbc,"ngan").run()).hasMessageContaining("ARDO_MAU_MAT_KHAU");
+        when(jdbc.queryForList(anyString(),eq(Long.class),any(Object[].class))).thenReturn(java.util.List.of());
+        when(jdbc.queryForObject(startsWith("SELECT count(*) FROM TAI_KHOAN"),eq(Long.class))).thenReturn(1L);
+        assertThatThrownBy(()->napMau(jdbc,"MatKhauMauDai12").run()).hasMessageContaining("trùng dải SĐT mẫu");
+        verify(jdbc,never()).update(anyString(),any(Object[].class));
     }
     @Test void runnerRequiresBothExplicitProfileAndFlag() {
         var runner=new org.springframework.boot.test.context.runner.ApplicationContextRunner()
