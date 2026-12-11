@@ -88,7 +88,7 @@ Menu (`roleNavigation.ts`): Hôm nay · Tiền · Toà & phòng · Người thu�
 ### Việc hằng ngày
 
 1. Mở `/hom-nay`, xử lý các mục nóng (sự cố mới, lịch xem phòng, kỳ cần làm).
-2. **Có khách thuê mới**: `/nguoi-thue` tạo hồ sơ (số giấy tờ trùng chỉ cảnh báo trong tổ chức) → `/hop-dong/moi` chọn phòng + người thuê + ngày + giá + cọc + dịch vụ áp dụng → hồ sơ hợp đồng: chọn mẫu đã xuất bản, điền Bên A/Bên B, **Chốt hồ sơ**, in PDF, ký ngoài đời rồi **Ghi nhận ký** (ngày ký không ở tương lai) → thu cọc (ghi giao dịch cọc) → **Nhận cọc** → đến ngày bắt đầu bấm **Kích hoạt**. Hệ thống không ép phải ghi nhận ký trước khi kích hoạt; hãy tự giữ thứ tự.
+2. **Có khách thuê mới**: `/nguoi-thue` tạo hồ sơ (số giấy tờ trùng chỉ cảnh báo trong tổ chức) → `/hop-dong/moi` chọn phòng + người thuê + ngày + giá + cọc + dịch vụ áp dụng → hồ sơ hợp đồng: chọn mẫu đã xuất bản, điền Bên A/Bên B, **Chốt hồ sơ**, in PDF, ký ngoài đời rồi **Ghi nhận ký** (ngày ký không ở tương lai) → thu cọc (ghi giao dịch cọc) → **Nhận cọc** → đến ngày bắt đầu bấm **Kích hoạt**. Hệ thống **ép** phải ghi nhận ký trước khi kích hoạt: chưa ký thì nút Kích hoạt bị khoá ("Cần ghi nhận ký trước").
 3. Mời khách vào app: ở hồ sơ hợp đồng bấm "Mời vào Lumor" → gửi tới email, hoặc tạo mã một lần gửi Zalo.
 
 ### Việc hằng tháng (kỳ thanh toán)
@@ -121,7 +121,7 @@ Menu (`roleNavigation.ts`): Hôm nay · Tiền · Toà & phòng · Người thu�
 - **Quản lý không vào được sau khi nhập mã?** Mã Quản lý luôn cần Chủ duyệt: `/thanh-vien` → Duyệt.
 - **Mã tham gia mất?** Mã chỉ hiện một lần. Thu hồi mã cũ, tạo mã mới.
 - **Người cũ (chưa có email) quên mật khẩu?** `/thanh-vien` → "Cấp link đặt lại mật khẩu", gửi link qua Zalo (sống 72 giờ).
-- **Không bấm xác nhận đóng sự cố được?** Theo code, nút này dành cho khách thuê tạo yêu cầu và Quản lý toà; Chủ vẫn huỷ và ghi chi phí được *(cần xác nhận có đúng ý định)*.
+- **Xác nhận đóng sự cố**: khách thuê tạo yêu cầu, Quản lý hoặc Chủ của toà đó đều bấm được.
 - **Muốn bỏ một khoản đã chốt trong hợp đồng?** Hồ sơ đã chốt không sửa trực tiếp; tạo phụ lục.
 
 ## 4.5 Quản lý

@@ -421,6 +421,11 @@ public class HopDongService {
         if (canToiNgayBatDau && LocalDate.now(clock).isBefore(hopDong.ngayBatDau())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_CHUA_TOI_NGAY_BAT_DAU);
         }
+        if (sangTrangThai == TrangThaiHopDong.HIEU_LUC
+                && hopDongHoSoRepository.findLatestByHopDongId(hopDongId)
+                        .map(h -> h.ghiNhanKyBoiId() == null || h.thoiDiemGhiNhanKy() == null).orElse(true)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Hợp đồng chưa được ghi nhận ký, chưa thể kích hoạt.");
+        }
         hopDongRepository.updateTrangThai(hopDongId, sangTrangThai);
         trangThaiPhongService.dongBoTheoPhongId(hopDong.phongId());
         return chiTiet(hopDongId, nguoiDung);

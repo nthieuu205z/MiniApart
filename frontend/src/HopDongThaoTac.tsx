@@ -948,7 +948,7 @@ export default function HopDongThaoTac({
                 ) : null}
 
                 {contract.trangThai === 'DA_COC' ? (
-                  <Button blocked={action.busy} onClick={() => void command('kich-hoat')}>
+                  <Button blocked={action.busy || hoSo?.trangThaiTaiLieu !== 'DA_GHI_NHAN_KY'} blockedReason={hoSo?.trangThaiTaiLieu === 'DA_GHI_NHAN_KY' ? undefined : 'Cần ghi nhận ký trước (mục Hồ sơ hợp đồng bên dưới).'} onClick={() => void command('kich-hoat')}>
                     ⚡ Kích hoạt hợp đồng
                   </Button>
                 ) : null}
@@ -979,7 +979,7 @@ export default function HopDongThaoTac({
             {tt === 'KY' && (contract.trangThai === 'CHO_KY' || contract.trangThai === 'DA_COC') ? (
               <div style={rowStyle}>
                 {contract.trangThai === 'CHO_KY' ? <Button blocked={action.busy} onClick={() => void command('nhan-coc')}>✓ Chuyển sang đã cọc</Button> : null}
-                {contract.trangThai === 'DA_COC' ? <Button blocked={action.busy} onClick={() => void command('kich-hoat')}>⚡ Kích hoạt hợp đồng</Button> : null}
+                {contract.trangThai === 'DA_COC' ? <Button blocked={action.busy || hoSo?.trangThaiTaiLieu !== 'DA_GHI_NHAN_KY'} blockedReason={hoSo?.trangThaiTaiLieu === 'DA_GHI_NHAN_KY' ? undefined : 'Cần ghi nhận ký trước (mục Hồ sơ hợp đồng bên dưới).'} onClick={() => void command('kich-hoat')}>⚡ Kích hoạt hợp đồng</Button> : null}
               </div>
             ) : null}
             {(!tt || tt === 'KY' || tt === 'PHU_LUC') && (

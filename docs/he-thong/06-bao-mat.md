@@ -79,7 +79,7 @@ Quy ước ô: **ghi** = xem và thay đổi; **xem**; **của mình** = chỉ d
 | Sự cố: tạo | — | ghi | ghi | — | ghi (có hợp đồng hiệu lực) |
 | Sự cố: tiếp nhận, phân công, duyệt báo giá, chi phí, trả thợ, huỷ | — | ghi | ghi | — | — |
 | Sự cố: làm việc, khảo sát, báo giá, báo xong | — | — | — | việc được giao | — |
-| Sự cố: xác nhận đóng | — | — (*) | ghi | — | người tạo yêu cầu |
+| Sự cố: xác nhận đóng | — | ghi | ghi | — | người tạo yêu cầu |
 | An toàn PCCC | — | ghi | xem | — | — |
 | Thành viên, mã tham gia, mời | — | ghi | chỉ phần Khách thuê trong toà được giao | — | — |
 | Báo cáo (tổng quan, công nợ, tiêu thụ, chi phí bảo trì), xuất Excel | — | xem | — (chỉ dashboard riêng) | — | — |
@@ -148,13 +148,16 @@ Cấu hình thật ở `deploy/Caddyfile` (một Caddy duy nhất, container `ar
 | HTTPS | Tự cấp và gia hạn Let's Encrypt cho `lumor.id.vn`, `demo.lumor.id.vn`, `www.lumor.id.vn` | Caddy |
 | HSTS | `Strict-Transport-Security: max-age=31536000` (1 năm), không `includeSubDomains`, không preload | Caddy, mọi trang |
 | Referrer-Policy | `no-referrer` cho `/xac-thuc-email`, `/dat-lai-mat-khau`, `/tham-gia` (ghi đè nginx); các trang khác `same-origin` | Caddy `header_down`; nginx `add_header` |
-| `X-Content-Type-Options` | `nosniff` | nginx (frontend) |
+| `X-Content-Type-Options` | `nosniff` | nginx (frontend) và Caddy |
+| `X-Frame-Options` | `DENY` (cùng `frame-ancestors 'none'`) | Caddy `(chung)` |
+| `Permissions-Policy` | `camera=(self), microphone=(), geolocation=()` (camera giữ cho ô chọn ảnh `capture`) | Caddy |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. Mọi tài nguyên cùng gốc (font tự host, QR là `data:` SVG, ảnh chụp là `blob:`); `'unsafe-inline'` chỉ cho style vì app dùng thuộc tính `style`. Đã chạy thử bản build qua Caddy: `/`, `/tim-phong`, `/dang-nhap` 0 vi phạm. Chưa thử trang sau đăng nhập; nếu bật Turnstile cần thêm `https://challenges.cloudflare.com` vào `script-src`/`frame-src` | Caddy |
 | Log truy cập | `request>uri regexp \?.* ""` cắt query string khỏi log Caddy; link nằm sau `#` nên không tới máy chủ | Caddy |
 | Log lỗi gửi thư | Ghi lỗi, **không** ghi link/token | `email/` |
 | Postgres | Không mở cổng ra ngoài (`ports: !reset []` ở compose prod); chỉ nối trong mạng docker | `docker-compose.production.yml` |
 | Quyền DB | Prod bị guard chặn nếu user là superuser | `ProductionConfigurationGuard.java` |
 
-**Chưa có** (kiểm bằng `grep` toàn repo, không thấy): `Content-Security-Policy`, `X-Frame-Options`/`frame-ancestors`, `Permissions-Policy`. Xem rủi ro R8.
+CSP vẫn cho phép style nội tuyến nên chưa chặn được chèn CSS; chặn script chèn thì có (rủi ro R7).
 
 ## 6.7 Quản lý bí mật
 
@@ -190,15 +193,12 @@ Mức: **Cao** = có thể mất dữ liệu/lộ lớn, nên làm sớm; **Trun
 | R3 | Một VM duy nhất (e2-small, 2 GB RAM, swap 2 GB), không dự phòng; hỏng là dừng dịch vụ | Trung bình | Chấp nhận ở giai đoạn này; có sao lưu ngoài (R2) và tài liệu dựng lại ở sổ tay. Theo dõi ngưỡng nâng e2-medium |
 | R4 | Chủ chỉ thấy toà có dòng `PHAN_QUYEN_TOA` (`ToaNhaRepository.findAllVisibleByNguoiDung`). Toà do Chủ tạo tự được gán, nhưng dòng bị mất thì Chủ mất quyền thấy toà đó và không có màn tự gán lại | Trung bình | Báo cáo S8 gặp trường hợp demo; thêm công cụ/ lệnh gán lại, hoặc cho CHU thấy mọi toà trong tổ chức (đổi thiết kế) |
 | R5 | Hợp đồng đã chốt trước đổi tên thương hiệu còn chữ Ardo/MiniApart (hồ sơ chốt giữ ảnh chụp điều khoản). Mẫu mới đã dùng Lumor | Thấp | Chấp nhận (không sửa văn bản đã chốt); phụ lục nếu cần đổi tên bên cho thuê |
-| R6 | Quản lý được sửa thông tin toà, **gồm mã ngân hàng và số tài khoản nhận tiền** (`DanhMucToaNhaService.capNhat` cho `CHU, QUAN_LY`) và cấu hình Bên A; đọc code không thấy ghi `NHAT_KY_THAO_TAC` ở đường này. Quản lý có thể đổi tài khoản nhận QR mà không để lại dấu vết *(cần xác nhận, chưa chạy thử)* | Trung bình | Chỉ Chủ được đổi trường ngân hàng và ghi nhật ký mọi thay đổi toà |
-| R7 | Token ở `localStorage`; một lỗ XSS (chèn mã) sẽ đánh cắp được token 30 phút | Trung bình | Thêm `Content-Security-Policy`; React đã escape mặc định; cân nhắc cookie `HttpOnly` |
-| R8 | Thiếu `Content-Security-Policy`, `X-Frame-Options`/`frame-ancestors`, `Permissions-Policy` (nhúng khung, clickjacking) | Thấp | Thêm header ở Caddy |
+| R6 | Chủ và Quản lý vẫn sửa được thông tin toà gồm mã ngân hàng/số tài khoản nhận tiền và cấu hình Bên A (đổi tài khoản nhận QR); **mỗi lần sửa đã ghi `NHAT_KY_THAO_TAC`** (`CAP_NHAT_TOA_NHA`, `CAP_NHAT_CAU_HINH_BEN_A`) kèm giá trị trước/sau. Còn lại: Quản lý vẫn có quyền đổi, chỉ có dấu vết, không có chặn | Thấp | Nếu muốn chặn hẳn, giới hạn trường ngân hàng cho Chủ |
+| R7 | Token ở `localStorage`; một lỗ XSS (chèn mã) sẽ đánh cắp được token 30 phút | Trung bình | CSP chặn script ngoài/nội tuyến đã bật ở Caddy; React escape mặc định; cân nhắc cookie `HttpOnly` |
 | R9 | Rate limit nằm trong bộ nhớ một tiến trình (`shortcut:` ghi trong code): mất khi khởi động lại, không đúng nếu chạy ≥ 2 backend; IP lấy từ chuỗi `X-Forwarded-For` qua Caddy và nginx | Thấp | Đủ cho 1 instance; chuyển Redis/bảng DB khi mở rộng |
 | R10 | Captcha Turnstile mặc định **tắt**; prod chỉ bật khi `.env.prod` có `ARDO_TURNSTILE_SECRET` — đã kiểm 08/12/2026: **chưa đặt**, captcha đang tắt. Khi tắt, đăng ký và đặt lịch chỉ có rate limit | Thấp | Bật khi thấy spam |
 | R11 | Không có xác thực hai bước (2FA), kể cả với QTHT và Chủ; mật khẩu là hàng rào duy nhất ngoài khoá 5 lần | Trung bình | Ưu tiên cho QTHT; hoặc đặt mật khẩu dài và dùng trình quản lý mật khẩu |
 | R12 | Sao lưu và ảnh tải lên chưa mã hoá lúc nghỉ; ảnh nằm trong volume Docker trên cùng VM | Thấp | Mã hoá tệp sao lưu trước khi chép ra ngoài |
-| R13 | `HopDongService.kichHoat` không đòi hồ sơ đã ghi nhận ký; hợp đồng có thể hiệu lực khi chưa có bằng chứng chữ ký. Lỗ về toàn vẹn quy trình, không phải truy cập trái phép | Thấp | Quyết định nghiệp vụ: ép hay giữ như nay |
-| R14 | Chủ không có quyền "xác nhận đóng" sự cố (`kiemTraQuyenDong`), nên sự cố do khách quên xác nhận phải chờ tự đóng sau 72 giờ hoặc nhờ Quản lý | Thấp | Quyết định nghiệp vụ |
 | R15 | Tài khoản demo dùng chung một mật khẩu `DEMO_PASSWORD` cho 5 vai; demo công khai trên Internet. Dữ liệu chỉ là dữ liệu mẫu, nhưng thư đăng ký ở demo gửi thật qua Resend | Thấp | Đổi mật khẩu demo định kỳ; không dùng dữ liệu thật ở demo |
 | R16 | Quét tách tổ chức chưa phủ: mọi cách lộ gián tiếp ở endpoint đọc, và nhiều hơn hai tổ chức (S3 "Chưa làm") | Thấp | Mở rộng `HaiToChucFixture` khi thêm tính năng đọc nhạy cảm |
 | R17 | Cảnh báo "Chưa làm" khác trong báo cáo lô (`docs/saas/shots/*/BAO-CAO.md`): QTHT nhiều thành viên chưa xử lý (S4); `/thiet-lap` không tự chặn người không phải Chủ ở giao diện (backend vẫn chặn) (S4); "Cấp link đặt lại mật khẩu" hiện cho mọi thành viên, API không báo trước (S8); khoá tổ chức bỏ trống lý do thì nút không báo lỗi (S8); chưa thử 429 thật trên stack (S4); chưa kiểm trên VM: Let's Encrypt/DNS, `!reset`/`mem_limit` của `docker compose` bản trên VM (S7, đã lên chạy thực tế ngày 29/11 nên phần lớn đã được xác nhận bởi lần chạy thật) | Thấp | Đọc lại từng báo cáo khi rà soát quý |

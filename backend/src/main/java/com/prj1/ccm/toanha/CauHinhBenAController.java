@@ -3,6 +3,7 @@ package com.prj1.ccm.toanha;
 import com.prj1.ccm.auth.AuthInterceptor;
 import com.prj1.ccm.nguoidung.NguoiDung;
 import com.prj1.ccm.nguoidung.VaiTro;
+import com.prj1.ccm.nguoithue.NhatKyThaoTacRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,8 +14,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class CauHinhBenAController {
     private final CauHinhBenARepository cauHinhBenARepository;
     private final PhanQuyenToaService phanQuyenToaService;
+    private final NhatKyThaoTacRepository nhatKyThaoTacRepository;
 
-    public CauHinhBenAController(CauHinhBenARepository cauHinhBenARepository, PhanQuyenToaService phanQuyenToaService) {
+    public CauHinhBenAController(CauHinhBenARepository cauHinhBenARepository, PhanQuyenToaService phanQuyenToaService,
+                                 NhatKyThaoTacRepository nhatKyThaoTacRepository) {
+        this.nhatKyThaoTacRepository = nhatKyThaoTacRepository;
         this.cauHinhBenARepository = cauHinhBenARepository;
         this.phanQuyenToaService = phanQuyenToaService;
     }
@@ -45,10 +49,18 @@ public class CauHinhBenAController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu thông tin bắt buộc của Bên A (Tên, mã định danh, địa chỉ, số điện thoại, người ký).");
         }
 
+        var cu = cauHinhBenARepository.findByToaNhaId(toaNhaId);
         cauHinhBenARepository.upsert(toaNhaId, req);
+        nhatKyThaoTacRepository.ghi(toaNhaId, user.id(), "CAP_NHAT_CAU_HINH_BEN_A", "TOA_NHA:" + toaNhaId,
+                cu.map(c -> taiKhoan(c.tenNganHang(), c.soTaiKhoan(), c.chuTaiKhoan())).orElse(null),
+                taiKhoan(req.tenNganHang(), req.soTaiKhoan(), req.chuTaiKhoan()), null, null, null, null);
         return cauHinhBenARepository.findByToaNhaId(toaNhaId)
                 .map(CauHinhBenADto::tu)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR));
+    }
+
+    private static String taiKhoan(String nganHang, String so, String chu) {
+        return "nganHang=" + nganHang + ";soTaiKhoan=" + so + ";chuTaiKhoan=" + chu;
     }
 
     private void kiemTraQuyen(NguoiDung user, Long toaNhaId) {

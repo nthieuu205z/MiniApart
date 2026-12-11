@@ -274,7 +274,7 @@ public class YeuCauSuaChuaService {
         return thongTin(timYeuCau(yeuCauId));
     }
 
-    /** FR-MNT-03 moves a request from tenant confirmation to closed for its creator or building manager. */
+    /** FR-MNT-03 moves a request from tenant confirmation to closed for its creator, building manager or owner (CHU). */
     @Transactional
     public ThongTinYeuCauSuaChua xacNhanDong(Long yeuCauId, NguoiDung nguoiDung) {
         YeuCauSuaChuaRepository.YeuCauSuaChuaView view = timYeuCau(yeuCauId);
@@ -454,7 +454,7 @@ public class YeuCauSuaChuaService {
         if (nguoiDung == null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
-        if (nguoiDung.vaiTro() == VaiTro.QUAN_LY) {
+        if (nguoiDung.vaiTro() == VaiTro.QUAN_LY || nguoiDung.vaiTro() == VaiTro.CHU) {
             phanQuyenToaService.layToaNhaNeuNhanVienDuocXem(nguoiDung, view.toaNhaId());
             return;
         }

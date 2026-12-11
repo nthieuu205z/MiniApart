@@ -2,6 +2,13 @@
 (chung) {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
+	header X-Frame-Options "DENY"
+	header X-Content-Type-Options "nosniff"
+	# camera=(self): ô chọn ảnh dùng capture="environment" (GhiChiSo.tsx); app không gọi getUserMedia/geolocation.
+	header Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+	# Mọi nguồn đều cùng gốc: font/JS/CSS tự host, ảnh QR là data: SVG, ảnh chụp là blob:. Zalo/Google Maps chỉ là liên kết điều hướng.
+	# style-src cần 'unsafe-inline' vì app dùng style={{...}} (thuộc tính style) khắp nơi.
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 	log {
 		output stdout
 		format filter {
