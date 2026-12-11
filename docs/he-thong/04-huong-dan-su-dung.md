@@ -211,7 +211,11 @@ FAQ Khách thuê:
 - **Không thấy hoá đơn mới?** Kỳ chưa chốt hoặc hoá đơn còn nháp; hoá đơn chỉ hiện sau khi phát hành.
 - **Đã chuyển khoản nhưng vẫn "chưa thanh toán"?** Chờ Quản lý kiểm tra ngân hàng và ghi thu.
 
-## 4.8 Thử nhanh trên demo.lumor.id.vn
+## 4.8 Thử nhanh bằng tổ chức mẫu trên lumor.id.vn
+
+Dùng `https://lumor.id.vn/dang-nhap` với SĐT mẫu: Chủ `0999000011`, Quản lý `0999000020`, Thợ `0999000031`, Khách thuê `0999100001` (mật khẩu do người vận hành đặt ở `ARDO_MAU_MAT_KHAU`, hỏi họ; không có QTHT mẫu). Các tài khoản này chỉ thấy tổ chức "Tổ chức mẫu Lumor" (6 toà, 72 phòng), không thấy dữ liệu tổ chức thật. `demo.lumor.id.vn` tự chuyển về trang chính. Dữ liệu mẫu tính theo ngày nạp nên sẽ cũ dần. Phần mô tả dưới đây là của bản demo cũ, số liệu chỉ để tham khảo.
+
+### Bản demo cũ (đã tắt)
 
 Bản demo `https://demo.lumor.id.vn` chạy dữ liệu mẫu (8 toà, 72 phòng, 246 hoá đơn, 70 người dùng; ngày dữ liệu ghim `DEMO_REFERENCE_DATE=2026-11-28`). Dữ liệu demo tách hẳn bản thật `https://lumor.id.vn`.
 

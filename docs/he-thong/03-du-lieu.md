@@ -107,8 +107,10 @@ Test chứng minh tách tổ chức: `TachToChucIntegrationTest`, `HaiToChucFixt
 
 Thống kê theo ngày dùng `AT TIME ZONE 'Asia/Ho_Chi_Minh'` (ví dụ `dashboard/DashboardChuRepository.java`).
 
-## 3.7 Dữ liệu demo
+## 3.7 Dữ liệu demo / tổ chức mẫu
 
+- **Mới:** dữ liệu mẫu nằm trong prod như một tổ chức `TO_CHUC.ma='mau-lumor'` ("Tổ chức mẫu Lumor"), nạp một lần bằng `ARDO_NAP_TO_CHUC_MAU=true` ([Sổ tay 5.14](05-so-tay-van-hanh.md)): 6 toà `DEMO-P1…6`, 72 phòng, ngày mốc = ngày nạp, **không có QTHT mẫu**. Mã toà/hoá đơn duy nhất theo tổ chức nên không đụng tổ chức thật; SĐT mẫu phải chưa tồn tại. Dữ liệu cũ dần theo thời gian.
+- Phần dưới là bản demo cũ (project `miniapart-prj1demo`, sẽ tắt nhưng giữ volume):
 - Chỉ có trên project `miniapart-prj1demo` (DB `miniapart_demo_prj1`). Dữ liệu 100% giả lập, do `PresentationDemoSeeder` sinh khi backend khởi động (profile `presentation-demo`).
 - Seeder ghi ngày tham chiếu vào `NHAT_KY_THAO_TAC` (hành động `DEMO_DATASET_READY`) và so với `DEMO_REFERENCE_DATE` trong `.env.server`. Lệch → backend demo không lên (xem [Sổ tay vận hành](05-so-tay-van-hanh.md)). Ngày hiện ghim: `2026-11-28`.
 - Tài khoản demo: Chủ `0999000011`, Quản lý `0999000020`, Thợ `0999000031`, Khách thuê `0999100001`, QTHT `0999000001`. Mật khẩu: biến `DEMO_PASSWORD` trong `.env.server` (không ghi ở đây).

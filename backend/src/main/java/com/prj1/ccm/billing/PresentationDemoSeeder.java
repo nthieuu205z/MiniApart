@@ -10,8 +10,13 @@ import com.prj1.ccm.taisan.*;
 import com.prj1.ccm.toanha.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Profile;
+import org.springframework.context.annotation.Condition;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.core.env.Profiles;
+import org.springframework.core.type.AnnotatedTypeMetadata;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -23,12 +28,28 @@ import java.math.RoundingMode;
 import java.time.*;
 import java.util.*;
 
-/** Opt-in, fresh-database-only presentation fixture. Never part of Flyway history. */
+/**
+ * Opt-in presentation fixture. Never part of Flyway history. Hai chế độ:
+ * (1) demo cũ: profile presentation-demo + DB trống miniapart_demo_*; (2) {@code ardo.nap-to-chuc-mau=true}
+ * (env ARDO_NAP_TO_CHUC_MAU): nạp cùng bộ dữ liệu vào MỘT tổ chức mới trên DB đang có dữ liệu thật, không đụng gì ngoài tổ chức đó.
+ */
 @Component
-@Profile("presentation-demo")
-@ConditionalOnProperty(name = "app.presentation-demo.enabled", havingValue = "true")
+@Conditional(PresentationDemoSeeder.KichHoat.class)
 public class PresentationDemoSeeder implements CommandLineRunner {
+    private static final Logger LOG = LoggerFactory.getLogger(PresentationDemoSeeder.class);
     static final String MARKER = "PRESENTATION_DEMO_V1";
+    static final String MA_TO_CHUC_MAU = "mau-lumor";
+    static final String TEN_TO_CHUC_MAU = "Tổ chức mẫu Lumor";
+    /** SĐT 099900xxxx (nhân viên mẫu) và 09991xxxxx (người thuê mẫu): toàn cục duy nhất nên phải trống trước khi nạp. */
+    private static final String SDT_MAU = "so_dien_thoai LIKE '099900%' OR so_dien_thoai LIKE '09991%'";
+
+    static class KichHoat implements Condition {
+        @Override public boolean matches(ConditionContext c, AnnotatedTypeMetadata m) {
+            var e = c.getEnvironment();
+            return e.getProperty("ardo.nap-to-chuc-mau", Boolean.class, false)
+                    || (e.acceptsProfiles(Profiles.of("presentation-demo")) && e.getProperty("app.presentation-demo.enabled", Boolean.class, false));
+        }
+    }
     private final JdbcTemplate jdbc;
     private final Environment env;
     private final PasswordHasher hasher;
@@ -50,6 +71,10 @@ public class PresentationDemoSeeder implements CommandLineRunner {
     private final String expectedDatabase;
     private final String referenceDate;
     private final String password;
+    private final boolean napToChucMau;
+    private final String matKhauMau;
+    /** Tổ chức đang nạp (singleton chạy một lần, một luồng). */
+    private Long toChuc = NguoiDung.TO_CHUC_DEMO;
 
     public PresentationDemoSeeder(JdbcTemplate jdbc, Environment env, PasswordHasher hasher,
             HopDongService contracts, TaiSanService assets, NguoiOCungService occupants,
@@ -60,7 +85,10 @@ public class PresentationDemoSeeder implements CommandLineRunner {
             Clock clock, ObjectMapper mapper,
             @Value("${app.presentation-demo.expected-database:}") String expectedDatabase,
             @Value("${app.presentation-demo.reference-date:}") String referenceDate,
-            @Value("${app.presentation-demo.password:}") String password) {
+            @Value("${app.presentation-demo.password:}") String password,
+            @Value("${ardo.nap-to-chuc-mau:false}") boolean napToChucMau,
+            @Value("${ardo.mau.mat-khau:}") String matKhauMau) {
+        this.napToChucMau=napToChucMau; this.matKhauMau=matKhauMau;
         this.jdbc=jdbc; this.env=env; this.hasher=hasher; this.contracts=contracts; this.assets=assets;
         this.occupants=occupants; this.deposits=deposits; this.periods=periods; this.meters=meters;
         this.invoices=invoices; this.calculator=calculator; this.publication=publication; this.payments=payments;
@@ -71,6 +99,7 @@ public class PresentationDemoSeeder implements CommandLineRunner {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void run(String... args) {
+        if (napToChucMau) { napToChucMau(); return; }
         String database = jdbc.queryForObject("SELECT current_database()", String.class);
         if (Arrays.stream(env.getActiveProfiles()).anyMatch(p -> p.equalsIgnoreCase("prod") || p.equalsIgnoreCase("production")))
             throw new IllegalStateException("Presentation seed is forbidden with production profiles.");
@@ -90,8 +119,28 @@ public class PresentationDemoSeeder implements CommandLineRunner {
             return; // Never rewrite user changes or old receipts on a repeat invocation.
         }
         requireFreshDatabase();
-        String hash = hasher.hash(password);
-        NguoiDung admin = account("Phạm Minh Quân", "0999000001", VaiTro.QTHT, null, hash);
+        toChuc = NguoiDung.TO_CHUC_DEMO;
+        sinh(ref, hasher.hash(password), true);
+    }
+
+    private void napToChucMau() {
+        if (matKhauMau.length() < 12 || matKhauMau.length() > 128) throw new IllegalStateException("Nạp tổ chức mẫu cần ARDO_MAU_MAT_KHAU dài 12–128 ký tự.");
+        jdbc.queryForObject("SELECT pg_advisory_xact_lock(72620261211)", Object.class);
+        if (!jdbc.queryForList("SELECT id FROM TO_CHUC WHERE ma=?", Long.class, MA_TO_CHUC_MAU).isEmpty()) {
+            LOG.info("Tổ chức mẫu '{}' đã có: bỏ qua, không nạp lại.", MA_TO_CHUC_MAU);
+            return;
+        }
+        Long trung = jdbc.queryForObject("SELECT count(*) FROM TAI_KHOAN WHERE " + SDT_MAU, Long.class);
+        if (trung != null && trung > 0) throw new IllegalStateException("Đã có " + trung + " tài khoản trùng dải SĐT mẫu (099900…/09991…): dừng, không nạp.");
+        toChuc = id("INSERT INTO TO_CHUC(ma,ten,trang_thai) VALUES (?,?,'HOAT_DONG') RETURNING id", MA_TO_CHUC_MAU, TEN_TO_CHUC_MAU);
+        LocalDate ref = LocalDate.now(clock);
+        sinh(ref, hasher.hash(matKhauMau), false);
+        LOG.warn("Đã nạp tổ chức mẫu '{}' (id={}) với ngày mốc {}. Hãy tắt ARDO_NAP_TO_CHUC_MAU.", MA_TO_CHUC_MAU, toChuc, ref);
+    }
+
+    /** QTHT mẫu chỉ tạo ở demo cũ: trên prod QTHT là quyền toàn hệ thống nên không bao giờ nằm trong bộ mẫu dùng chung. */
+    private void sinh(LocalDate ref, String hash, boolean voiQtht) {
+        NguoiDung admin = voiQtht ? account("Phạm Minh Quân", "0999000001", VaiTro.QTHT, null, hash) : null;
         NguoiDung[] owners = {
                 account("Nguyễn Hoàng Phúc", "0999000011", VaiTro.CHU, null, hash),
                 account("Trần Ngọc Mai", "0999000012", VaiTro.CHU, null, hash)};
@@ -105,8 +154,8 @@ public class PresentationDemoSeeder implements CommandLineRunner {
         String[] managers = {"Vũ Thu Hà", "Phạm Đức Anh", "Đỗ Thanh Tâm", "Ngô Hải Yến", "Bùi Tuấn Kiệt", "Hoàng Khánh Linh"};
         for (int b=0; b<6; b++) {
             NguoiDung manager = account(managers[b], "099900002"+b, VaiTro.QUAN_LY, null, hash);
-            Long building = id("INSERT INTO TOA_NHA(to_chuc_id,ma_toa,ten,dia_chi,so_tang,ngay_chot_so,so_ngay_han_tt,tk_ngan_hang,nguong_that_thoat,ma_ngan_hang,dang_cong_khai) VALUES (1,?,?,?,?,25,7,?,150000,'970422',TRUE) RETURNING id",
-                    "DEMO-P"+(b+1),names[b],addresses[b],4+b%3,"036881220"+b); // số minh hoạ MB (BIN 970422), không phải tài khoản thật
+            Long building = id("INSERT INTO TOA_NHA(to_chuc_id,ma_toa,ten,dia_chi,so_tang,ngay_chot_so,so_ngay_han_tt,tk_ngan_hang,nguong_that_thoat,ma_ngan_hang,dang_cong_khai) VALUES (?,?,?,?,?,25,7,?,150000,'970422',TRUE) RETURNING id",
+                    toChuc,"DEMO-P"+(b+1),names[b],addresses[b],4+b%3,"036881220"+b); // số minh hoạ MB (BIN 970422), không phải tài khoản thật
             grant(manager,building); grant(owners[b%2],building); grant(workers[b%2],building);
             jdbc.update("INSERT INTO CAU_HINH_BEN_A_TOA_NHA(toa_nha_id,ten_chu_the,ma_so_dinh_danh,dia_chi_lien_he,so_dien_thoai,ho_ten_nguoi_ky,so_tai_khoan,ten_ngan_hang,chu_tai_khoan) VALUES (?,?,?,?,?,?,?,?,?)",
                     building,owners[b%2].hoTen(),"DEMO-OWNER-"+b,addresses[b],owners[b%2].soDienThoai(),owners[b%2].hoTen(),
@@ -185,7 +234,8 @@ public class PresentationDemoSeeder implements CommandLineRunner {
             fireSafety.luuLich(building,new PcccService.LichKiemTra(6,ref.plusDays(b-2)),owners[b%2]);
         }
         verify();
-        jdbc.update("INSERT INTO NHAT_KY_THAO_TAC(nguoi_dung_id,hanh_dong,doi_tuong,gia_tri_sau) VALUES (?,'DEMO_DATASET_READY',?,?)",admin.id(),MARKER,ref.toString());
+        jdbc.update("INSERT INTO NHAT_KY_THAO_TAC(nguoi_dung_id,to_chuc_id,hanh_dong,doi_tuong,gia_tri_sau) VALUES (?,?,'DEMO_DATASET_READY',?,?)",
+                admin!=null?admin.id():owners[0].id(),admin!=null?null:toChuc,MARKER,ref.toString());
     }
 
     private List<ServicePrice> services(Long building,int b,LocalDate ref) {
@@ -252,15 +302,15 @@ public class PresentationDemoSeeder implements CommandLineRunner {
     }
 
     private Long tenant(int n,LocalDate ref) {
-        return id("INSERT INTO NGUOI_THUE(to_chuc_id,ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan,dia_chi_thuong_tru,dia_chi_lien_he,email) VALUES (1,?,?,?,?,?,?,?,?) RETURNING id",
-                personName(n),ref.minusYears(22+n%18).withDayOfMonth(10),phone(n),"DEMO-PERSON-"+n,
+        return id("INSERT INTO NGUOI_THUE(to_chuc_id,ho_ten,ngay_sinh,so_dien_thoai,so_giay_to,que_quan,dia_chi_thuong_tru,dia_chi_lien_he,email) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id",
+                toChuc,personName(n),ref.minusYears(22+n%18).withDayOfMonth(10),phone(n),"DEMO-PERSON-"+n,
                 new String[]{"Hà Nam","Nam Định","Thanh Hóa","Nghệ An","Đà Nẵng","Đồng Nai"}[n%6],
                 "Địa chỉ thường trú giả lập số "+n,"Địa chỉ liên hệ giả lập số "+n,"cu-dan"+n+"@example.invalid");
     }
     private NguoiDung account(String name,String phone,VaiTro role,Long tenant,String hash) {
         Long taiKhoan=id("INSERT INTO TAI_KHOAN(ho_ten,so_dien_thoai,mat_khau_hash,trang_thai) VALUES (?,?,?,'HOAT_DONG') RETURNING id",name,phone,hash);
-        Long id=id("INSERT INTO NGUOI_DUNG(tai_khoan_id,to_chuc_id,ho_ten,so_dien_thoai,vai_tro,trang_thai,nguoi_thue_id) VALUES (?,?,?,?,?,'HOAT_DONG',?) RETURNING id",taiKhoan,role==VaiTro.QTHT?null:NguoiDung.TO_CHUC_DEMO,name,phone,role.name(),tenant);
-        return new NguoiDung(id,name,phone,hash,role,TrangThaiNguoiDung.HOAT_DONG,0,tenant,taiKhoan,role==VaiTro.QTHT?null:NguoiDung.TO_CHUC_DEMO);
+        Long id=id("INSERT INTO NGUOI_DUNG(tai_khoan_id,to_chuc_id,ho_ten,so_dien_thoai,vai_tro,trang_thai,nguoi_thue_id) VALUES (?,?,?,?,?,'HOAT_DONG',?) RETURNING id",taiKhoan,role==VaiTro.QTHT?null:toChuc,name,phone,role.name(),tenant);
+        return new NguoiDung(id,name,phone,hash,role,TrangThaiNguoiDung.HOAT_DONG,0,tenant,taiKhoan,role==VaiTro.QTHT?null:toChuc);
     }
     private void grant(NguoiDung user,Long building) { jdbc.update("INSERT INTO PHAN_QUYEN_TOA(nguoi_dung_id,toa_nha_id) VALUES (?,?)",user.id(),building); }
     private Long id(String sql,Object... args) { return jdbc.queryForObject(sql,Long.class,args); }
@@ -280,9 +330,9 @@ public class PresentationDemoSeeder implements CommandLineRunner {
             throw new IllegalStateException("Database is not a fresh migrated demo database.");
     }
     public void verify() {
-        if(jdbc.queryForObject("SELECT count(*) FROM TOA_NHA WHERE ma_toa LIKE 'DEMO-P%'",Integer.class)!=6)
+        if(jdbc.queryForObject("SELECT count(*) FROM TOA_NHA WHERE ma_toa LIKE 'DEMO-P%' AND to_chuc_id=?",Integer.class,toChuc)!=6)
             throw new IllegalStateException("Demo building manifest mismatch.");
-        if(jdbc.queryForObject("SELECT count(*) FROM HOA_DON i WHERE i.ma_hoa_don LIKE 'DEMO-P%' AND i.da_thu <> COALESCE((SELECT sum(t.so_tien) FROM THANH_TOAN t WHERE t.hoa_don_id=i.id),0)",Integer.class)!=0)
+        if(jdbc.queryForObject("SELECT count(*) FROM HOA_DON i WHERE i.to_chuc_id=? AND i.ma_hoa_don LIKE 'DEMO-P%' AND i.da_thu <> COALESCE((SELECT sum(t.so_tien) FROM THANH_TOAN t WHERE t.hoa_don_id=i.id),0)",Integer.class,toChuc)!=0)
             throw new IllegalStateException("Payment ledger does not reconcile.");
     }
     private record ServicePrice(Long id,BigDecimal price,boolean applied,boolean metered) {}

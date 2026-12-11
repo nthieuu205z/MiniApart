@@ -32,9 +32,9 @@
 	import web prod-web
 }
 
+# Demo đã gộp vào prod (tổ chức mẫu): giữ tên miền cũ chuyển hướng để link cũ không chết.
 demo.{$SITE_ADDRESS} {
-	import chung
-	import web demo-web
+	redir https://{$SITE_ADDRESS}{uri} permanent
 }
 
 www.{$SITE_ADDRESS} {

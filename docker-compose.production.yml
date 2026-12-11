@@ -18,6 +18,9 @@ services:
       APP_ACTIVATION_DELIVERY_LOCAL_ENABLED: 'false'
       ARDO_PUBLIC_URL: ${ARDO_PUBLIC_URL:?https://<domain>}
       ARDO_QTHT_EMAIL: ${ARDO_QTHT_EMAIL:-}
+      # Nạp tổ chức mẫu MỘT lần (xem docs/he-thong/05): bật cờ + mật khẩu, chạy xong thì tắt lại.
+      ARDO_NAP_TO_CHUC_MAU: ${ARDO_NAP_TO_CHUC_MAU:-false}
+      ARDO_MAU_MAT_KHAU: ${ARDO_MAU_MAT_KHAU:-}
       ARDO_TURNSTILE_SECRET: ${ARDO_TURNSTILE_SECRET:-}
       # Chỉ đặt true khi CHƯA có khoá email: thư không gửi đi, link nằm trong log (guard cảnh báo to).
       ARDO_CHO_PHEP_EMAIL_LOG: ${ARDO_CHO_PHEP_EMAIL_LOG:-false}
