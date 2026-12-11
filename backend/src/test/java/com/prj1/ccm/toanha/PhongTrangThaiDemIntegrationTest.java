@@ -132,6 +132,8 @@ class PhongTrangThaiDemIntegrationTest {
         mutableClock.cong(Duration.ofDays(14));
         managerToken = login(3L, "0900000003");
 
+        ghiNhanKyTat(hopDongId);
+
         mockMvc.perform(post("/api/hop-dong/" + hopDongId + "/kich-hoat")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
@@ -713,5 +715,10 @@ class PhongTrangThaiDemIntegrationTest {
         public Instant instant() {
             return instant;
         }
+    }
+
+    private void ghiNhanKyTat(Long hopDongId) {
+        int n = jdbcTemplate.update("UPDATE HOP_DONG_HO_SO SET trang_thai_tai_lieu='DA_GHI_NHAN_KY', ghi_nhan_ky_boi_id=3, thoi_diem_ghi_nhan_ky=CURRENT_TIMESTAMP WHERE hop_dong_id=?", hopDongId);
+        if (n == 0) jdbcTemplate.update("INSERT INTO HOP_DONG_HO_SO(hop_dong_id, trang_thai_tai_lieu, ghi_nhan_ky_boi_id, thoi_diem_ghi_nhan_ky) VALUES (?, 'DA_GHI_NHAN_KY', 3, CURRENT_TIMESTAMP)", hopDongId);
     }
 }

@@ -187,12 +187,11 @@ Các bước:
 3. **Chốt hồ sơ**: `POST .../ho-so/chot`. Chặn nếu: thiếu thông tin Bên A (tên chủ thể, MST/CCCD, địa chỉ, SĐT, người ký; tư cách ký phải là `CHU_SO_HUU`, `DAI_DIEN_PHAP_LUAT` hoặc `NGUOI_DUOC_UY_QUYEN` kèm căn cứ uỷ quyền); thiếu thông tin Bên B; kỳ thanh toán ≤ 0 tháng; hạn thanh toán hàng tháng ngoài 1–28; điều khoản trống hoặc còn `[CHƯA THỎA THUẬN]`/`[CẦN BỔ SUNG]`; mẫu chưa `PUBLISHED`. Chốt xong lưu **ảnh chụp (snapshot)** điều khoản, dịch vụ, người ở cùng; hồ sơ đã chốt không sửa trực tiếp được, phải tạo phụ lục (`POST .../phu-luc`).
 4. **Ghi nhận ký**: `POST .../ho-so/ghi-nhan-ky` với ngày ký thực tế (không ở tương lai, không trước ngày lập hồ sơ), tên file scan (chỉ chữ, số, `_`, `-`, `.`). Ghi rồi thì không ghi đè (409). Chưa ký có thể `mo-lai-draft` quay về `DRAFT`; đã ký thì không mở lại được.
 5. **Thu cọc**: `POST /api/hop-dong/{id}/giao-dich-coc` (`THU_COC`, `HOAN_COC`, `KHAU_TRU_COC`); số tiền > 0; tổng cọc đã thu không vượt `tienCoc` của hợp đồng (400). Nút **Nhận cọc** `POST .../nhan-coc` chuyển `CHO_KY` → `DA_COC`; hai việc này tách rời trong code (ghi tiền cọc không tự đổi trạng thái).
-6. **Kích hoạt**: `POST .../kich-hoat` chuyển `DA_COC` → `HIEU_LUC`, chỉ khi hôm nay ≥ ngày bắt đầu (409 "Chưa tới ngày bắt đầu…"). Sau mỗi lần đổi trạng thái, `TrangThaiPhongService` đồng bộ trạng thái phòng (`TRONG`, `DA_COC`, `DANG_THUE`, `DANG_SUA`, `NGUNG`).
+6. **Kích hoạt**: `POST .../kich-hoat` chuyển `DA_COC` → `HIEU_LUC`, chỉ khi hôm nay ≥ ngày bắt đầu (409 "Chưa tới ngày bắt đầu…") **và hồ sơ đã được ghi nhận ký** (`ghiNhanKyBoiId` + `thoiDiemGhiNhanKy`; chưa ký → 409 "Hợp đồng chưa được ghi nhận ký, chưa thể kích hoạt."). Nút Kích hoạt ở giao diện bị khoá kèm lý do "Cần ghi nhận ký trước". Hợp đồng đã `HIEU_LUC` từ trước giữ nguyên. Sau mỗi lần đổi trạng thái, `TrangThaiPhongService` đồng bộ trạng thái phòng (`TRONG`, `DA_COC`, `DANG_THUE`, `DANG_SUA`, `NGUNG`).
 7. **Gia hạn**: `POST .../gia-han {ngayKetThuc, giaThue}` tạo hợp đồng mới nối tiếp; cọc cần bù = chênh lệch giá thuê mới − cũ (chỉ khi cọc cũ đã thu).
 8. **Người ở cùng**: `POST /api/hop-dong/{id}/nguoi-o-cung`. Nếu Khách thuê đề xuất → `CHO_DUYET`; nếu Chủ/Quản lý thêm → `DA_DUYET` ngay, có kiểm sức chứa phòng (khoá bi quan). Quản lý/Chủ `PUT .../{id}/duyet`, `.../tu-choi`, `.../roi-phong {ngayRoiDi, lyDo}` (→ `DA_ROI_DI`). `GET .../so-luong?ngay=` cho số người ở một ngày và cờ vượt sức chứa. Số người ở chốt theo kỳ (`NhanKhauKy`) để tính dịch vụ `THEO_NGUOI`. Có nút "Mời vào Lumor" cho người ở cùng (mục 2.4).
 9. **Xuất PDF**: `GET /api/hop-dong/{id}/xuat-pdf` (Chủ/QL; Khách thuê cho hợp đồng của mình).
 
-Khoảng trống phát hiện khi đọc code: `HopDongService.kichHoat` chỉ kiểm trạng thái `DA_COC` và ngày bắt đầu, **không** kiểm hồ sơ đã chốt/ghi nhận ký. Tức hợp đồng có thể vào `HIEU_LUC` mà chưa có chữ ký ghi nhận. Đây là quy trình do người dùng giữ, không do hệ thống ép *(cần xác nhận đây có phải ý định thiết kế)*.
 
 File code: `hopdong/HopDongController.java`, `hopdong/HopDongService.java`, `hopdong/NguoiOCungService.java`, `hopdong/HopDongPdfService.java`, `billing/GiaoDichCocService.java`, `toanha/MauHopDongController.java`; frontend `TaoHopDong.tsx`, `HoSoHopDong360.tsx`, `HopDongThaoTac.tsx`, `HopDongNguoiThue.tsx`.
 
@@ -264,14 +263,14 @@ Trạng thái yêu cầu (`YEU_CAU_SUA_CHUA.trang_thai`): `MOI_TIEP_NHAN` → `D
 | Khảo sát, báo giá | Thợ | `POST /api/tho/cong-viec/{id}/khao-sat`, `.../bao-gia`, `.../bao-gia/{bgId}/gui-duyet` | Báo giá: `NHAP` → `CHO_DUYET` |
 | Duyệt báo giá | Quản lý/Chủ | `POST /api/yeu-cau-sua-chua/{id}/bao-gia/{bgId}/duyet` hoặc `/tu-choi` | `DA_DUYET` / `TU_CHOI`; báo giá cũ `BI_THAY_THE` |
 | Báo xong | Thợ | `POST /api/tho/cong-viec/{id}/bao-xong` | → `CHO_XAC_NHAN` |
-| Xác nhận đóng | Khách thuê đã tạo yêu cầu, hoặc Quản lý toà đó | `POST .../{id}/xac-nhan-dong` | Quá **72 giờ** ở `CHO_XAC_NHAN` thì tự coi như `DA_DONG` khi đọc (không có job ghi) |
+| Xác nhận đóng | Khách thuê đã tạo yêu cầu, Quản lý hoặc Chủ của toà đó (cùng tổ chức) | `POST .../{id}/xac-nhan-dong` | Quá **72 giờ** ở `CHO_XAC_NHAN` thì tự coi như `DA_DONG` khi đọc (không có job ghi) |
 | Huỷ | Quản lý/Chủ | `POST .../{id}/huy {lyDo}` | Lý do bắt buộc; vô hiệu khoản phát sinh liên quan |
 | Ghi chi phí | Quản lý/Chủ | `PUT .../{id}/chi-phi` | Bên chịu `CHU_NHA` hoặc `NGUOI_THUE`; bên người thuê → thành khoản phát sinh vào hoá đơn kế (đúng một lần) |
 | Trả tiền thợ | Quản lý/Chủ | `POST .../{id}/thanh-toan-tho` | Phải có báo giá đã duyệt; không trả quá số còn lại (400); có phương thức "không thu phí" |
 
 Phòng có yêu cầu đang xử lý chuyển `DANG_SUA` (đồng bộ bởi `TrangThaiPhongService`). Thợ chỉ thấy việc được giao ở tổ chức đang chọn; một thợ làm cho hai Chủ thấy hai danh sách khác nhau theo bộ chuyển tổ chức. Thợ không có quyền ngoài ba màn của mình (`dinhTuyen.ts` chuyển mọi đường dẫn lạ về `/viec-cua-toi`).
 
-File code: `suachua/YeuCauSuaChuaService.java`, `suachua/ThoDashboardService.java`, `suachua/QuyTacTrangThaiYeuCau.java`, `billing/KhoanPhatSinhSuaChuaService.java`. Lưu ý: `kiemTraQuyenDong` không có nhánh cho `CHU`, nên Chủ không bấm xác nhận đóng được (403); Chủ vẫn huỷ và ghi chi phí được. *(cần xác nhận đây có phải ý định)*; frontend `BaoHongKhach.tsx`, `TrangSuCo.tsx`, `SuCoQuanLy.tsx`, `QuanLyBaoGiaVaThanhToan.tsx`, `ThoCongViec.tsx`, `ThoChiPhi.tsx`.
+File code: `suachua/YeuCauSuaChuaService.java`, `suachua/ThoDashboardService.java`, `suachua/QuyTacTrangThaiYeuCau.java`, `billing/KhoanPhatSinhSuaChuaService.java`.; frontend `BaoHongKhach.tsx`, `TrangSuCo.tsx`, `SuCoQuanLy.tsx`, `QuanLyBaoGiaVaThanhToan.tsx`, `ThoCongViec.tsx`, `ThoChiPhi.tsx`.
 
 ## 2.12 Trả phòng, thanh lý, quyết toán
 

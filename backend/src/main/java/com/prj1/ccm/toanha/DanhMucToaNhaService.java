@@ -1,6 +1,7 @@
 package com.prj1.ccm.toanha;
 
 import com.prj1.ccm.nguoidung.NguoiDung;
+import com.prj1.ccm.nguoithue.NhatKyThaoTacRepository;
 import com.prj1.ccm.nguoidung.VaiTro;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,8 +19,11 @@ public class DanhMucToaNhaService {
 
     private final ToaNhaRepository toaNhaRepository;
     private final PhanQuyenToaService phanQuyenToaService;
+    private final NhatKyThaoTacRepository nhatKyThaoTacRepository;
 
-    public DanhMucToaNhaService(ToaNhaRepository toaNhaRepository, PhanQuyenToaService phanQuyenToaService) {
+    public DanhMucToaNhaService(ToaNhaRepository toaNhaRepository, PhanQuyenToaService phanQuyenToaService,
+                                NhatKyThaoTacRepository nhatKyThaoTacRepository) {
+        this.nhatKyThaoTacRepository = nhatKyThaoTacRepository;
         this.toaNhaRepository = toaNhaRepository;
         this.phanQuyenToaService = phanQuyenToaService;
     }
@@ -41,13 +45,16 @@ public class DanhMucToaNhaService {
 
     @Transactional
     public ThongTinToaNha capNhat(Long toaNhaId, YeuCauToaNha yeuCau, NguoiDung nguoiDung) {
-        layToaNhaNeuDuocCapNhat(nguoiDung, toaNhaId);
+        ToaNha cu = layToaNhaNeuDuocCapNhat(nguoiDung, toaNhaId);
         ToaNha toaNha = chuanHoa(yeuCau, toaNhaId, null);
         if (toaNhaRepository.existsByMaToaExceptId(toaNha.maToa(), toaNhaId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, THONG_BAO_TRUNG_MA_TOA);
         }
 
         toaNhaRepository.update(toaNha);
+        nhatKyThaoTacRepository.ghi(toaNhaId, nguoiDung.id(), "CAP_NHAT_TOA_NHA", "TOA_NHA:" + toaNhaId,
+                "maNganHang=" + cu.maNganHang() + ";tkNganHang=" + cu.tkNganHang(),
+                "maNganHang=" + toaNha.maNganHang() + ";tkNganHang=" + toaNha.tkNganHang(), null, null, null, null);
         return ThongTinToaNha.tuToaNha(layToaNhaTonTai(toaNhaId));
     }
 

@@ -289,6 +289,8 @@ class HopDongIntegrationTest {
                 .andExpect(jsonPath("$.trangThai").value("DA_COC"))
                 .andExpect(jsonPath("$.tenTrangThai").value("Đã cọc"));
 
+        ghiNhanKyTat(hopDongId);
+
         mockMvc.perform(post("/api/hop-dong/" + hopDongId + "/kich-hoat")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk())
@@ -309,6 +311,27 @@ class HopDongIntegrationTest {
     }
 
     @Test
+    void kichHoatChiKhiDaGhiNhanKy() throws Exception {
+        String managerToken = login(3L, "0900000003");
+        Long phongId = themPhong(1L, "308");
+        Long nguoiThueId = themNguoiThue("Lê Quang Ký", "0900001099", "079123456799");
+        Long internetId = themDichVuCoBangGia(1L, "Internet", "250000.00");
+        Long hopDongId = taoHopDong(managerToken, phongId, nguoiThueId, internetId, "2040-07-10", "2041-08-09");
+        mockMvc.perform(post("/api/hop-dong/" + hopDongId + "/nhan-coc").header("Authorization", "Bearer " + managerToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/hop-dong/" + hopDongId + "/kich-hoat").header("Authorization", "Bearer " + managerToken))
+                .andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT trang_thai FROM HOP_DONG WHERE id = ?", String.class, hopDongId))
+                .isEqualTo("DA_COC");
+
+        ghiNhanKyTat(hopDongId);
+        mockMvc.perform(post("/api/hop-dong/" + hopDongId + "/kich-hoat").header("Authorization", "Bearer " + managerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trangThai").value("HIEU_LUC"));
+    }
+
+    @Test
     void FR_TNT_04_CR_005_danhSachSapHetHanTuDoiTheoClockKhongCanTacVuNen() throws Exception {
         String managerToken = login(3L, "0900000003");
         Long phongA = themPhong(1L, "401");
@@ -323,12 +346,14 @@ class HopDongIntegrationTest {
         mockMvc.perform(post("/api/hop-dong/" + hopDongSapHet + "/nhan-coc")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
+        ghiNhanKyTat(hopDongSapHet);
         mockMvc.perform(post("/api/hop-dong/" + hopDongSapHet + "/kich-hoat")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
         mockMvc.perform(post("/api/hop-dong/" + hopDongConXa + "/nhan-coc")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
+        ghiNhanKyTat(hopDongConXa);
         mockMvc.perform(post("/api/hop-dong/" + hopDongConXa + "/kich-hoat")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
@@ -455,6 +480,7 @@ class HopDongIntegrationTest {
         mockMvc.perform(post("/api/hop-dong/" + hopDongCu + "/nhan-coc")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
+        ghiNhanKyTat(hopDongCu);
         mockMvc.perform(post("/api/hop-dong/" + hopDongCu + "/kich-hoat")
                         .header("Authorization", "Bearer " + managerToken))
                 .andExpect(status().isOk());
@@ -737,5 +763,10 @@ class HopDongIntegrationTest {
         public Instant instant() {
             return instant;
         }
+    }
+
+    private void ghiNhanKyTat(Long hopDongId) {
+        int n = jdbcTemplate.update("UPDATE HOP_DONG_HO_SO SET trang_thai_tai_lieu='DA_GHI_NHAN_KY', ghi_nhan_ky_boi_id=3, thoi_diem_ghi_nhan_ky=CURRENT_TIMESTAMP WHERE hop_dong_id=?", hopDongId);
+        if (n == 0) jdbcTemplate.update("INSERT INTO HOP_DONG_HO_SO(hop_dong_id, trang_thai_tai_lieu, ghi_nhan_ky_boi_id, thoi_diem_ghi_nhan_ky) VALUES (?, 'DA_GHI_NHAN_KY', 3, CURRENT_TIMESTAMP)", hopDongId);
     }
 }

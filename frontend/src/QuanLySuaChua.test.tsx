@@ -7,7 +7,7 @@ import QuanLySuaChua from './QuanLySuaChua'
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
 const yc = (id: number, over: object) => ({ id, maYeuCau: `SC-${id}`, phongId: 11, toaNha: 'Toà A', soPhong: '101', tang: 1, hangMuc: 'Điện', moTa: 'Đèn hành lang hỏng', mucDo: 'THUONG', tenMucDo: 'Thường', trangThai: 'MOI_TIEP_NHAN', tenTrangThai: 'Mới', nguoiTiepNhanId: null, tiepNhanLuc: null, nguoiXuLyId: null, phanCongLuc: null, choXacNhanLuc: null, lyDoHuy: null, soDienThoaiLienHe: null, anh: [], chiPhi: null, benChiuChiPhi: null, taoLuc: '2026-11-01T01:00:00Z', ...over })
 let DATA: object[] = []
-const ALL = [yc(1, {}), yc(2, { trangThai: 'DA_DONG', tenTrangThai: 'Đã đóng', hangMuc: 'Nước', soPhong: '202', chiPhi: '250000', benChiuChiPhi: 'CHU_NHA' })]
+const ALL = [yc(1, {}), yc(2, { taoLuc: new Date().toISOString(), trangThai: 'DA_DONG', tenTrangThai: 'Đã đóng', hangMuc: 'Nước', soPhong: '202', chiPhi: '250000', benChiuChiPhi: 'CHU_NHA' })]
 
 let container: HTMLDivElement
 let root: Root
