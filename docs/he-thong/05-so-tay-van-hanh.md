@@ -5,7 +5,7 @@ Mọi lệnh chạy trên VM sau khi vào được máy (mục 5.1). Lệnh lấ
 ## 5.1 Vào VM và lệnh viết tắt
 
 - Máy: GCP `miniapart`, vùng asia-southeast1 (Singapore), e2-small, Ubuntu, IP tĩnh `34.87.183.201`.
-- Cách vào: `ssh root@miniapart` (Tailscale SSH), hoặc Google Cloud Console → Compute Engine → VM instances → nút **SSH** (dùng khi Tailscale lỗi).
+- Cách vào: `ssh root@miniapart` (OpenSSH bằng khoá, đi qua mạng Tailscale tới `100.70.215.75`; Tailscale SSH đã tắt 11/12/2026 bằng `tailscale set --ssh=false` nên không còn bị hỏi xác nhận 12 giờ/lần). Khoá được phép nằm ở `/root/.ssh/authorized_keys`. Hoặc Google Cloud Console → Compute Engine → VM instances → nút **SSH** (dùng khi Tailscale lỗi).
 - Code ở `/opt/miniapart`.
 
 Đặt ba lệnh viết tắt (mỗi phiên SSH một lần). Mọi mục sau dùng chúng:
@@ -286,9 +286,9 @@ Dọn theo thứ tự an toàn: (1) `docker image prune -f` và `docker builder 
 3. Sau khi sửa: `$EDGE up -d --force-recreate`. Đợi 1–2 phút. Chứng chỉ lưu ở volume `caddy_data` của `ardo-edge`; đừng xoá volume này (Let's Encrypt có giới hạn số lần cấp, quá thì phải đợi).
 4. Tên miền mới/đổi: thêm vào `deploy/Caddyfile` rồi `$EDGE up -d`.
 
-**Tailscale SSH hỏi xác nhận / không vào được**
+**SSH không vào được**
 
-`ssh root@miniapart` có thể in một đường link và chờ bạn mở trong trình duyệt để xác nhận danh tính (chế độ kiểm tra của Tailscale SSH) *(cần xác nhận cấu hình ACL)*. Mở link, đăng nhập tài khoản Tailscale, quay lại terminal. Nếu vẫn không vào được: dùng nút **SSH** trên Google Cloud Console (không phụ thuộc Tailscale), rồi `tailscale status` trên VM.
+Từ 11/12/2026 `miniapart` dùng OpenSSH thường qua mạng Tailscale (Tailscale SSH đã tắt), nên không còn bước bấm link xác nhận. Không vào được thì: (1) kiểm máy mình còn trong tailnet (`tailscale status`); (2) máy mới phải thêm khoá công khai vào `/root/.ssh/authorized_keys` trên VM; (3) vẫn lỗi thì dùng nút **SSH** trên Google Cloud Console (không phụ thuộc Tailscale), rồi `tailscale status` trên VM. Muốn bật lại Tailscale SSH: `tailscale set --ssh=true` (khi đó ACL `check` sẽ hỏi xác nhận ~12 giờ/lần).
 
 **Sau khi VM khởi động lại**
 

@@ -165,7 +165,7 @@ CSP vẫn cho phép style nội tuyến nên chưa chặn được chèn CSS; ch
 - Biến bí mật: `JWT_SECRET`, `ANH_LINK_SECRET`, `ARDO_EMAIL_API_KEY`, `APP_DB_PASSWORD`, `ARDO_TURNSTILE_SECRET` (tuỳ chọn), `ARDO_QTHT_EMAIL` (không bí mật nhưng định danh QTHT đầu tiên), `DEMO_PASSWORD` (demo).
 - Quy tắc: không dán khoá vào chat/commit/ảnh chụp; nhập khoá trên server bằng `read -rs` (không hiện ký tự, không vào lịch sử shell); chỉ xem tên biến khi gỡ lỗi.
 - Link kích hoạt QTHT đầu tiên chỉ in **một lần** vào log backend; sau khi dùng, nên xoay vòng log hoặc coi link đã đốt (dùng lại → 400).
-- Kênh vào máy chủ: Tailscale SSH `ssh root@miniapart` hoặc nút SSH trên Google Cloud Console. Đã kiểm 08/12/2026: `sshd` nghe ở cổng 22 trên mọi địa chỉ, **chỉ nhận khoá** (`passwordauthentication no`, `permitrootlogin without-password`). Từ Internet nối thẳng `34.87.183.201:22` **được** (đã thử 08/12/2026), tức Firewall GCP đang mở cổng 22.
+- Kênh vào máy chủ: OpenSSH bằng khoá qua mạng Tailscale `ssh root@miniapart` (Tailscale SSH đã tắt 11/12/2026) hoặc nút SSH trên Google Cloud Console. Đã kiểm 08/12/2026: `sshd` nghe ở cổng 22 trên mọi địa chỉ, **chỉ nhận khoá** (`passwordauthentication no`, `permitrootlogin without-password`). Từ Internet nối thẳng `34.87.183.201:22` **được** (đã thử 08/12/2026), tức Firewall GCP đang mở cổng 22.
 
 ## 6.8 Sao lưu
 
